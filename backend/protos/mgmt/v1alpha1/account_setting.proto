@@ -52,6 +52,9 @@ message AccountSettingConfig {
 
     // The identity provider the account's members sign in with.
     OidcProvider oidc_provider = 2;
+
+    // The model provider the account's AI features call.
+    AiProvider ai_provider = 3;
   }
 }
 
@@ -98,6 +101,45 @@ message OidcProvider {
   // authorization code to the flow. A secret for it was accepted once and never used.
   reserved 3;
   reserved "client_secret";
+}
+
+// The model provider an account's AI features call: an endpoint that speaks the OpenAI
+// chat completions API, which OpenAI, Mistral, Azure OpenAI, vLLM or Ollama all do.
+//
+// What leaves for it is fixed by the RPCs that call it, never by this setting: describing a
+// transformer sends the user's own words and facts of a schema, and no value of a database
+// (GenerateJavascriptTransformerRequest). The key is used by the API alone; it reaches
+// neither the browser nor the worker.
+//
+// The base URL must be reached over https, at an address on the internet, unless the
+// deployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE), for a model served on its own
+// network.
+message AiProvider {
+  // The base URL of the API, up to its version: https://api.openai.com/v1. Empty, it is
+  // that one.
+  string base_url = 1 [
+    (buf.validate.field).string.max_len = 512,
+    (buf.validate.field).cel = {
+      id: "ai_provider.base_url"
+      message: "the base URL must be an absolute URL"
+      expression: "this == '' || this.isUri()"
+    }
+  ];
+
+  // The API key, sent as a bearer token.
+  //
+  // Empty in a write, it keeps the key the account already holds: changing the model does
+  // not take retyping a key nobody can read back. Empty with no key held, it is refused.
+  string api_key = 2 [
+    (buf.validate.field).string.max_len = 1024,
+    (mgmt.v1alpha1.secret) = true
+  ];
+
+  // The model to call, as the provider names it: gpt-4o-mini, mistral-small-latest...
+  string model = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 200
+  ];
 }
 
 // How much a finding of a setting test weighs.

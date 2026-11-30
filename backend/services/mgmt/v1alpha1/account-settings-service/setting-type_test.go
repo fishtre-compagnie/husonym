@@ -67,6 +67,12 @@ func TestTheNameThisServiceQueriesIsTheVariantsOwn(t *testing.T) {
 		Fields().ByName("anonymization_consistency")
 	require.NotNil(t, field)
 	require.Equal(t, settingTypeAnonymizationConsistency, string(field.Name()))
+
+	field = (&mgmtv1alpha1.AccountSettingConfig{}).
+		ProtoReflect().Descriptor().Oneofs().ByName("config").
+		Fields().ByName("ai_provider")
+	require.NotNil(t, field)
+	require.Equal(t, settingTypeAiProvider, string(field.Name()))
 }
 
 // readSchema returns every migration that goes up, so that a later one changing the

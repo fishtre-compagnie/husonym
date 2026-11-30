@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file mgmt/v1alpha1/account_setting.proto.
  */
 export const file_mgmt_v1alpha1_account_setting: GenFile = /*@__PURE__*/
-  fileDesc("CiNtZ210L3YxYWxwaGExL2FjY291bnRfc2V0dGluZy5wcm90bxINbWdtdC52MWFscGhhMSKAAwoOQWNjb3VudFNldHRpbmcSEgoKYWNjb3VudF9pZBgBIAEoCRIzCgZjb25maWcYAiABKAsyIy5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nQ29uZmlnElIKE3NlY3JldF9maW5nZXJwcmludHMYAyADKAsyNS5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nLlNlY3JldEZpbmdlcnByaW50c0VudHJ5Ei4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmNyZWF0ZWRfYnlfdXNlcl9pZBgGIAEoCRIaChJ1cGRhdGVkX2J5X3VzZXJfaWQYByABKAkaOQoXU2VjcmV0RmluZ2VycHJpbnRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKrAQoUQWNjb3VudFNldHRpbmdDb25maWcSTAoZYW5vbnltaXphdGlvbl9jb25zaXN0ZW5jeRgBIAEoCzInLm1nbXQudjFhbHBoYTEuQW5vbnltaXphdGlvbkNvbnNpc3RlbmN5SAASNAoNb2lkY19wcm92aWRlchgCIAEoCzIbLm1nbXQudjFhbHBoYTEuT2lkY1Byb3ZpZGVySABCDwoGY29uZmlnEgW6SAIIASI/ChhBbm9ueW1pemF0aW9uQ29uc2lzdGVuY3kSIwoOZGVyaXZhdGlvbl9rZXkYASABKAlCC7pIBHICEAGItRgBIl4KDE9pZGNQcm92aWRlchIdCgZpc3N1ZXIYASABKAlCDbpICnIIEAEYgASIAQESGgoJY2xpZW50X2lkGAIgASgJQge6SARyAhABSgQIAxAEUg1jbGllbnRfc2VjcmV0Im4KDFNldHRpbmdDaGVjaxINCgVjaGVjaxgBIAEoCRIvCgVsZXZlbBgCIAEoDjIgLm1nbXQudjFhbHBoYTEuU2V0dGluZ0NoZWNrTGV2ZWwSDgoGZGV0YWlsGAMgASgJEg4KBnJlbWVkeRgEIAEoCSJ2ChlUZXN0QWNjb3VudFNldHRpbmdSZXF1ZXN0EhwKCmFjY291bnRfaWQYASABKAlCCLpIBXIDsAEBEjsKBmNvbmZpZxgCIAEoCzIjLm1nbXQudjFhbHBoYTEuQWNjb3VudFNldHRpbmdDb25maWdCBrpIA8gBASJVChpUZXN0QWNjb3VudFNldHRpbmdSZXNwb25zZRIrCgZjaGVja3MYASADKAsyGy5tZ210LnYxYWxwaGExLlNldHRpbmdDaGVjaxIKCgJvaxgCIAEoCCI5ChlHZXRBY2NvdW50U2V0dGluZ3NSZXF1ZXN0EhwKCmFjY291bnRfaWQYASABKAlCCLpIBXIDsAEBIk0KGkdldEFjY291bnRTZXR0aW5nc1Jlc3BvbnNlEi8KCHNldHRpbmdzGAEgAygLMh0ubWdtdC52MWFscGhhMS5BY2NvdW50U2V0dGluZyJ1ChhTZXRBY2NvdW50U2V0dGluZ1JlcXVlc3QSHAoKYWNjb3VudF9pZBgBIAEoCUIIukgFcgOwAQESOwoGY29uZmlnGAIgASgLMiMubWdtdC52MWFscGhhMS5BY2NvdW50U2V0dGluZ0NvbmZpZ0IGukgDyAEBIksKGVNldEFjY291bnRTZXR0aW5nUmVzcG9uc2USLgoHc2V0dGluZxgBIAEoCzIdLm1nbXQudjFhbHBoYTEuQWNjb3VudFNldHRpbmciWwofR2V0QWNjb3VudENvbnNpc3RlbmN5S2V5UmVxdWVzdBIcCgphY2NvdW50X2lkGAEgASgJQgi6SAVyA7ABARIaChJnZW5lcmF0ZV9pZl9hYnNlbnQYAiABKAgiPAogR2V0QWNjb3VudENvbnNpc3RlbmN5S2V5UmVzcG9uc2USEAoDa2V5GAEgASgJSACIAQFCBgoEX2tleSqZAQoRU2V0dGluZ0NoZWNrTGV2ZWwSIwofU0VUVElOR19DSEVDS19MRVZFTF9VTlNQRUNJRklFRBAAEiAKHFNFVFRJTkdfQ0hFQ0tfTEVWRUxfQkxPQ0tJTkcQARIfChtTRVRUSU5HX0NIRUNLX0xFVkVMX1dBUk5JTkcQAhIcChhTRVRUSU5HX0NIRUNLX0xFVkVMX0lORk8QAzL9AwoVQWNjb3VudFNldHRpbmdTZXJ2aWNlEnUKEkdldEFjY291bnRTZXR0aW5ncxIoLm1nbXQudjFhbHBoYTEuR2V0QWNjb3VudFNldHRpbmdzUmVxdWVzdBopLm1nbXQudjFhbHBoYTEuR2V0QWNjb3VudFNldHRpbmdzUmVzcG9uc2UiCpACAZK1GAMKAQESbwoRU2V0QWNjb3VudFNldHRpbmcSJy5tZ210LnYxYWxwaGExLlNldEFjY291bnRTZXR0aW5nUmVxdWVzdBooLm1nbXQudjFhbHBoYTEuU2V0QWNjb3VudFNldHRpbmdSZXNwb25zZSIHkrUYAwoBAhJ1ChJUZXN0QWNjb3VudFNldHRpbmcSKC5tZ210LnYxYWxwaGExLlRlc3RBY2NvdW50U2V0dGluZ1JlcXVlc3QaKS5tZ210LnYxYWxwaGExLlRlc3RBY2NvdW50U2V0dGluZ1Jlc3BvbnNlIgqQAgGStRgDCgECEoQBChhHZXRBY2NvdW50Q29uc2lzdGVuY3lLZXkSLi5tZ210LnYxYWxwaGExLkdldEFjY291bnRDb25zaXN0ZW5jeUtleVJlcXVlc3QaLy5tZ210LnYxYWxwaGExLkdldEFjY291bnRDb25zaXN0ZW5jeUtleVJlc3BvbnNlIgeStRgDCgECQtQBChFjb20ubWdtdC52MWFscGhhMUITQWNjb3VudFNldHRpbmdQcm90b1ABWlVnaXRodWIuY29tL2Zpc2h0cmUtY29tcGFnbmllL2h1c29ueW0vYmFja2VuZC9nZW4vZ28vcHJvdG9zL21nbXQvdjFhbHBoYTE7bWdtdHYxYWxwaGExogIDTVhYqgINTWdtdC5WMWFscGhhMcoCDU1nbXRcVjFhbHBoYTHiAhlNZ210XFYxYWxwaGExXEdQQk1ldGFkYXRh6gIOTWdtdDo6VjFhbHBoYTFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mgmt_v1alpha1_permission, file_mgmt_v1alpha1_secret]);
+  fileDesc("CiNtZ210L3YxYWxwaGExL2FjY291bnRfc2V0dGluZy5wcm90bxINbWdtdC52MWFscGhhMSKAAwoOQWNjb3VudFNldHRpbmcSEgoKYWNjb3VudF9pZBgBIAEoCRIzCgZjb25maWcYAiABKAsyIy5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nQ29uZmlnElIKE3NlY3JldF9maW5nZXJwcmludHMYAyADKAsyNS5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nLlNlY3JldEZpbmdlcnByaW50c0VudHJ5Ei4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmNyZWF0ZWRfYnlfdXNlcl9pZBgGIAEoCRIaChJ1cGRhdGVkX2J5X3VzZXJfaWQYByABKAkaOQoXU2VjcmV0RmluZ2VycHJpbnRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLdAQoUQWNjb3VudFNldHRpbmdDb25maWcSTAoZYW5vbnltaXphdGlvbl9jb25zaXN0ZW5jeRgBIAEoCzInLm1nbXQudjFhbHBoYTEuQW5vbnltaXphdGlvbkNvbnNpc3RlbmN5SAASNAoNb2lkY19wcm92aWRlchgCIAEoCzIbLm1nbXQudjFhbHBoYTEuT2lkY1Byb3ZpZGVySAASMAoLYWlfcHJvdmlkZXIYAyABKAsyGS5tZ210LnYxYWxwaGExLkFpUHJvdmlkZXJIAEIPCgZjb25maWcSBbpIAggBIj8KGEFub255bWl6YXRpb25Db25zaXN0ZW5jeRIjCg5kZXJpdmF0aW9uX2tleRgBIAEoCUILukgEcgIQAYi1GAEiXgoMT2lkY1Byb3ZpZGVyEh0KBmlzc3VlchgBIAEoCUINukgKcggQARiABIgBARIaCgljbGllbnRfaWQYAiABKAlCB7pIBHICEAFKBAgDEARSDWNsaWVudF9zZWNyZXQivQEKCkFpUHJvdmlkZXISdQoIYmFzZV91cmwYASABKAlCY7pIYLoBWAoUYWlfcHJvdmlkZXIuYmFzZV91cmwSJHRoZSBiYXNlIFVSTCBtdXN0IGJlIGFuIGFic29sdXRlIFVSTBoadGhpcyA9PSAnJyB8fCB0aGlzLmlzVXJpKClyAxiABBIdCgdhcGlfa2V5GAIgASgJQgy6SAVyAxiACIi1GAESGQoFbW9kZWwYAyABKAlCCrpIB3IFEAEYyAEibgoMU2V0dGluZ0NoZWNrEg0KBWNoZWNrGAEgASgJEi8KBWxldmVsGAIgASgOMiAubWdtdC52MWFscGhhMS5TZXR0aW5nQ2hlY2tMZXZlbBIOCgZkZXRhaWwYAyABKAkSDgoGcmVtZWR5GAQgASgJInYKGVRlc3RBY2NvdW50U2V0dGluZ1JlcXVlc3QSHAoKYWNjb3VudF9pZBgBIAEoCUIIukgFcgOwAQESOwoGY29uZmlnGAIgASgLMiMubWdtdC52MWFscGhhMS5BY2NvdW50U2V0dGluZ0NvbmZpZ0IGukgDyAEBIlUKGlRlc3RBY2NvdW50U2V0dGluZ1Jlc3BvbnNlEisKBmNoZWNrcxgBIAMoCzIbLm1nbXQudjFhbHBoYTEuU2V0dGluZ0NoZWNrEgoKAm9rGAIgASgIIjkKGUdldEFjY291bnRTZXR0aW5nc1JlcXVlc3QSHAoKYWNjb3VudF9pZBgBIAEoCUIIukgFcgOwAQEiTQoaR2V0QWNjb3VudFNldHRpbmdzUmVzcG9uc2USLwoIc2V0dGluZ3MYASADKAsyHS5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nInUKGFNldEFjY291bnRTZXR0aW5nUmVxdWVzdBIcCgphY2NvdW50X2lkGAEgASgJQgi6SAVyA7ABARI7CgZjb25maWcYAiABKAsyIy5tZ210LnYxYWxwaGExLkFjY291bnRTZXR0aW5nQ29uZmlnQga6SAPIAQEiSwoZU2V0QWNjb3VudFNldHRpbmdSZXNwb25zZRIuCgdzZXR0aW5nGAEgASgLMh0ubWdtdC52MWFscGhhMS5BY2NvdW50U2V0dGluZyJbCh9HZXRBY2NvdW50Q29uc2lzdGVuY3lLZXlSZXF1ZXN0EhwKCmFjY291bnRfaWQYASABKAlCCLpIBXIDsAEBEhoKEmdlbmVyYXRlX2lmX2Fic2VudBgCIAEoCCI8CiBHZXRBY2NvdW50Q29uc2lzdGVuY3lLZXlSZXNwb25zZRIQCgNrZXkYASABKAlIAIgBAUIGCgRfa2V5KpkBChFTZXR0aW5nQ2hlY2tMZXZlbBIjCh9TRVRUSU5HX0NIRUNLX0xFVkVMX1VOU1BFQ0lGSUVEEAASIAocU0VUVElOR19DSEVDS19MRVZFTF9CTE9DS0lORxABEh8KG1NFVFRJTkdfQ0hFQ0tfTEVWRUxfV0FSTklORxACEhwKGFNFVFRJTkdfQ0hFQ0tfTEVWRUxfSU5GTxADMv0DChVBY2NvdW50U2V0dGluZ1NlcnZpY2USdQoSR2V0QWNjb3VudFNldHRpbmdzEigubWdtdC52MWFscGhhMS5HZXRBY2NvdW50U2V0dGluZ3NSZXF1ZXN0GikubWdtdC52MWFscGhhMS5HZXRBY2NvdW50U2V0dGluZ3NSZXNwb25zZSIKkAIBkrUYAwoBARJvChFTZXRBY2NvdW50U2V0dGluZxInLm1nbXQudjFhbHBoYTEuU2V0QWNjb3VudFNldHRpbmdSZXF1ZXN0GigubWdtdC52MWFscGhhMS5TZXRBY2NvdW50U2V0dGluZ1Jlc3BvbnNlIgeStRgDCgECEnUKElRlc3RBY2NvdW50U2V0dGluZxIoLm1nbXQudjFhbHBoYTEuVGVzdEFjY291bnRTZXR0aW5nUmVxdWVzdBopLm1nbXQudjFhbHBoYTEuVGVzdEFjY291bnRTZXR0aW5nUmVzcG9uc2UiCpACAZK1GAMKAQIShAEKGEdldEFjY291bnRDb25zaXN0ZW5jeUtleRIuLm1nbXQudjFhbHBoYTEuR2V0QWNjb3VudENvbnNpc3RlbmN5S2V5UmVxdWVzdBovLm1nbXQudjFhbHBoYTEuR2V0QWNjb3VudENvbnNpc3RlbmN5S2V5UmVzcG9uc2UiB5K1GAMKAQJC1AEKEWNvbS5tZ210LnYxYWxwaGExQhNBY2NvdW50U2V0dGluZ1Byb3RvUAFaVWdpdGh1Yi5jb20vZmlzaHRyZS1jb21wYWduaWUvaHVzb255bS9iYWNrZW5kL2dlbi9nby9wcm90b3MvbWdtdC92MWFscGhhMTttZ210djFhbHBoYTGiAgNNWFiqAg1NZ210LlYxYWxwaGExygINTWdtdFxWMWFscGhhMeICGU1nbXRcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5NZ210OjpWMWFscGhhMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_mgmt_v1alpha1_permission, file_mgmt_v1alpha1_secret]);
 
 /**
  * A setting of an account: a value that varies by account, part of which may be a secret,
@@ -118,6 +118,14 @@ export type AccountSettingConfig = Message<"mgmt.v1alpha1.AccountSettingConfig">
      */
     value: OidcProvider;
     case: "oidcProvider";
+  } | {
+    /**
+     * The model provider the account's AI features call.
+     *
+     * @generated from field: mgmt.v1alpha1.AiProvider ai_provider = 3;
+     */
+    value: AiProvider;
+    case: "aiProvider";
   } | { case: undefined; value?: undefined };
 };
 
@@ -195,6 +203,55 @@ export const OidcProviderSchema: GenMessage<OidcProvider> = /*@__PURE__*/
   messageDesc(file_mgmt_v1alpha1_account_setting, 3);
 
 /**
+ * The model provider an account's AI features call: an endpoint that speaks the OpenAI
+ * chat completions API, which OpenAI, Mistral, Azure OpenAI, vLLM or Ollama all do.
+ *
+ * What leaves for it is fixed by the RPCs that call it, never by this setting: describing a
+ * transformer sends the user's own words and facts of a schema, and no value of a database
+ * (GenerateJavascriptTransformerRequest). The key is used by the API alone; it reaches
+ * neither the browser nor the worker.
+ *
+ * The base URL must be reached over https, at an address on the internet, unless the
+ * deployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE), for a model served on its own
+ * network.
+ *
+ * @generated from message mgmt.v1alpha1.AiProvider
+ */
+export type AiProvider = Message<"mgmt.v1alpha1.AiProvider"> & {
+  /**
+   * The base URL of the API, up to its version: https://api.openai.com/v1. Empty, it is
+   * that one.
+   *
+   * @generated from field: string base_url = 1;
+   */
+  baseUrl: string;
+
+  /**
+   * The API key, sent as a bearer token.
+   *
+   * Empty in a write, it keeps the key the account already holds: changing the model does
+   * not take retyping a key nobody can read back. Empty with no key held, it is refused.
+   *
+   * @generated from field: string api_key = 2;
+   */
+  apiKey: string;
+
+  /**
+   * The model to call, as the provider names it: gpt-4o-mini, mistral-small-latest...
+   *
+   * @generated from field: string model = 3;
+   */
+  model: string;
+};
+
+/**
+ * Describes the message mgmt.v1alpha1.AiProvider.
+ * Use `create(AiProviderSchema)` to create a new message.
+ */
+export const AiProviderSchema: GenMessage<AiProvider> = /*@__PURE__*/
+  messageDesc(file_mgmt_v1alpha1_account_setting, 4);
+
+/**
  * One finding of a setting test.
  *
  * A finding, not a sentence: what was checked, how much it weighs, what is missing and
@@ -238,7 +295,7 @@ export type SettingCheck = Message<"mgmt.v1alpha1.SettingCheck"> & {
  * Use `create(SettingCheckSchema)` to create a new message.
  */
 export const SettingCheckSchema: GenMessage<SettingCheck> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 4);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 5);
 
 /**
  * @generated from message mgmt.v1alpha1.TestAccountSettingRequest
@@ -264,7 +321,7 @@ export type TestAccountSettingRequest = Message<"mgmt.v1alpha1.TestAccountSettin
  * Use `create(TestAccountSettingRequestSchema)` to create a new message.
  */
 export const TestAccountSettingRequestSchema: GenMessage<TestAccountSettingRequest> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 5);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 6);
 
 /**
  * @generated from message mgmt.v1alpha1.TestAccountSettingResponse
@@ -290,7 +347,7 @@ export type TestAccountSettingResponse = Message<"mgmt.v1alpha1.TestAccountSetti
  * Use `create(TestAccountSettingResponseSchema)` to create a new message.
  */
 export const TestAccountSettingResponseSchema: GenMessage<TestAccountSettingResponse> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 6);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 7);
 
 /**
  * @generated from message mgmt.v1alpha1.GetAccountSettingsRequest
@@ -309,7 +366,7 @@ export type GetAccountSettingsRequest = Message<"mgmt.v1alpha1.GetAccountSetting
  * Use `create(GetAccountSettingsRequestSchema)` to create a new message.
  */
 export const GetAccountSettingsRequestSchema: GenMessage<GetAccountSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 7);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 8);
 
 /**
  * @generated from message mgmt.v1alpha1.GetAccountSettingsResponse
@@ -328,7 +385,7 @@ export type GetAccountSettingsResponse = Message<"mgmt.v1alpha1.GetAccountSettin
  * Use `create(GetAccountSettingsResponseSchema)` to create a new message.
  */
 export const GetAccountSettingsResponseSchema: GenMessage<GetAccountSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 8);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 9);
 
 /**
  * @generated from message mgmt.v1alpha1.SetAccountSettingRequest
@@ -354,7 +411,7 @@ export type SetAccountSettingRequest = Message<"mgmt.v1alpha1.SetAccountSettingR
  * Use `create(SetAccountSettingRequestSchema)` to create a new message.
  */
 export const SetAccountSettingRequestSchema: GenMessage<SetAccountSettingRequest> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 9);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 10);
 
 /**
  * @generated from message mgmt.v1alpha1.SetAccountSettingResponse
@@ -373,7 +430,7 @@ export type SetAccountSettingResponse = Message<"mgmt.v1alpha1.SetAccountSetting
  * Use `create(SetAccountSettingResponseSchema)` to create a new message.
  */
 export const SetAccountSettingResponseSchema: GenMessage<SetAccountSettingResponse> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 10);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 11);
 
 /**
  * @generated from message mgmt.v1alpha1.GetAccountConsistencyKeyRequest
@@ -404,7 +461,7 @@ export type GetAccountConsistencyKeyRequest = Message<"mgmt.v1alpha1.GetAccountC
  * Use `create(GetAccountConsistencyKeyRequestSchema)` to create a new message.
  */
 export const GetAccountConsistencyKeyRequestSchema: GenMessage<GetAccountConsistencyKeyRequest> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 11);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 12);
 
 /**
  * @generated from message mgmt.v1alpha1.GetAccountConsistencyKeyResponse
@@ -424,7 +481,7 @@ export type GetAccountConsistencyKeyResponse = Message<"mgmt.v1alpha1.GetAccount
  * Use `create(GetAccountConsistencyKeyResponseSchema)` to create a new message.
  */
 export const GetAccountConsistencyKeyResponseSchema: GenMessage<GetAccountConsistencyKeyResponse> = /*@__PURE__*/
-  messageDesc(file_mgmt_v1alpha1_account_setting, 12);
+  messageDesc(file_mgmt_v1alpha1_account_setting, 13);
 
 /**
  * How much a finding of a setting test weighs.
