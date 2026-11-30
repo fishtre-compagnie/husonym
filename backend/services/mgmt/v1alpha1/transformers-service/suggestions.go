@@ -13,18 +13,15 @@ import (
 	"github.com/fishtre-compagnie/husonym/internal/license"
 )
 
-// SchemaSource reads what a connection's tables are made of: their columns, enriched by the
-// PII detection, and their constraints. It reads no value of any table. The connection data
-// service is one; it checks the caller may use the connection.
+// SchemaSource reads what one table of a connection is made of: its columns, enriched by the
+// PII detection, and its constraints, keyed <schema>.<table>. It reads no value of the table,
+// and nothing of the other tables. The connection data service is one (see its ReadTable); it
+// checks the caller may use the connection.
 type SchemaSource interface {
-	GetConnectionSchema(
+	ReadTable(
 		ctx context.Context,
-		req *connect.Request[mgmtv1alpha1.GetConnectionSchemaRequest],
-	) (*connect.Response[mgmtv1alpha1.GetConnectionSchemaResponse], error)
-	GetConnectionTableConstraints(
-		ctx context.Context,
-		req *connect.Request[mgmtv1alpha1.GetConnectionTableConstraintsRequest],
-	) (*connect.Response[mgmtv1alpha1.GetConnectionTableConstraintsResponse], error)
+		connectionId, schema, table string,
+	) ([]*mgmtv1alpha1.DatabaseColumn, *mgmtv1alpha1.GetConnectionTableConstraintsResponse, error)
 }
 
 // UseSchemaSource gives the service what it reads the schemas of tables from. It is given
@@ -35,7 +32,8 @@ func (s *Service) UseSchemaSource(source SchemaSource) {
 }
 
 // GetTransformerSuggestions ranks, for each column asked for, the system transformers and the
-// account's user-defined ones, from what the column's name, type and constraints say.
+// account's user-defined ones, from what the column's name, type and constraints say. Only
+// the table asked for is read.
 func (s *Service) GetTransformerSuggestions(
 	ctx context.Context,
 	req *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest],
@@ -51,19 +49,11 @@ func (s *Service) GetTransformerSuggestions(
 		return nil, err
 	}
 
-	schema, err := s.schemas.GetConnectionSchema(ctx, connect.NewRequest(&mgmtv1alpha1.GetConnectionSchemaRequest{
-		ConnectionId: req.Msg.GetConnectionId(),
-	}))
+	read, constraints, err := s.schemas.ReadTable(ctx, req.Msg.GetConnectionId(), req.Msg.GetSchema(), req.Msg.GetTable())
 	if err != nil {
 		return nil, err
 	}
-	columns, err := tableColumns(schema.Msg.GetSchemas(), req.Msg.GetSchema(), req.Msg.GetTable(), req.Msg.GetColumns())
-	if err != nil {
-		return nil, err
-	}
-	constraints, err := s.schemas.GetConnectionTableConstraints(ctx, connect.NewRequest(&mgmtv1alpha1.GetConnectionTableConstraintsRequest{
-		ConnectionId: req.Msg.GetConnectionId(),
-	}))
+	columns, err := tableColumns(read, req.Msg.GetSchema(), req.Msg.GetTable(), req.Msg.GetColumns())
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +65,7 @@ func (s *Service) GetTransformerSuggestions(
 		}
 	}
 
-	keyed := keyedConstraints(constraints.Msg, req.Msg.GetSchema()+"."+req.Msg.GetTable())
+	keyed := keyedConstraints(constraints, req.Msg.GetSchema()+"."+req.Msg.GetTable())
 	out := make([]*mgmtv1alpha1.ColumnTransformerSuggestions, 0, len(columns))
 	for _, column := range columns {
 		profile := columnProfile(column, keyed, req.Msg.GetLanguage())

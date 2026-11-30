@@ -39,6 +39,12 @@ type ConnectionDataService interface {
 	GetTableConstraints(
 		ctx context.Context,
 	) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error)
+	// GetTableConstraintsOfTable reads the constraints of one table, the way
+	// GetTableConstraints reads those of every table, at the cost of that table alone.
+	GetTableConstraintsOfTable(
+		ctx context.Context,
+		schema, table string,
+	) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error)
 	GetTableSchema(
 		ctx context.Context,
 		schema, table string,
