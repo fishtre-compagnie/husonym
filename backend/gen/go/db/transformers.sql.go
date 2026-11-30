@@ -31,11 +31,14 @@ func (q *Queries) CountUserDefinedTransformersOutsideAccount(ctx context.Context
 
 const createUserDefinedTransformer = `-- name: CreateUserDefinedTransformer :one
 INSERT INTO husonym_api.transformers (
-  name, description, source, account_id, transformer_config, created_by_id, updated_by_id
+  name, description, source, account_id, transformer_config, created_by_id, updated_by_id,
+  labels, suggest_categories, suggest_locale, suggest_guarantees
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7
+  $1, $2, $3, $4, $5, $6, $7,
+  COALESCE($8::text[], '{}'), COALESCE($9::text[], '{}'), $10,
+  COALESCE($11::text[], '{}')
 )
-RETURNING id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source
+RETURNING id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source, labels, suggest_categories, suggest_locale, suggest_guarantees
 `
 
 type CreateUserDefinedTransformerParams struct {
@@ -46,6 +49,10 @@ type CreateUserDefinedTransformerParams struct {
 	TransformerConfig *pg_models.TransformerConfig
 	CreatedByID       pgtype.UUID
 	UpdatedByID       pgtype.UUID
+	Labels            []string
+	SuggestCategories []string
+	SuggestLocale     pgtype.Text
+	SuggestGuarantees []string
 }
 
 func (q *Queries) CreateUserDefinedTransformer(ctx context.Context, db DBTX, arg CreateUserDefinedTransformerParams) (HusonymApiTransformer, error) {
@@ -57,6 +64,10 @@ func (q *Queries) CreateUserDefinedTransformer(ctx context.Context, db DBTX, arg
 		arg.TransformerConfig,
 		arg.CreatedByID,
 		arg.UpdatedByID,
+		arg.Labels,
+		arg.SuggestCategories,
+		arg.SuggestLocale,
+		arg.SuggestGuarantees,
 	)
 	var i HusonymApiTransformer
 	err := row.Scan(
@@ -70,6 +81,10 @@ func (q *Queries) CreateUserDefinedTransformer(ctx context.Context, db DBTX, arg
 		&i.CreatedByID,
 		&i.UpdatedByID,
 		&i.Source,
+		&i.Labels,
+		&i.SuggestCategories,
+		&i.SuggestLocale,
+		&i.SuggestGuarantees,
 	)
 	return i, err
 }
@@ -84,7 +99,7 @@ func (q *Queries) DeleteUserDefinedTransformerById(ctx context.Context, db DBTX,
 }
 
 const getUserDefinedTransformerById = `-- name: GetUserDefinedTransformerById :one
-SELECT id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source from husonym_api.transformers WHERE id = $1
+SELECT id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source, labels, suggest_categories, suggest_locale, suggest_guarantees from husonym_api.transformers WHERE id = $1
 `
 
 func (q *Queries) GetUserDefinedTransformerById(ctx context.Context, db DBTX, id pgtype.UUID) (HusonymApiTransformer, error) {
@@ -101,12 +116,16 @@ func (q *Queries) GetUserDefinedTransformerById(ctx context.Context, db DBTX, id
 		&i.CreatedByID,
 		&i.UpdatedByID,
 		&i.Source,
+		&i.Labels,
+		&i.SuggestCategories,
+		&i.SuggestLocale,
+		&i.SuggestGuarantees,
 	)
 	return i, err
 }
 
 const getUserDefinedTransformersByAccount = `-- name: GetUserDefinedTransformersByAccount :many
-SELECT t.id, t.created_at, t.updated_at, t.name, t.description, t.account_id, t.transformer_config, t.created_by_id, t.updated_by_id, t.source from husonym_api.transformers t
+SELECT t.id, t.created_at, t.updated_at, t.name, t.description, t.account_id, t.transformer_config, t.created_by_id, t.updated_by_id, t.source, t.labels, t.suggest_categories, t.suggest_locale, t.suggest_guarantees from husonym_api.transformers t
 INNER JOIN husonym_api.accounts a ON a.id = t.account_id
 WHERE a.id = $1
 ORDER BY t.name ASC
@@ -132,6 +151,10 @@ func (q *Queries) GetUserDefinedTransformersByAccount(ctx context.Context, db DB
 			&i.CreatedByID,
 			&i.UpdatedByID,
 			&i.Source,
+			&i.Labels,
+			&i.SuggestCategories,
+			&i.SuggestLocale,
+			&i.SuggestGuarantees,
 		); err != nil {
 			return nil, err
 		}
@@ -167,9 +190,13 @@ SET
   name = $1,
   description = $2,
   transformer_config = $3,
-  updated_by_id = $4
+  updated_by_id = $4,
+  labels = COALESCE($6::text[], '{}'),
+  suggest_categories = COALESCE($7::text[], '{}'),
+  suggest_locale = $8,
+  suggest_guarantees = COALESCE($9::text[], '{}')
 WHERE id = $5
-RETURNING id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source
+RETURNING id, created_at, updated_at, name, description, account_id, transformer_config, created_by_id, updated_by_id, source, labels, suggest_categories, suggest_locale, suggest_guarantees
 `
 
 type UpdateUserDefinedTransformerParams struct {
@@ -178,6 +205,10 @@ type UpdateUserDefinedTransformerParams struct {
 	TransformerConfig *pg_models.TransformerConfig
 	UpdatedByID       pgtype.UUID
 	ID                pgtype.UUID
+	Labels            []string
+	SuggestCategories []string
+	SuggestLocale     pgtype.Text
+	SuggestGuarantees []string
 }
 
 func (q *Queries) UpdateUserDefinedTransformer(ctx context.Context, db DBTX, arg UpdateUserDefinedTransformerParams) (HusonymApiTransformer, error) {
@@ -187,6 +218,10 @@ func (q *Queries) UpdateUserDefinedTransformer(ctx context.Context, db DBTX, arg
 		arg.TransformerConfig,
 		arg.UpdatedByID,
 		arg.ID,
+		arg.Labels,
+		arg.SuggestCategories,
+		arg.SuggestLocale,
+		arg.SuggestGuarantees,
 	)
 	var i HusonymApiTransformer
 	err := row.Scan(
@@ -200,6 +235,10 @@ func (q *Queries) UpdateUserDefinedTransformer(ctx context.Context, db DBTX, arg
 		&i.CreatedByID,
 		&i.UpdatedByID,
 		&i.Source,
+		&i.Labels,
+		&i.SuggestCategories,
+		&i.SuggestLocale,
+		&i.SuggestGuarantees,
 	)
 	return i, err
 }

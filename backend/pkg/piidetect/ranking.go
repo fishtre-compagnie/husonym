@@ -1,6 +1,7 @@
 package piidetect
 
 import (
+	"slices"
 	"strings"
 
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
@@ -69,6 +70,35 @@ func suggestionFor(dataType, category string) mgmtv1alpha1.TransformerSource {
 		return unspecified
 	}
 	return suggested.Source
+}
+
+// presidioEntities are the Presidio entities the content scan reports (see entityCategory).
+var presidioEntities = []string{
+	"EMAIL_ADDRESS", "PHONE_NUMBER", "PERSON", "LOCATION", "CREDIT_CARD", "IP_ADDRESS", "US_SSN", "FR_NIR",
+	"FR_PHONE_NUMBER", "FR_POSTAL_CODE", "IBAN_CODE", "FR_SIRET",
+}
+
+// Categories are the categories every path of the detection reports — the name rules, the
+// content checks and the Presidio entities — each once, sorted: the ones a user-defined
+// transformer may declare it is made for.
+func Categories() []string {
+	categories := NameCategories()
+	for i := range validators {
+		categories = append(categories, validators[i].category)
+	}
+	for _, entity := range presidioEntities {
+		if category, ok := entityCategory(entity); ok {
+			categories = append(categories, category)
+		}
+	}
+	slices.Sort(categories)
+	return slices.Compact(categories)
+}
+
+// IsCategory says whether the detection reports a category.
+func IsCategory(category string) bool {
+	_, found := slices.BinarySearch(Categories(), category)
+	return found
 }
 
 // SuggestionForBirthDate is the transformer suggested for a column whose values are

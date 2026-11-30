@@ -38,5 +38,29 @@ func ToUserDefinedTransformerDto(
 		CreatedAt:   timestamppb.New(input.CreatedAt.Time),
 		UpdatedAt:   timestamppb.New(input.UpdatedAt.Time),
 		AccountId:   husonymdb.UUIDString(input.AccountID),
+		Labels:      append([]string{}, input.Labels...),
+		SuggestFor:  toSuggestForDto(input),
 	}, nil
+}
+
+// toSuggestForDto reads what a user-defined transformer declares it is made for; nil when it
+// names no category, which is how a transformer that declares nothing is stored. A guarantee
+// whose name this version does not know is left out.
+func toSuggestForDto(input *db_queries.HusonymApiTransformer) *mgmtv1alpha1.TransformerSuggestFor {
+	if len(input.SuggestCategories) == 0 {
+		return nil
+	}
+	declared := &mgmtv1alpha1.TransformerSuggestFor{
+		Categories: append([]string{}, input.SuggestCategories...),
+	}
+	if input.SuggestLocale.Valid {
+		locale := input.SuggestLocale.String
+		declared.Locale = &locale
+	}
+	for _, name := range input.SuggestGuarantees {
+		if value, ok := mgmtv1alpha1.TransformerGuarantee_value[name]; ok && value != 0 {
+			declared.Guarantees = append(declared.Guarantees, mgmtv1alpha1.TransformerGuarantee(value))
+		}
+	}
+	return declared
 }

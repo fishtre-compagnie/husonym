@@ -117,6 +117,16 @@ func detectedCategories(t *testing.T) []string {
 	return slices.Compact(categories)
 }
 
+// The categories a user-defined transformer may declare are the ones the detection reports.
+func TestCategories(t *testing.T) {
+	if got, want := Categories(), detectedCategories(t); !slices.Equal(got, want) {
+		t.Errorf("Categories() = %v, want %v", got, want)
+	}
+	if !IsCategory("person_first_name") || !IsCategory("nir") || IsCategory("favourite_colour") || IsCategory("") {
+		t.Error("IsCategory")
+	}
+}
+
 // The ranking gives every category, for a column of every type, the transformer each rule
 // named before it: text, integer, temporal and the others.
 func TestSuggestionFor_TheRankingSuggestsWhatTheRulesDid(t *testing.T) {
