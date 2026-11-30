@@ -168,17 +168,17 @@ func (r *Result) Suggested() (Candidate, bool) {
 // The function is pure: the same profile and candidates always give the same result.
 func Rank(profile ColumnProfile, candidates []Candidate) Result {
 	var result Result
-	var kept []scored
-	for _, candidate := range candidates {
-		if reason := exclusion(profile, &candidate); reason != mgmtv1alpha1.TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED {
-			result.Excluded = append(result.Excluded, Excluded{Candidate: candidate, Reason: reason})
+	var kept []*scored
+	for i := range candidates {
+		candidate := &candidates[i]
+		reason := exclusion(profile, candidate)
+		if reason != mgmtv1alpha1.TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED {
+			result.Excluded = append(result.Excluded, Excluded{Candidate: *candidate, Reason: reason})
 			continue
 		}
-		kept = append(kept, scored{candidate: candidate, scores: scoresOf(profile, &candidate)})
+		kept = append(kept, &scored{candidate: *candidate, scores: scoresOf(profile, candidate)})
 	}
-	slices.SortStableFunc(kept, func(a, b scored) int {
-		return compareScored(a, b)
-	})
+	slices.SortStableFunc(kept, compareScored)
 	for i := range kept {
 		ranked := Ranked{Candidate: kept[i].candidate, Reasons: winsOn(kept[i].scores)}
 		if i > 0 {
@@ -304,7 +304,7 @@ func languageOf(locale string) string {
 	return language
 }
 
-func compareScored(a, b scored) int {
+func compareScored(a, b *scored) int {
 	for i := range a.scores {
 		if a.scores[i] != b.scores[i] {
 			return b.scores[i] - a.scores[i]
@@ -328,7 +328,7 @@ func winsOn(scores []int) []mgmtv1alpha1.TransformerSuggestionReason {
 
 // lostOn is the first criterion a candidate scores worse on than the first; the name when it
 // scores as well on every one.
-func lostOn(first, other scored) mgmtv1alpha1.TransformerSuggestionReason {
+func lostOn(first, other *scored) mgmtv1alpha1.TransformerSuggestionReason {
 	for i, criterion := range criteria {
 		if other.scores[i] < first.scores[i] {
 			return criterion

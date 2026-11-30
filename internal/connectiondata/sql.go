@@ -487,7 +487,7 @@ func (s *SQLConnectionDataService) GetTableConstraints(
 // table takes milliseconds. MySQL keeps its unique indexes as UNIQUE constraints, so the
 // per-table reading misses none. PostgreSQL keeps unique indexes apart from its constraints,
 // which only the schema reading gathers, and SQL Server reads no table alone: both read the
-// table's schema, whose catalogues answer fast, and keep the table.
+// table's schema, whose catalogs answer fast, and keep the table.
 func (s *SQLConnectionDataService) GetTableConstraintsOfTable(
 	ctx context.Context,
 	schema, table string,
