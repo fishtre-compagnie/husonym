@@ -476,7 +476,114 @@ func (s *SQLConnectionDataService) GetTableConstraints(
 	if err != nil {
 		return nil, err
 	}
+	return toTableConstraintsResponse(tableConstraints), nil
+}
 
+// GetTableConstraintsOfTable reads the constraints of one table, keyed <schema>.<table> as
+// GetTableConstraints keys them, and gives the same answer for that table.
+//
+// On MySQL the constraints are read for the table alone: the catalogue query walks
+// information_schema, and across a schema of hundreds of tables it takes seconds where one
+// table takes milliseconds. MySQL keeps its unique indexes as UNIQUE constraints, so the
+// per-table reading misses none. PostgreSQL keeps unique indexes apart from its constraints,
+// which only the schema reading gathers, and SQL Server reads no table alone: both read the
+// table's schema, whose catalogues answer fast, and keep the table.
+func (s *SQLConnectionDataService) GetTableConstraintsOfTable(
+	ctx context.Context,
+	schema, table string,
+) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error) {
+	db, err := s.sqlmanager.NewSqlConnection(
+		ctx,
+		connectionmanager.NewUniqueSession(),
+		s.connection,
+		s.logger,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer db.Db().Close()
+
+	key := sqlmanager_shared.BuildTable(schema, table)
+	var tableConstraints *sqlmanager_shared.TableConstraints
+	if s.connconfig.GetMysqlConfig() != nil {
+		byTable, err := db.Db().GetTableConstraintsByTables(ctx, schema, []string{table})
+		if err != nil {
+			return nil, err
+		}
+		tableConstraints = mysqlTableConstraints(byTable[key], key)
+	} else {
+		bySchema, err := db.Db().GetTableConstraintsBySchema(ctx, []string{schema})
+		if err != nil {
+			return nil, err
+		}
+		tableConstraints = onlyTable(bySchema, key)
+	}
+	return toTableConstraintsResponse(tableConstraints), nil
+}
+
+// mysqlTableConstraints sorts the constraints of a MySQL table the way the schema reading of
+// the MySQL manager does (GetTableConstraintsBySchema): the columns of the primary key, each
+// unique constraint, each foreign key to the table it references.
+func mysqlTableConstraints(all *sqlmanager_shared.AllTableConstraints, key string) *sqlmanager_shared.TableConstraints {
+	out := &sqlmanager_shared.TableConstraints{
+		ForeignKeyConstraints: map[string][]*sqlmanager_shared.ForeignConstraint{},
+		PrimaryKeyConstraints: map[string][]string{},
+		UniqueConstraints:     map[string][][]string{},
+		UniqueIndexes:         map[string][][]string{},
+	}
+	if all == nil {
+		return out
+	}
+	for _, fk := range all.ForeignKeyConstraints {
+		out.ForeignKeyConstraints[key] = append(out.ForeignKeyConstraints[key], &sqlmanager_shared.ForeignConstraint{
+			Columns:     fk.ReferencingColumns,
+			NotNullable: fk.NotNullable,
+			ForeignKey: &sqlmanager_shared.ForeignKey{
+				Table:   sqlmanager_shared.BuildTable(fk.ReferencedSchema, fk.ReferencedTable),
+				Columns: fk.ReferencedColumns,
+			},
+		})
+	}
+	for _, constraint := range all.NonForeignKeyConstraints {
+		switch constraint.ConstraintType {
+		case "PRIMARY KEY":
+			out.PrimaryKeyConstraints[key] = append(out.PrimaryKeyConstraints[key],
+				sqlmanager_shared.DedupeSlice(constraint.Columns)...)
+		case "UNIQUE":
+			out.UniqueConstraints[key] = append(out.UniqueConstraints[key],
+				sqlmanager_shared.DedupeSlice(constraint.Columns))
+		}
+	}
+	return out
+}
+
+// onlyTable keeps the constraints of one table among those of a schema.
+func onlyTable(all *sqlmanager_shared.TableConstraints, key string) *sqlmanager_shared.TableConstraints {
+	out := &sqlmanager_shared.TableConstraints{
+		ForeignKeyConstraints: map[string][]*sqlmanager_shared.ForeignConstraint{},
+		PrimaryKeyConstraints: map[string][]string{},
+		UniqueConstraints:     map[string][][]string{},
+		UniqueIndexes:         map[string][][]string{},
+	}
+	if fks, ok := all.ForeignKeyConstraints[key]; ok {
+		out.ForeignKeyConstraints[key] = fks
+	}
+	if pk, ok := all.PrimaryKeyConstraints[key]; ok {
+		out.PrimaryKeyConstraints[key] = pk
+	}
+	if unique, ok := all.UniqueConstraints[key]; ok {
+		out.UniqueConstraints[key] = unique
+	}
+	if indexes, ok := all.UniqueIndexes[key]; ok {
+		out.UniqueIndexes[key] = indexes
+	}
+	return out
+}
+
+// toTableConstraintsResponse writes the constraints of tables the way the API returns them.
+func toTableConstraintsResponse(
+	tableConstraints *sqlmanager_shared.TableConstraints,
+) *mgmtv1alpha1.GetConnectionTableConstraintsResponse {
 	fkConstraintsMap := map[string]*mgmtv1alpha1.ForeignConstraintTables{}
 	for tableName, d := range tableConstraints.ForeignKeyConstraints {
 		fkConstraintsMap[tableName] = &mgmtv1alpha1.ForeignConstraintTables{
@@ -537,7 +644,7 @@ func (s *SQLConnectionDataService) GetTableConstraints(
 		PrimaryKeyConstraints: pkConstraintsMap,
 		UniqueConstraints:     uniqueConstraintsMap,
 		UniqueIndexes:         uniqueIndexesMap,
-	}, nil
+	}
 }
 
 func (s *SQLConnectionDataService) GetTableSchema(

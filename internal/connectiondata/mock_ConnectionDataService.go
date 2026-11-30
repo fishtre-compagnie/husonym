@@ -370,6 +370,80 @@ func (_c *MockConnectionDataService_GetTableConstraints_Call) RunAndReturn(run f
 	return _c
 }
 
+// GetTableConstraintsOfTable provides a mock function for the type MockConnectionDataService
+func (_mock *MockConnectionDataService) GetTableConstraintsOfTable(ctx context.Context, schema string, table string) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error) {
+	ret := _mock.Called(ctx, schema, table)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetTableConstraintsOfTable")
+	}
+
+	var r0 *mgmtv1alpha1.GetConnectionTableConstraintsResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error)); ok {
+		return returnFunc(ctx, schema, table)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *mgmtv1alpha1.GetConnectionTableConstraintsResponse); ok {
+		r0 = returnFunc(ctx, schema, table)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*mgmtv1alpha1.GetConnectionTableConstraintsResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, schema, table)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockConnectionDataService_GetTableConstraintsOfTable_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetTableConstraintsOfTable'
+type MockConnectionDataService_GetTableConstraintsOfTable_Call struct {
+	*mock.Call
+}
+
+// GetTableConstraintsOfTable is a helper method to define mock.On call
+//   - ctx context.Context
+//   - schema string
+//   - table string
+func (_e *MockConnectionDataService_Expecter) GetTableConstraintsOfTable(ctx any, schema any, table any) *MockConnectionDataService_GetTableConstraintsOfTable_Call {
+	return &MockConnectionDataService_GetTableConstraintsOfTable_Call{Call: _e.mock.On("GetTableConstraintsOfTable", ctx, schema, table)}
+}
+
+func (_c *MockConnectionDataService_GetTableConstraintsOfTable_Call) Run(run func(ctx context.Context, schema string, table string)) *MockConnectionDataService_GetTableConstraintsOfTable_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockConnectionDataService_GetTableConstraintsOfTable_Call) Return(getConnectionTableConstraintsResponse *mgmtv1alpha1.GetConnectionTableConstraintsResponse, err error) *MockConnectionDataService_GetTableConstraintsOfTable_Call {
+	_c.Call.Return(getConnectionTableConstraintsResponse, err)
+	return _c
+}
+
+func (_c *MockConnectionDataService_GetTableConstraintsOfTable_Call) RunAndReturn(run func(ctx context.Context, schema string, table string) (*mgmtv1alpha1.GetConnectionTableConstraintsResponse, error)) *MockConnectionDataService_GetTableConstraintsOfTable_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetTableRowCount provides a mock function for the type MockConnectionDataService
 func (_mock *MockConnectionDataService) GetTableRowCount(ctx context.Context, schema string, table string, whereClause *string) (int64, error) {
 	ret := _mock.Called(ctx, schema, table, whereClause)
