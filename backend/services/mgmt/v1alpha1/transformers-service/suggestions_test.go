@@ -20,27 +20,29 @@ import (
 )
 
 // fakeSchemas is a connection whose schema is given: the columns enriched as the connection
-// data service enriches them, and the constraints of its tables.
+// data service enriches them, and the constraints of its tables. It records the tables it is
+// asked to read.
 type fakeSchemas struct {
 	columns     []*mgmtv1alpha1.DatabaseColumn
 	constraints *mgmtv1alpha1.GetConnectionTableConstraintsResponse
 	connection  string
+	read        []string
 }
 
-func (f *fakeSchemas) GetConnectionSchema(
+func (f *fakeSchemas) ReadTable(
 	_ context.Context,
-	req *connect.Request[mgmtv1alpha1.GetConnectionSchemaRequest],
-) (*connect.Response[mgmtv1alpha1.GetConnectionSchemaResponse], error) {
-	f.connection = req.Msg.GetConnectionId()
-	piidetect.Enrich(f.columns)
-	return connect.NewResponse(&mgmtv1alpha1.GetConnectionSchemaResponse{Schemas: f.columns}), nil
-}
-
-func (f *fakeSchemas) GetConnectionTableConstraints(
-	context.Context,
-	*connect.Request[mgmtv1alpha1.GetConnectionTableConstraintsRequest],
-) (*connect.Response[mgmtv1alpha1.GetConnectionTableConstraintsResponse], error) {
-	return connect.NewResponse(f.constraints), nil
+	connectionId, schema, table string,
+) ([]*mgmtv1alpha1.DatabaseColumn, *mgmtv1alpha1.GetConnectionTableConstraintsResponse, error) {
+	f.connection = connectionId
+	f.read = append(f.read, schema+"."+table)
+	var columns []*mgmtv1alpha1.DatabaseColumn
+	for _, column := range f.columns {
+		if column.GetSchema() == schema && column.GetTable() == table {
+			columns = append(columns, column)
+		}
+	}
+	piidetect.Enrich(columns)
+	return columns, f.constraints, nil
 }
 
 func column(table, name, dataType, nullable string) *mgmtv1alpha1.DatabaseColumn {
@@ -103,6 +105,7 @@ func Test_GetTransformerSuggestions(t *testing.T) {
 	))
 	require.NoError(t, err)
 	require.Equal(t, connectionId, schemas.connection)
+	require.Equal(t, []string{"public.users"}, schemas.read, "only the table asked for is read")
 
 	columns := resp.Msg.GetColumns()
 	require.Len(t, columns, 3, "the columns of the table asked for, in its order")
