@@ -166,11 +166,10 @@ func TestSuggestionFor_EveryPathSuggestsTheRanking(t *testing.T) {
 			if !ok {
 				t.Fatalf("SuggestionForEntity(%q) finds nothing", entity)
 			}
-			want := suggestedBefore(c.Category, dataType)
-			if c.Category == "phone_number" && want == mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_PHONE_NUMBER {
-				want = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STRING_PHONE_NUMBER
-			}
-			if c.Suggested != want {
+			// A phone number found in text by Presidio was suggested GenerateStringPhoneNumber
+			// before the ranking, where its name or the content checks suggest
+			// TransformPhoneNumber: it now gets the same as they do.
+			if want := suggestedBefore(c.Category, dataType); c.Suggested != want {
 				t.Errorf("SuggestionForEntity(%q, %q) suggests %v, want %v", entity, dataType, c.Suggested, want)
 			}
 		}

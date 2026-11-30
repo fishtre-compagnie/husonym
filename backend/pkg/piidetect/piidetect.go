@@ -89,14 +89,7 @@ func SuggestionForEntity(entity, dataType string) (Classification, bool) {
 	if !ok {
 		return Classification{}, false
 	}
-	suggested := suggestionFor(dataType, category)
-	// The content scan suggested a generator for a phone number in text, where the name
-	// rules and the content checks suggest TransformPhoneNumber. Kept as it was until the
-	// ranking is agreed to decide here too.
-	if category == "phone_number" && suggested == mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_PHONE_NUMBER {
-		suggested = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STRING_PHONE_NUMBER
-	}
-	return Classification{Category: category, Sensitive: true, Suggested: suggested}, true
+	return Classification{Category: category, Sensitive: true, Suggested: suggestionFor(dataType, category)}, true
 }
 
 // entityCategory is the category of the datum a Presidio entity names.
