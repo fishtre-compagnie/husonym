@@ -75,6 +75,16 @@ class TransformersServiceStub:
                 request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesRequest.SerializeToString,
                 response_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesResponse.FromString,
                 _registered_method=True)
+        self.GetTransformerSuggestions = channel.unary_unary(
+                '/mgmt.v1alpha1.TransformersService/GetTransformerSuggestions',
+                request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsRequest.SerializeToString,
+                response_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsResponse.FromString,
+                _registered_method=True)
+        self.GetTransformerUsage = channel.unary_unary(
+                '/mgmt.v1alpha1.TransformersService/GetTransformerUsage',
+                request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageRequest.SerializeToString,
+                response_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageResponse.FromString,
+                _registered_method=True)
 
 
 class TransformersServiceServicer:
@@ -167,6 +177,21 @@ class TransformersServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetTransformerSuggestions(self, request, context):
+        """Rank the transformers each column of a table takes, system and user-defined, from what
+        the column's name, type and constraints say. No value of the table is read.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetTransformerUsage(self, request, context):
+        """Tell which jobs and which columns use each transformer in the mappings of the account.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_TransformersServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -229,6 +254,16 @@ def add_TransformersServiceServicer_to_server(servicer, server):
                     servicer.GetTransformPiiEntities,
                     request_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesRequest.FromString,
                     response_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesResponse.SerializeToString,
+            ),
+            'GetTransformerSuggestions': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetTransformerSuggestions,
+                    request_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsRequest.FromString,
+                    response_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsResponse.SerializeToString,
+            ),
+            'GetTransformerUsage': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetTransformerUsage,
+                    request_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageRequest.FromString,
+                    response_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -556,6 +591,60 @@ class TransformersService:
             '/mgmt.v1alpha1.TransformersService/GetTransformPiiEntities',
             mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesRequest.SerializeToString,
             mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformPiiEntitiesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetTransformerSuggestions(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/mgmt.v1alpha1.TransformersService/GetTransformerSuggestions',
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsRequest.SerializeToString,
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerSuggestionsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetTransformerUsage(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/mgmt.v1alpha1.TransformersService/GetTransformerUsage',
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageRequest.SerializeToString,
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GetTransformerUsageResponse.FromString,
             options,
             channel_credentials,
             insecure,

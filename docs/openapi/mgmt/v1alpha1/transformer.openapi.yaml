@@ -98,6 +98,47 @@ components:
         - "2024-12-25T12:00:00Z"
       format: date-time
       description: A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC.
+    mgmt.v1alpha1.ColumnTransformerSuggestions:
+      type: object
+      properties:
+        schema:
+          type: string
+          title: schema
+        table:
+          type: string
+          title: table
+        column:
+          type: string
+          title: column
+        dataType:
+          type: string
+          title: data_type
+          description: The column's type, as the connection reports it.
+        dataCategory:
+          type: string
+          title: data_category
+          description: |-
+            The category the PII detection finds from the column's name and type. Empty when it
+             finds none.
+        isSensitive:
+          type: boolean
+          title: is_sensitive
+          description: Whether the column holds personal data.
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestion'
+          title: suggestions
+          description: The transformers the column takes, best first.
+        excluded:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.ExcludedTransformer'
+          title: excluded
+          description: The transformers the column does not take, each with the first reason it does not.
+      title: ColumnTransformerSuggestions
+      additionalProperties: false
+      description: The transformers a column takes, best first, and the ones it does not take.
     mgmt.v1alpha1.CreateUserDefinedTransformerRequest:
       type: object
       properties:
@@ -125,6 +166,26 @@ components:
             - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerConfig'
           title: transformer_config
           description: The configuration of the user defined transformer.
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+            minLength: 1
+            pattern: ^\S(.*\S)?$
+          title: labels
+          maxItems: 20
+          uniqueItems: true
+          description: |-
+            Free labels to sort the transformers of the account by: trimmed, at most 50 characters
+             each, at most 20, each once.
+        suggestFor:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestFor'
+          title: suggest_for
+          description: |-
+            What the transformer is made for, for the suggestions. Unset, it is suggested as the
+             system transformer it is made from.
       title: CreateUserDefinedTransformerRequest
       additionalProperties: false
     mgmt.v1alpha1.CreateUserDefinedTransformerResponse:
@@ -149,6 +210,24 @@ components:
     mgmt.v1alpha1.DeleteUserDefinedTransformerResponse:
       type: object
       title: DeleteUserDefinedTransformerResponse
+      additionalProperties: false
+    mgmt.v1alpha1.ExcludedTransformer:
+      type: object
+      properties:
+        transformer:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerRef'
+          title: transformer
+        name:
+          type: string
+          title: name
+          description: The transformer's name.
+        reason:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerExclusionReason'
+          title: reason
+          description: The first reason the column does not take it.
+      title: ExcludedTransformer
       additionalProperties: false
     mgmt.v1alpha1.GenerateBool:
       type: object
@@ -498,6 +577,83 @@ components:
           title: entities
           description: The list of built-in entities that are enabled for the provided account id.
       title: GetTransformPiiEntitiesResponse
+      additionalProperties: false
+    mgmt.v1alpha1.GetTransformerSuggestionsRequest:
+      type: object
+      properties:
+        accountId:
+          type: string
+          title: account_id
+          format: uuid
+          description: The account the user-defined transformers are taken from.
+        connectionId:
+          type: string
+          title: connection_id
+          format: uuid
+          description: 'The connection the table is read from: its schema, never its data.'
+        schema:
+          type: string
+          title: schema
+          minLength: 1
+          description: The schema of the table.
+        table:
+          type: string
+          title: table
+          minLength: 1
+          description: The table.
+        columns:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          title: columns
+          maxItems: 5000
+          uniqueItems: true
+          description: The columns to suggest transformers for. Empty, every column of the table.
+        language:
+          type:
+            - string
+            - "null"
+          title: language
+          pattern: ^[a-z]{2}$
+          description: |-
+            The language the columns are written in, as an ISO 639-1 code: fr, en. Unset, no
+             language is preferred.
+      title: GetTransformerSuggestionsRequest
+      additionalProperties: false
+    mgmt.v1alpha1.GetTransformerSuggestionsResponse:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.ColumnTransformerSuggestions'
+          title: columns
+          description: The columns asked for, in the order of the table.
+      title: GetTransformerSuggestionsResponse
+      additionalProperties: false
+    mgmt.v1alpha1.GetTransformerUsageRequest:
+      type: object
+      properties:
+        accountId:
+          type: string
+          title: account_id
+          format: uuid
+          description: The account whose jobs are read.
+      title: GetTransformerUsageRequest
+      additionalProperties: false
+    mgmt.v1alpha1.GetTransformerUsageResponse:
+      type: object
+      properties:
+        usages:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerUsage'
+          title: usages
+          description: |-
+            Each transformer the mappings of the account's jobs use, with the jobs and the columns
+             that use it.
+      title: GetTransformerUsageResponse
       additionalProperties: false
     mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest:
       type: object
@@ -1057,6 +1213,20 @@ components:
     mgmt.v1alpha1.TransformUuid:
       type: object
       title: TransformUuid
+      additionalProperties: false
+    mgmt.v1alpha1.TransformerColumnRef:
+      type: object
+      properties:
+        schema:
+          type: string
+          title: schema
+        table:
+          type: string
+          title: table
+        column:
+          type: string
+          title: column
+      title: TransformerColumnRef
       additionalProperties: false
     mgmt.v1alpha1.TransformerConfig:
       type: object
@@ -1710,6 +1880,73 @@ components:
         - TRANSFORMER_DATA_TYPE_ANY
         - TRANSFORMER_DATA_TYPE_TIME
         - TRANSFORMER_DATA_TYPE_UUID
+    mgmt.v1alpha1.TransformerExclusionReason:
+      type: string
+      title: TransformerExclusionReason
+      enum:
+        - TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED
+        - TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION
+        - TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND
+        - TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH
+        - TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA
+        - TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY
+        - TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL
+        - TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT
+        - TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE
+        - TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED
+        - TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE
+      description: Why a column does not take a transformer at all.
+    mgmt.v1alpha1.TransformerGuarantee:
+      type: string
+      title: TransformerGuarantee
+      enum:
+        - TRANSFORMER_GUARANTEE_UNSPECIFIED
+        - TRANSFORMER_GUARANTEE_KEEPS_FORMAT
+        - TRANSFORMER_GUARANTEE_KEEPS_LENGTH
+        - TRANSFORMER_GUARANTEE_UNIQUE
+        - TRANSFORMER_GUARANTEE_DETERMINISTIC
+        - TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT
+      description: What a transformer guarantees of the values it writes.
+    mgmt.v1alpha1.TransformerRef:
+      type: object
+      allOf:
+        - oneOf:
+            - required:
+                - systemSource
+            - required:
+                - userDefinedTransformerId
+      anyOf:
+        - type: object
+          properties:
+            systemSource:
+              allOf:
+                - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSource'
+              title: system_source
+              description: A system transformer.
+          title: system_source
+        - type: object
+          properties:
+            userDefinedTransformerId:
+              type: string
+              title: user_defined_transformer_id
+              description: A user-defined transformer of the account.
+          title: user_defined_transformer_id
+      unevaluatedProperties: false
+      not:
+        allOf:
+          - anyOf:
+              - required:
+                  - systemSource
+              - required:
+                  - userDefinedTransformerId
+          - not:
+              oneOf:
+                - required:
+                    - systemSource
+                - required:
+                    - userDefinedTransformerId
+      title: TransformerRef
+      description: 'A transformer a suggestion or a usage names: a system transformer, or a user-defined one.'
     mgmt.v1alpha1.TransformerSource:
       type: string
       title: TransformerSource
@@ -1765,6 +2002,120 @@ components:
         - TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS
         - TRANSFORMER_SOURCE_TRANSFORM_UUID
         - TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY
+    mgmt.v1alpha1.TransformerSuggestFor:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+            maxLength: 64
+            minLength: 1
+            pattern: ^[a-z][a-z0-9_]*$
+          title: categories
+          maxItems: 50
+          minItems: 1
+          uniqueItems: true
+          description: |-
+            The data categories it writes a realistic value for, as the PII detection names them:
+             email, phone_number, person_first_name... Each must be one the detection reports.
+        locale:
+          type:
+            - string
+            - "null"
+          title: locale
+          pattern: ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$
+          description: |-
+            The locale of the values it writes, as a BCP 47 tag: fr, fr-FR, en-US. Unset, the one of
+             the system transformer it is made from, if it has one.
+        guarantees:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerGuarantee'
+          title: guarantees
+          maxItems: 10
+          uniqueItems: true
+          description: What it guarantees on top of what its system transformer and its config provide.
+      title: TransformerSuggestFor
+      additionalProperties: false
+      description: |-
+        What a user-defined transformer declares it is made for. The suggestions rank it with what
+         it declares in place of the categories and the locale of the system transformer it is made
+         from, and with the guarantees it declares on top of the ones its config provides.
+    mgmt.v1alpha1.TransformerSuggestion:
+      type: object
+      properties:
+        transformer:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerRef'
+          title: transformer
+        name:
+          type: string
+          title: name
+          description: The transformer's name.
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestionReason'
+          title: reasons
+          description: The criteria of the ranking it scores the best on.
+        lostOn:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestionReason'
+          title: lost_on
+          description: |-
+            The first criterion it scores worse on than the first suggestion. Unspecified for the
+             first suggestion itself.
+      title: TransformerSuggestion
+      additionalProperties: false
+    mgmt.v1alpha1.TransformerSuggestionReason:
+      type: string
+      title: TransformerSuggestionReason
+      enum:
+        - TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED
+        - TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE
+        - TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE
+        - TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH
+        - TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT
+        - TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT
+        - TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC
+        - TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER
+        - TRANSFORMER_SUGGESTION_REASON_NAME
+      description: |-
+        Why a transformer ranks where it does among the ones a column takes. Each names a criterion
+         of the ranking; the criteria apply in this order.
+    mgmt.v1alpha1.TransformerUsage:
+      type: object
+      properties:
+        transformer:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerRef'
+          title: transformer
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerUsageJob'
+          title: jobs
+          description: The jobs whose mappings use the transformer, by name.
+      title: TransformerUsage
+      additionalProperties: false
+    mgmt.v1alpha1.TransformerUsageJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+          title: job_id
+        jobName:
+          type: string
+          title: job_name
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerColumnRef'
+          title: columns
+          description: The columns of the job mapped to the transformer.
+      title: TransformerUsageJob
+      additionalProperties: false
     mgmt.v1alpha1.TryJavascriptRulesRequest:
       type: object
       properties:
@@ -1835,6 +2186,26 @@ components:
             - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerConfig'
           title: transformer_config
           description: The configuration of the user defined transformer.
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+            minLength: 1
+            pattern: ^\S(.*\S)?$
+          title: labels
+          maxItems: 20
+          uniqueItems: true
+          description: |-
+            The labels of the transformer. They replace its labels, as the name and the config
+             replace its own: a request without them leaves it none.
+        suggestFor:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestFor'
+          title: suggest_for
+          description: |-
+            What the transformer is made for, for the suggestions. It replaces the transformer's
+             declaration: unset, the transformer is suggested as the system transformer it is made from.
       title: UpdateUserDefinedTransformerRequest
       additionalProperties: false
     mgmt.v1alpha1.UpdateUserDefinedTransformerResponse:
@@ -1892,6 +2263,19 @@ components:
             $ref: '#/components/schemas/mgmt.v1alpha1.TransformerDataType'
           title: data_types
           description: The data types supported by the user defined transformer. This is currently calculated based off the origin system transformer.
+        labels:
+          type: array
+          items:
+            type: string
+          title: labels
+          description: Free labels to sort the transformers of the account by.
+        suggestFor:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestFor'
+          title: suggest_for
+          description: |-
+            What the transformer is made for, for the suggestions. Unset, it is suggested as the
+             system transformer it is made from.
       title: UserDefinedTransformer
       additionalProperties: false
     mgmt.v1alpha1.UserDefinedTransformerConfig:
@@ -2152,6 +2536,88 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/mgmt.v1alpha1.GetTransformPiiEntitiesResponse'
+  /mgmt.v1alpha1.TransformersService/GetTransformerSuggestions:
+    post:
+      tags:
+        - mgmt.v1alpha1.TransformersService
+      summary: GetTransformerSuggestions
+      description: |-
+        Rank the transformers each column of a table takes, system and user-defined, from what
+         the column's name, type and constraints say. No value of the table is read.
+      operationId: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/mgmt.v1alpha1.GetTransformerSuggestionsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mgmt.v1alpha1.GetTransformerSuggestionsResponse'
+  /mgmt.v1alpha1.TransformersService/GetTransformerUsage:
+    post:
+      tags:
+        - mgmt.v1alpha1.TransformersService
+      summary: GetTransformerUsage
+      description: Tell which jobs and which columns use each transformer in the mappings of the account.
+      operationId: mgmt.v1alpha1.TransformersService.GetTransformerUsage
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/mgmt.v1alpha1.GetTransformerUsageRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mgmt.v1alpha1.GetTransformerUsageResponse'
   /mgmt.v1alpha1.TransformersService/GetUserDefinedTransformerById:
     post:
       tags:

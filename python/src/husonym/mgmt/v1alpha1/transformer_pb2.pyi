@@ -12,6 +12,41 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class TransformerGuarantee(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    TRANSFORMER_GUARANTEE_UNSPECIFIED: _ClassVar[TransformerGuarantee]
+    TRANSFORMER_GUARANTEE_KEEPS_FORMAT: _ClassVar[TransformerGuarantee]
+    TRANSFORMER_GUARANTEE_KEEPS_LENGTH: _ClassVar[TransformerGuarantee]
+    TRANSFORMER_GUARANTEE_UNIQUE: _ClassVar[TransformerGuarantee]
+    TRANSFORMER_GUARANTEE_DETERMINISTIC: _ClassVar[TransformerGuarantee]
+    TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT: _ClassVar[TransformerGuarantee]
+
+class TransformerSuggestionReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER: _ClassVar[TransformerSuggestionReason]
+    TRANSFORMER_SUGGESTION_REASON_NAME: _ClassVar[TransformerSuggestionReason]
+
+class TransformerExclusionReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED: _ClassVar[TransformerExclusionReason]
+    TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE: _ClassVar[TransformerExclusionReason]
+
 class TransformerSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     TRANSFORMER_SOURCE_UNSPECIFIED: _ClassVar[TransformerSource]
@@ -109,6 +144,32 @@ class GenerateIpAddressType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     GENERATE_IP_ADDRESS_TYPE_V4_MULTICAST: _ClassVar[GenerateIpAddressType]
     GENERATE_IP_ADDRESS_TYPE_V4_LOOPBACK: _ClassVar[GenerateIpAddressType]
     GENERATE_IP_ADDRESS_TYPE_V6: _ClassVar[GenerateIpAddressType]
+TRANSFORMER_GUARANTEE_UNSPECIFIED: TransformerGuarantee
+TRANSFORMER_GUARANTEE_KEEPS_FORMAT: TransformerGuarantee
+TRANSFORMER_GUARANTEE_KEEPS_LENGTH: TransformerGuarantee
+TRANSFORMER_GUARANTEE_UNIQUE: TransformerGuarantee
+TRANSFORMER_GUARANTEE_DETERMINISTIC: TransformerGuarantee
+TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT: TransformerGuarantee
+TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER: TransformerSuggestionReason
+TRANSFORMER_SUGGESTION_REASON_NAME: TransformerSuggestionReason
+TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED: TransformerExclusionReason
+TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE: TransformerExclusionReason
 TRANSFORMER_SOURCE_UNSPECIFIED: TransformerSource
 TRANSFORMER_SOURCE_PASSTHROUGH: TransformerSource
 TRANSFORMER_SOURCE_GENERATE_DEFAULT: TransformerSource
@@ -237,18 +298,22 @@ class GetUserDefinedTransformerByIdResponse(_message.Message):
     def __init__(self, transformer: _Optional[_Union[UserDefinedTransformer, _Mapping]] = ...) -> None: ...
 
 class CreateUserDefinedTransformerRequest(_message.Message):
-    __slots__ = ("account_id", "name", "description", "source", "transformer_config")
+    __slots__ = ("account_id", "name", "description", "source", "transformer_config", "labels", "suggest_for")
     ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     TRANSFORMER_CONFIG_FIELD_NUMBER: _ClassVar[int]
+    LABELS_FIELD_NUMBER: _ClassVar[int]
+    SUGGEST_FOR_FIELD_NUMBER: _ClassVar[int]
     account_id: str
     name: str
     description: str
     source: TransformerSource
     transformer_config: TransformerConfig
-    def __init__(self, account_id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., transformer_config: _Optional[_Union[TransformerConfig, _Mapping]] = ...) -> None: ...
+    labels: _containers.RepeatedScalarFieldContainer[str]
+    suggest_for: TransformerSuggestFor
+    def __init__(self, account_id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., transformer_config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., labels: _Optional[_Iterable[str]] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ...) -> None: ...
 
 class CreateUserDefinedTransformerResponse(_message.Message):
     __slots__ = ("transformer",)
@@ -267,16 +332,20 @@ class DeleteUserDefinedTransformerResponse(_message.Message):
     def __init__(self) -> None: ...
 
 class UpdateUserDefinedTransformerRequest(_message.Message):
-    __slots__ = ("transformer_id", "name", "description", "transformer_config")
+    __slots__ = ("transformer_id", "name", "description", "transformer_config", "labels", "suggest_for")
     TRANSFORMER_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     TRANSFORMER_CONFIG_FIELD_NUMBER: _ClassVar[int]
+    LABELS_FIELD_NUMBER: _ClassVar[int]
+    SUGGEST_FOR_FIELD_NUMBER: _ClassVar[int]
     transformer_id: str
     name: str
     description: str
     transformer_config: TransformerConfig
-    def __init__(self, transformer_id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., transformer_config: _Optional[_Union[TransformerConfig, _Mapping]] = ...) -> None: ...
+    labels: _containers.RepeatedScalarFieldContainer[str]
+    suggest_for: TransformerSuggestFor
+    def __init__(self, transformer_id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., transformer_config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., labels: _Optional[_Iterable[str]] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ...) -> None: ...
 
 class UpdateUserDefinedTransformerResponse(_message.Message):
     __slots__ = ("transformer",)
@@ -299,7 +368,7 @@ class IsTransformerNameAvailableResponse(_message.Message):
     def __init__(self, is_available: _Optional[bool] = ...) -> None: ...
 
 class UserDefinedTransformer(_message.Message):
-    __slots__ = ("id", "name", "description", "source", "config", "created_at", "updated_at", "account_id", "data_types")
+    __slots__ = ("id", "name", "description", "source", "config", "created_at", "updated_at", "account_id", "data_types", "labels", "suggest_for")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
@@ -309,6 +378,8 @@ class UserDefinedTransformer(_message.Message):
     UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
     ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
     DATA_TYPES_FIELD_NUMBER: _ClassVar[int]
+    LABELS_FIELD_NUMBER: _ClassVar[int]
+    SUGGEST_FOR_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     description: str
@@ -318,7 +389,131 @@ class UserDefinedTransformer(_message.Message):
     updated_at: _timestamp_pb2.Timestamp
     account_id: str
     data_types: _containers.RepeatedScalarFieldContainer[TransformerDataType]
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., account_id: _Optional[str] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ...) -> None: ...
+    labels: _containers.RepeatedScalarFieldContainer[str]
+    suggest_for: TransformerSuggestFor
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., account_id: _Optional[str] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., labels: _Optional[_Iterable[str]] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ...) -> None: ...
+
+class TransformerSuggestFor(_message.Message):
+    __slots__ = ("categories", "locale", "guarantees")
+    CATEGORIES_FIELD_NUMBER: _ClassVar[int]
+    LOCALE_FIELD_NUMBER: _ClassVar[int]
+    GUARANTEES_FIELD_NUMBER: _ClassVar[int]
+    categories: _containers.RepeatedScalarFieldContainer[str]
+    locale: str
+    guarantees: _containers.RepeatedScalarFieldContainer[TransformerGuarantee]
+    def __init__(self, categories: _Optional[_Iterable[str]] = ..., locale: _Optional[str] = ..., guarantees: _Optional[_Iterable[_Union[TransformerGuarantee, str]]] = ...) -> None: ...
+
+class TransformerRef(_message.Message):
+    __slots__ = ("system_source", "user_defined_transformer_id")
+    SYSTEM_SOURCE_FIELD_NUMBER: _ClassVar[int]
+    USER_DEFINED_TRANSFORMER_ID_FIELD_NUMBER: _ClassVar[int]
+    system_source: TransformerSource
+    user_defined_transformer_id: str
+    def __init__(self, system_source: _Optional[_Union[TransformerSource, str]] = ..., user_defined_transformer_id: _Optional[str] = ...) -> None: ...
+
+class GetTransformerSuggestionsRequest(_message.Message):
+    __slots__ = ("account_id", "connection_id", "schema", "table", "columns", "language")
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    CONNECTION_ID_FIELD_NUMBER: _ClassVar[int]
+    SCHEMA_FIELD_NUMBER: _ClassVar[int]
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    COLUMNS_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    connection_id: str
+    schema: str
+    table: str
+    columns: _containers.RepeatedScalarFieldContainer[str]
+    language: str
+    def __init__(self, account_id: _Optional[str] = ..., connection_id: _Optional[str] = ..., schema: _Optional[str] = ..., table: _Optional[str] = ..., columns: _Optional[_Iterable[str]] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetTransformerSuggestionsResponse(_message.Message):
+    __slots__ = ("columns",)
+    COLUMNS_FIELD_NUMBER: _ClassVar[int]
+    columns: _containers.RepeatedCompositeFieldContainer[ColumnTransformerSuggestions]
+    def __init__(self, columns: _Optional[_Iterable[_Union[ColumnTransformerSuggestions, _Mapping]]] = ...) -> None: ...
+
+class ColumnTransformerSuggestions(_message.Message):
+    __slots__ = ("schema", "table", "column", "data_type", "data_category", "is_sensitive", "suggestions", "excluded")
+    SCHEMA_FIELD_NUMBER: _ClassVar[int]
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    COLUMN_FIELD_NUMBER: _ClassVar[int]
+    DATA_TYPE_FIELD_NUMBER: _ClassVar[int]
+    DATA_CATEGORY_FIELD_NUMBER: _ClassVar[int]
+    IS_SENSITIVE_FIELD_NUMBER: _ClassVar[int]
+    SUGGESTIONS_FIELD_NUMBER: _ClassVar[int]
+    EXCLUDED_FIELD_NUMBER: _ClassVar[int]
+    schema: str
+    table: str
+    column: str
+    data_type: str
+    data_category: str
+    is_sensitive: bool
+    suggestions: _containers.RepeatedCompositeFieldContainer[TransformerSuggestion]
+    excluded: _containers.RepeatedCompositeFieldContainer[ExcludedTransformer]
+    def __init__(self, schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ..., data_type: _Optional[str] = ..., data_category: _Optional[str] = ..., is_sensitive: _Optional[bool] = ..., suggestions: _Optional[_Iterable[_Union[TransformerSuggestion, _Mapping]]] = ..., excluded: _Optional[_Iterable[_Union[ExcludedTransformer, _Mapping]]] = ...) -> None: ...
+
+class TransformerSuggestion(_message.Message):
+    __slots__ = ("transformer", "name", "reasons", "lost_on")
+    TRANSFORMER_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    REASONS_FIELD_NUMBER: _ClassVar[int]
+    LOST_ON_FIELD_NUMBER: _ClassVar[int]
+    transformer: TransformerRef
+    name: str
+    reasons: _containers.RepeatedScalarFieldContainer[TransformerSuggestionReason]
+    lost_on: TransformerSuggestionReason
+    def __init__(self, transformer: _Optional[_Union[TransformerRef, _Mapping]] = ..., name: _Optional[str] = ..., reasons: _Optional[_Iterable[_Union[TransformerSuggestionReason, str]]] = ..., lost_on: _Optional[_Union[TransformerSuggestionReason, str]] = ...) -> None: ...
+
+class ExcludedTransformer(_message.Message):
+    __slots__ = ("transformer", "name", "reason")
+    TRANSFORMER_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    transformer: TransformerRef
+    name: str
+    reason: TransformerExclusionReason
+    def __init__(self, transformer: _Optional[_Union[TransformerRef, _Mapping]] = ..., name: _Optional[str] = ..., reason: _Optional[_Union[TransformerExclusionReason, str]] = ...) -> None: ...
+
+class GetTransformerUsageRequest(_message.Message):
+    __slots__ = ("account_id",)
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    def __init__(self, account_id: _Optional[str] = ...) -> None: ...
+
+class GetTransformerUsageResponse(_message.Message):
+    __slots__ = ("usages",)
+    USAGES_FIELD_NUMBER: _ClassVar[int]
+    usages: _containers.RepeatedCompositeFieldContainer[TransformerUsage]
+    def __init__(self, usages: _Optional[_Iterable[_Union[TransformerUsage, _Mapping]]] = ...) -> None: ...
+
+class TransformerUsage(_message.Message):
+    __slots__ = ("transformer", "jobs")
+    TRANSFORMER_FIELD_NUMBER: _ClassVar[int]
+    JOBS_FIELD_NUMBER: _ClassVar[int]
+    transformer: TransformerRef
+    jobs: _containers.RepeatedCompositeFieldContainer[TransformerUsageJob]
+    def __init__(self, transformer: _Optional[_Union[TransformerRef, _Mapping]] = ..., jobs: _Optional[_Iterable[_Union[TransformerUsageJob, _Mapping]]] = ...) -> None: ...
+
+class TransformerUsageJob(_message.Message):
+    __slots__ = ("job_id", "job_name", "columns")
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    JOB_NAME_FIELD_NUMBER: _ClassVar[int]
+    COLUMNS_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    job_name: str
+    columns: _containers.RepeatedCompositeFieldContainer[TransformerColumnRef]
+    def __init__(self, job_id: _Optional[str] = ..., job_name: _Optional[str] = ..., columns: _Optional[_Iterable[_Union[TransformerColumnRef, _Mapping]]] = ...) -> None: ...
+
+class TransformerColumnRef(_message.Message):
+    __slots__ = ("schema", "table", "column")
+    SCHEMA_FIELD_NUMBER: _ClassVar[int]
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    COLUMN_FIELD_NUMBER: _ClassVar[int]
+    schema: str
+    table: str
+    column: str
+    def __init__(self, schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ...) -> None: ...
 
 class SystemTransformer(_message.Message):
     __slots__ = ("name", "description", "source", "config", "data_types", "supported_job_types")

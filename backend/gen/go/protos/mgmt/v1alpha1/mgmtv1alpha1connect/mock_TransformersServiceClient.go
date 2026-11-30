@@ -388,6 +388,142 @@ func (_c *MockTransformersServiceClient_GetTransformPiiEntities_Call) RunAndRetu
 	return _c
 }
 
+// GetTransformerSuggestions provides a mock function for the type MockTransformersServiceClient
+func (_mock *MockTransformersServiceClient) GetTransformerSuggestions(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse], error) {
+	ret := _mock.Called(context1, request)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetTransformerSuggestions")
+	}
+
+	var r0 *connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse], error)); ok {
+		return returnFunc(context1, request)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]) *connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse]); ok {
+		r0 = returnFunc(context1, request)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]) error); ok {
+		r1 = returnFunc(context1, request)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockTransformersServiceClient_GetTransformerSuggestions_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetTransformerSuggestions'
+type MockTransformersServiceClient_GetTransformerSuggestions_Call struct {
+	*mock.Call
+}
+
+// GetTransformerSuggestions is a helper method to define mock.On call
+//   - context1 context.Context
+//   - request *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]
+func (_e *MockTransformersServiceClient_Expecter) GetTransformerSuggestions(context1 any, request any) *MockTransformersServiceClient_GetTransformerSuggestions_Call {
+	return &MockTransformersServiceClient_GetTransformerSuggestions_Call{Call: _e.mock.On("GetTransformerSuggestions", context1, request)}
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerSuggestions_Call) Run(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest])) *MockTransformersServiceClient_GetTransformerSuggestions_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]
+		if args[1] != nil {
+			arg1 = args[1].(*connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest])
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerSuggestions_Call) Return(response *connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse], err error) *MockTransformersServiceClient_GetTransformerSuggestions_Call {
+	_c.Call.Return(response, err)
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerSuggestions_Call) RunAndReturn(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerSuggestionsResponse], error)) *MockTransformersServiceClient_GetTransformerSuggestions_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetTransformerUsage provides a mock function for the type MockTransformersServiceClient
+func (_mock *MockTransformersServiceClient) GetTransformerUsage(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerUsageResponse], error) {
+	ret := _mock.Called(context1, request)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetTransformerUsage")
+	}
+
+	var r0 *connect.Response[mgmtv1alpha1.GetTransformerUsageResponse]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerUsageResponse], error)); ok {
+		return returnFunc(context1, request)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]) *connect.Response[mgmtv1alpha1.GetTransformerUsageResponse]); ok {
+		r0 = returnFunc(context1, request)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*connect.Response[mgmtv1alpha1.GetTransformerUsageResponse])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]) error); ok {
+		r1 = returnFunc(context1, request)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockTransformersServiceClient_GetTransformerUsage_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetTransformerUsage'
+type MockTransformersServiceClient_GetTransformerUsage_Call struct {
+	*mock.Call
+}
+
+// GetTransformerUsage is a helper method to define mock.On call
+//   - context1 context.Context
+//   - request *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]
+func (_e *MockTransformersServiceClient_Expecter) GetTransformerUsage(context1 any, request any) *MockTransformersServiceClient_GetTransformerUsage_Call {
+	return &MockTransformersServiceClient_GetTransformerUsage_Call{Call: _e.mock.On("GetTransformerUsage", context1, request)}
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerUsage_Call) Run(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest])) *MockTransformersServiceClient_GetTransformerUsage_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]
+		if args[1] != nil {
+			arg1 = args[1].(*connect.Request[mgmtv1alpha1.GetTransformerUsageRequest])
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerUsage_Call) Return(response *connect.Response[mgmtv1alpha1.GetTransformerUsageResponse], err error) *MockTransformersServiceClient_GetTransformerUsage_Call {
+	_c.Call.Return(response, err)
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GetTransformerUsage_Call) RunAndReturn(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetTransformerUsageRequest]) (*connect.Response[mgmtv1alpha1.GetTransformerUsageResponse], error)) *MockTransformersServiceClient_GetTransformerUsage_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserDefinedTransformerById provides a mock function for the type MockTransformersServiceClient
 func (_mock *MockTransformersServiceClient) GetUserDefinedTransformerById(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetUserDefinedTransformerByIdRequest]) (*connect.Response[mgmtv1alpha1.GetUserDefinedTransformerByIdResponse], error) {
 	ret := _mock.Called(context1, request)

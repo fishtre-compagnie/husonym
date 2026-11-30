@@ -69,6 +69,12 @@ const (
 	// TransformersServiceGetTransformPiiEntitiesProcedure is the fully-qualified name of the
 	// TransformersService's GetTransformPiiEntities RPC.
 	TransformersServiceGetTransformPiiEntitiesProcedure = "/mgmt.v1alpha1.TransformersService/GetTransformPiiEntities"
+	// TransformersServiceGetTransformerSuggestionsProcedure is the fully-qualified name of the
+	// TransformersService's GetTransformerSuggestions RPC.
+	TransformersServiceGetTransformerSuggestionsProcedure = "/mgmt.v1alpha1.TransformersService/GetTransformerSuggestions"
+	// TransformersServiceGetTransformerUsageProcedure is the fully-qualified name of the
+	// TransformersService's GetTransformerUsage RPC.
+	TransformersServiceGetTransformerUsageProcedure = "/mgmt.v1alpha1.TransformersService/GetTransformerUsage"
 )
 
 // TransformersServiceClient is a client for the mgmt.v1alpha1.TransformersService service.
@@ -99,6 +105,11 @@ type TransformersServiceClient interface {
 	ValidateUserRegexCode(context.Context, *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error)
 	// Retrieve a list of available Pii entities for use with the TransformPiiText transformer
 	GetTransformPiiEntities(context.Context, *connect.Request[v1alpha1.GetTransformPiiEntitiesRequest]) (*connect.Response[v1alpha1.GetTransformPiiEntitiesResponse], error)
+	// Rank the transformers each column of a table takes, system and user-defined, from what
+	// the column's name, type and constraints say. No value of the table is read.
+	GetTransformerSuggestions(context.Context, *connect.Request[v1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[v1alpha1.GetTransformerSuggestionsResponse], error)
+	// Tell which jobs and which columns use each transformer in the mappings of the account.
+	GetTransformerUsage(context.Context, *connect.Request[v1alpha1.GetTransformerUsageRequest]) (*connect.Response[v1alpha1.GetTransformerUsageResponse], error)
 }
 
 // NewTransformersServiceClient constructs a client for the mgmt.v1alpha1.TransformersService
@@ -189,6 +200,20 @@ func NewTransformersServiceClient(httpClient connect.HTTPClient, baseURL string,
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getTransformerSuggestions: connect.NewClient[v1alpha1.GetTransformerSuggestionsRequest, v1alpha1.GetTransformerSuggestionsResponse](
+			httpClient,
+			baseURL+TransformersServiceGetTransformerSuggestionsProcedure,
+			connect.WithSchema(transformersServiceMethods.ByName("GetTransformerSuggestions")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		getTransformerUsage: connect.NewClient[v1alpha1.GetTransformerUsageRequest, v1alpha1.GetTransformerUsageResponse](
+			httpClient,
+			baseURL+TransformersServiceGetTransformerUsageProcedure,
+			connect.WithSchema(transformersServiceMethods.ByName("GetTransformerUsage")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -206,6 +231,8 @@ type transformersServiceClient struct {
 	tryJavascriptRules            *connect.Client[v1alpha1.TryJavascriptRulesRequest, v1alpha1.TryJavascriptRulesResponse]
 	validateUserRegexCode         *connect.Client[v1alpha1.ValidateUserRegexCodeRequest, v1alpha1.ValidateUserRegexCodeResponse]
 	getTransformPiiEntities       *connect.Client[v1alpha1.GetTransformPiiEntitiesRequest, v1alpha1.GetTransformPiiEntitiesResponse]
+	getTransformerSuggestions     *connect.Client[v1alpha1.GetTransformerSuggestionsRequest, v1alpha1.GetTransformerSuggestionsResponse]
+	getTransformerUsage           *connect.Client[v1alpha1.GetTransformerUsageRequest, v1alpha1.GetTransformerUsageResponse]
 }
 
 // GetSystemTransformers calls mgmt.v1alpha1.TransformersService.GetSystemTransformers.
@@ -273,6 +300,16 @@ func (c *transformersServiceClient) GetTransformPiiEntities(ctx context.Context,
 	return c.getTransformPiiEntities.CallUnary(ctx, req)
 }
 
+// GetTransformerSuggestions calls mgmt.v1alpha1.TransformersService.GetTransformerSuggestions.
+func (c *transformersServiceClient) GetTransformerSuggestions(ctx context.Context, req *connect.Request[v1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[v1alpha1.GetTransformerSuggestionsResponse], error) {
+	return c.getTransformerSuggestions.CallUnary(ctx, req)
+}
+
+// GetTransformerUsage calls mgmt.v1alpha1.TransformersService.GetTransformerUsage.
+func (c *transformersServiceClient) GetTransformerUsage(ctx context.Context, req *connect.Request[v1alpha1.GetTransformerUsageRequest]) (*connect.Response[v1alpha1.GetTransformerUsageResponse], error) {
+	return c.getTransformerUsage.CallUnary(ctx, req)
+}
+
 // TransformersServiceHandler is an implementation of the mgmt.v1alpha1.TransformersService service.
 type TransformersServiceHandler interface {
 	// Get a list of all system transformers
@@ -301,6 +338,11 @@ type TransformersServiceHandler interface {
 	ValidateUserRegexCode(context.Context, *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error)
 	// Retrieve a list of available Pii entities for use with the TransformPiiText transformer
 	GetTransformPiiEntities(context.Context, *connect.Request[v1alpha1.GetTransformPiiEntitiesRequest]) (*connect.Response[v1alpha1.GetTransformPiiEntitiesResponse], error)
+	// Rank the transformers each column of a table takes, system and user-defined, from what
+	// the column's name, type and constraints say. No value of the table is read.
+	GetTransformerSuggestions(context.Context, *connect.Request[v1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[v1alpha1.GetTransformerSuggestionsResponse], error)
+	// Tell which jobs and which columns use each transformer in the mappings of the account.
+	GetTransformerUsage(context.Context, *connect.Request[v1alpha1.GetTransformerUsageRequest]) (*connect.Response[v1alpha1.GetTransformerUsageResponse], error)
 }
 
 // NewTransformersServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -387,6 +429,20 @@ func NewTransformersServiceHandler(svc TransformersServiceHandler, opts ...conne
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	transformersServiceGetTransformerSuggestionsHandler := connect.NewUnaryHandler(
+		TransformersServiceGetTransformerSuggestionsProcedure,
+		svc.GetTransformerSuggestions,
+		connect.WithSchema(transformersServiceMethods.ByName("GetTransformerSuggestions")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	transformersServiceGetTransformerUsageHandler := connect.NewUnaryHandler(
+		TransformersServiceGetTransformerUsageProcedure,
+		svc.GetTransformerUsage,
+		connect.WithSchema(transformersServiceMethods.ByName("GetTransformerUsage")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/mgmt.v1alpha1.TransformersService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case TransformersServiceGetSystemTransformersProcedure:
@@ -413,6 +469,10 @@ func NewTransformersServiceHandler(svc TransformersServiceHandler, opts ...conne
 			transformersServiceValidateUserRegexCodeHandler.ServeHTTP(w, r)
 		case TransformersServiceGetTransformPiiEntitiesProcedure:
 			transformersServiceGetTransformPiiEntitiesHandler.ServeHTTP(w, r)
+		case TransformersServiceGetTransformerSuggestionsProcedure:
+			transformersServiceGetTransformerSuggestionsHandler.ServeHTTP(w, r)
+		case TransformersServiceGetTransformerUsageProcedure:
+			transformersServiceGetTransformerUsageHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -468,4 +528,12 @@ func (UnimplementedTransformersServiceHandler) ValidateUserRegexCode(context.Con
 
 func (UnimplementedTransformersServiceHandler) GetTransformPiiEntities(context.Context, *connect.Request[v1alpha1.GetTransformPiiEntitiesRequest]) (*connect.Response[v1alpha1.GetTransformPiiEntitiesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mgmt.v1alpha1.TransformersService.GetTransformPiiEntities is not implemented"))
+}
+
+func (UnimplementedTransformersServiceHandler) GetTransformerSuggestions(context.Context, *connect.Request[v1alpha1.GetTransformerSuggestionsRequest]) (*connect.Response[v1alpha1.GetTransformerSuggestionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mgmt.v1alpha1.TransformersService.GetTransformerSuggestions is not implemented"))
+}
+
+func (UnimplementedTransformersServiceHandler) GetTransformerUsage(context.Context, *connect.Request[v1alpha1.GetTransformerUsageRequest]) (*connect.Response[v1alpha1.GetTransformerUsageResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mgmt.v1alpha1.TransformersService.GetTransformerUsage is not implemented"))
 }
