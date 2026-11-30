@@ -10,6 +10,53 @@
         "transformer": "Transformer",
         "beforeAfter": "Avant / après",
         "placeholder": "Choisir un transformer"
+      },
+      "suggestions": {
+        "title": "Suggestions",
+        "recommended": "Recommandé",
+        "custom": "personnalisé",
+        "use": "Utiliser",
+        "chosen": "Choisi",
+        "error": "Suggestions indisponibles pour cette colonne.",
+        "none": {
+          "title": "Aucun transformer adapté",
+          "body": "Aucun transformer ne convient à cette colonne.",
+          "create": "Créer un transformer"
+        },
+        "whyNot": "Pourquoi pas les autres ?",
+        "noneExcluded": "Tous les autres conviennent moins bien, sans être exclus.",
+        "wins": {
+          "categoryValue": "écrit une valeur réaliste ({category})",
+          "writesValue": "remplace la valeur au lieu de l'effacer",
+          "languageMatch": "conçu pour la langue des valeurs",
+          "keepsCheckDigit": "clé de contrôle valide",
+          "keepsFormat": "garde le format de chaque valeur",
+          "deterministic": "déterministe : une même valeur donne toujours la même sortie",
+          "systemTransformer": "transformer système",
+          "name": "premier par ordre alphabétique"
+        },
+        "lost": {
+          "categoryValue": "générique : n'écrit pas une valeur réaliste ({category})",
+          "writesValue": "efface la valeur au lieu de la remplacer",
+          "languageMatch": "conçu pour une autre langue que celle des valeurs",
+          "keepsCheckDigit": "ne garde pas une clé de contrôle valide",
+          "keepsFormat": "ne garde pas le format des valeurs",
+          "deterministic": "n'est pas déterministe",
+          "systemTransformer": "à égalité, le transformer système passe devant",
+          "name": "à égalité, classé après par ordre alphabétique"
+        },
+        "excluded": {
+          "needsConfiguration": "demande une config écrite pour la colonne (code, liste de valeurs)",
+          "wrongDataKind": "{count, plural, one {# autre n'écrit pas} other {# autres n'écrivent pas}} une valeur du type de la colonne",
+          "categoryMismatch": "{count, plural, one {# autre écrit} other {# autres écrivent}} une autre donnée que : {category}",
+          "passthroughOnPersonalData": "laisserait la donnée personnelle en clair",
+          "foreignKey": "la colonne est une clé étrangère : sa valeur doit correspondre à une ligne de la table référencée",
+          "nullOnNotNull": "écrit NULL, la colonne est NOT NULL",
+          "noColumnDefault": "garde la valeur par défaut, la colonne n'en a pas",
+          "valueOutOfRange": "écrit des nombres trop grands pour le type de la colonne",
+          "maxLengthExceeded": "écrit des valeurs plus longues que la colonne n'en accepte",
+          "notUnique": "ne garantit pas des valeurs uniques, la colonne est UNIQUE"
+        }
       }
     },
     "dualListBox": {
@@ -513,7 +560,10 @@
         "notFound": "Aucun transformer trouvé.",
         "search": "Rechercher…",
         "custom": "Personnalisés",
-        "system": "Système"
+        "system": "Système",
+        "suggested": "Suggérés pour cette colonne",
+        "recommended": "Recommandé",
+        "create": "+ Créer un transformer…"
       },
       "columnHeader": {
         "sortBy": "Trier par {title}",
