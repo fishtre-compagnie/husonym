@@ -65,6 +65,11 @@ class TransformersServiceStub:
                 request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesRequest.SerializeToString,
                 response_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesResponse.FromString,
                 _registered_method=True)
+        self.GenerateJavascriptTransformer = channel.unary_unary(
+                '/mgmt.v1alpha1.TransformersService/GenerateJavascriptTransformer',
+                request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerRequest.SerializeToString,
+                response_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerResponse.FromString,
+                _registered_method=True)
         self.ValidateUserRegexCode = channel.unary_unary(
                 '/mgmt.v1alpha1.TransformersService/ValidateUserRegexCode',
                 request_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.ValidateUserRegexCodeRequest.SerializeToString,
@@ -163,6 +168,16 @@ class TransformersServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GenerateJavascriptTransformer(self, request, context):
+        """Write a TransformJavascript transformer from a description, with the account's AI
+        provider, then run it on invented values to show whether it does what it declares.
+        Nothing is created: the caller creates the transformer once the user has read it. What
+        is sent to the provider is the request and nothing else -- no value of any database.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ValidateUserRegexCode(self, request, context):
         """Validate user provided regex code before saving it to a user defined transformer
         """
@@ -244,6 +259,11 @@ def add_TransformersServiceServicer_to_server(servicer, server):
                     servicer.TryJavascriptRules,
                     request_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesRequest.FromString,
                     response_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesResponse.SerializeToString,
+            ),
+            'GenerateJavascriptTransformer': grpc.unary_unary_rpc_method_handler(
+                    servicer.GenerateJavascriptTransformer,
+                    request_deserializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerRequest.FromString,
+                    response_serializer=mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerResponse.SerializeToString,
             ),
             'ValidateUserRegexCode': grpc.unary_unary_rpc_method_handler(
                     servicer.ValidateUserRegexCode,
@@ -537,6 +557,33 @@ class TransformersService:
             '/mgmt.v1alpha1.TransformersService/TryJavascriptRules',
             mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesRequest.SerializeToString,
             mgmt_dot_v1alpha1_dot_transformer__pb2.TryJavascriptRulesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GenerateJavascriptTransformer(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/mgmt.v1alpha1.TransformersService/GenerateJavascriptTransformer',
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerRequest.SerializeToString,
+            mgmt_dot_v1alpha1_dot_transformer__pb2.GenerateJavascriptTransformerResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -1661,6 +1661,66 @@
               "isoneof": true,
               "oneofdecl": "config",
               "defaultValue": ""
+            },
+            {
+              "name": "ai_provider",
+              "description": "The model provider the account's AI features call.",
+              "label": "",
+              "type": "AiProvider",
+              "longType": "AiProvider",
+              "fullType": "mgmt.v1alpha1.AiProvider",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "config",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "AiProvider",
+          "longName": "AiProvider",
+          "fullName": "mgmt.v1alpha1.AiProvider",
+          "description": "The model provider an account's AI features call: an endpoint that speaks the OpenAI\nchat completions API, which OpenAI, Mistral, Azure OpenAI, vLLM or Ollama all do.\n\nWhat leaves for it is fixed by the RPCs that call it, never by this setting: describing a\ntransformer sends the user's own words and facts of a schema, and no value of a database\n(GenerateJavascriptTransformerRequest). The key is used by the API alone; it reaches\nneither the browser nor the worker.\n\nThe base URL must be reached over https, at an address on the internet, unless the\ndeployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE), for a model served on its own\nnetwork.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "base_url",
+              "description": "The base URL of the API, up to its version: https://api.openai.com/v1. Empty, it is\nthat one.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "api_key",
+              "description": "The API key, sent as a bearer token.\n\nEmpty in a write, it keeps the key the account already holds: changing the model does\nnot take retyping a key nobody can read back. Empty with no key held, it is refused.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "model",
+              "description": "The model to call, as the provider names it: gpt-4o-mini, mistral-small-latest...",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
             }
           ]
         },
@@ -3444,6 +3504,150 @@
           ]
         },
         {
+          "name": "GenerateJavascriptTransformerRequest",
+          "longName": "GenerateJavascriptTransformerRequest",
+          "fullName": "mgmt.v1alpha1.GenerateJavascriptTransformerRequest",
+          "description": "A transformer described in words, for an AI model to write.\n\nThis message is everything that leaves for the account's model provider, and it is\nshaped so that a value of a database cannot ride along: two sentences the user typed,\nand facts of a schema -- never a connection, a table to read, a sample or a row. A\nfield added here is a field sent to a third party; a test holds the list of them.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "account_id",
+              "description": "The account whose provider is called.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "have",
+              "description": "What the column holds, in the user's words: \"un prénom\".",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "want",
+              "description": "What the transformer must write instead, in the user's words: \"un autre prénom, en italien\".",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "schema_facts",
+              "description": "What the schema says of the column the transformer is for, when it is made for one.",
+              "label": "",
+              "type": "TransformerSchemaFacts",
+              "longType": "TransformerSchemaFacts",
+              "fullType": "mgmt.v1alpha1.TransformerSchemaFacts",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "GenerateJavascriptTransformerResponse",
+          "longName": "GenerateJavascriptTransformerResponse",
+          "fullName": "mgmt.v1alpha1.GenerateJavascriptTransformerResponse",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "name",
+              "description": "A name for the transformer, as CreateUserDefinedTransformer takes it.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "description",
+              "description": "What the transformer does, in one or two sentences.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "code",
+              "description": "The body of the TransformJavascript transformer.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "suggest_for",
+              "description": "What the model declares the transformer is made for. Unset when it named no category\nthe detection reports.",
+              "label": "",
+              "type": "TransformerSuggestFor",
+              "longType": "TransformerSuggestFor",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestFor",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "labels",
+              "description": "Labels to sort the transformer by.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "verification",
+              "description": "What running the code on invented values showed.",
+              "label": "",
+              "type": "JavascriptTransformerVerification",
+              "longType": "JavascriptTransformerVerification",
+              "fullType": "mgmt.v1alpha1.JavascriptTransformerVerification",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
           "name": "GenerateLastName",
           "longName": "GenerateLastName",
           "fullName": "mgmt.v1alpha1.GenerateLastName",
@@ -4171,6 +4375,150 @@
               "type": "string",
               "longType": "string",
               "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "JavascriptTransformerCheck",
+          "longName": "JavascriptTransformerCheck",
+          "fullName": "mgmt.v1alpha1.JavascriptTransformerCheck",
+          "description": "One check of a written transformer.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "check",
+              "description": "What was checked, as a stable identifier a screen can translate: runs, changes_value,\nkeeps_null, deterministic, keeps_format, keeps_length, unique, max_length.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "passed",
+              "description": "Whether it passed.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "detail",
+              "description": "What failed, on which value, when it did.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "JavascriptTransformerSample",
+          "longName": "JavascriptTransformerSample",
+          "fullName": "mgmt.v1alpha1.JavascriptTransformerSample",
+          "description": "One invented value and what the code made of it.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "input",
+              "description": "The invented value. Unset for the null input.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_input",
+              "defaultValue": ""
+            },
+            {
+              "name": "output",
+              "description": "What the code returned. Unset when it returned null, or failed.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_output",
+              "defaultValue": ""
+            },
+            {
+              "name": "error",
+              "description": "Why the code failed on this value, when it did.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_error",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "JavascriptTransformerVerification",
+          "longName": "JavascriptTransformerVerification",
+          "fullName": "mgmt.v1alpha1.JavascriptTransformerVerification",
+          "description": "What running a written transformer on invented values showed: whether it does what it\ndeclares. The values come from a table of fakes per category, never from a database.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "ok",
+              "description": "Whether every check passed.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "samples",
+              "description": "Each invented value, and what the code made of it.",
+              "label": "repeated",
+              "type": "JavascriptTransformerSample",
+              "longType": "JavascriptTransformerSample",
+              "fullType": "mgmt.v1alpha1.JavascriptTransformerSample",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "checks",
+              "description": "What was checked, in order.",
+              "label": "repeated",
+              "type": "JavascriptTransformerCheck",
+              "longType": "JavascriptTransformerCheck",
+              "fullType": "mgmt.v1alpha1.JavascriptTransformerCheck",
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",
@@ -5782,6 +6130,78 @@
           ]
         },
         {
+          "name": "TransformerSchemaFacts",
+          "longName": "TransformerSchemaFacts",
+          "fullName": "mgmt.v1alpha1.TransformerSchemaFacts",
+          "description": "What a schema says of a column: its kind and its constraints, never one of its values.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "data_category",
+              "description": "The data category the detection gave the column: email, person_first_name...",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_data_category",
+              "defaultValue": ""
+            },
+            {
+              "name": "sql_type",
+              "description": "The SQL type of the column: varchar(20), integer, text... A type name and its bounds,\nnothing that could spell a value.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_sql_type",
+              "defaultValue": ""
+            },
+            {
+              "name": "is_unique",
+              "description": "Whether a unique index covers the column alone.",
+              "label": "optional",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_is_unique",
+              "defaultValue": ""
+            },
+            {
+              "name": "is_nullable",
+              "description": "Whether the column accepts null.",
+              "label": "optional",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_is_nullable",
+              "defaultValue": ""
+            },
+            {
+              "name": "max_length",
+              "description": "The most characters the column holds.",
+              "label": "optional",
+              "type": "int32",
+              "longType": "int32",
+              "fullType": "int32",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_max_length",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
           "name": "TransformerSuggestFor",
           "longName": "TransformerSuggestFor",
           "fullName": "mgmt.v1alpha1.TransformerSuggestFor",
@@ -6591,6 +7011,18 @@
               "responseType": "TryJavascriptRulesResponse",
               "responseLongType": "TryJavascriptRulesResponse",
               "responseFullType": "mgmt.v1alpha1.TryJavascriptRulesResponse",
+              "responseStreaming": false
+            },
+            {
+              "name": "GenerateJavascriptTransformer",
+              "description": "Write a TransformJavascript transformer from a description, with the account's AI\nprovider, then run it on invented values to show whether it does what it declares.\nNothing is created: the caller creates the transformer once the user has read it. What\nis sent to the provider is the request and nothing else -- no value of any database.",
+              "requestType": "GenerateJavascriptTransformerRequest",
+              "requestLongType": "GenerateJavascriptTransformerRequest",
+              "requestFullType": "mgmt.v1alpha1.GenerateJavascriptTransformerRequest",
+              "requestStreaming": false,
+              "responseType": "GenerateJavascriptTransformerResponse",
+              "responseLongType": "GenerateJavascriptTransformerResponse",
+              "responseFullType": "mgmt.v1alpha1.GenerateJavascriptTransformerResponse",
               "responseStreaming": false
             },
             {

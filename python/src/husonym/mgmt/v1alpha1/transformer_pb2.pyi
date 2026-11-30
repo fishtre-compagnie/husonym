@@ -1013,6 +1013,78 @@ class JavascriptRuleFailure(_message.Message):
     message: str
     def __init__(self, row: _Optional[int] = ..., column: _Optional[str] = ..., message: _Optional[str] = ...) -> None: ...
 
+class GenerateJavascriptTransformerRequest(_message.Message):
+    __slots__ = ("account_id", "have", "want", "schema_facts")
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    HAVE_FIELD_NUMBER: _ClassVar[int]
+    WANT_FIELD_NUMBER: _ClassVar[int]
+    SCHEMA_FACTS_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    have: str
+    want: str
+    schema_facts: TransformerSchemaFacts
+    def __init__(self, account_id: _Optional[str] = ..., have: _Optional[str] = ..., want: _Optional[str] = ..., schema_facts: _Optional[_Union[TransformerSchemaFacts, _Mapping]] = ...) -> None: ...
+
+class TransformerSchemaFacts(_message.Message):
+    __slots__ = ("data_category", "sql_type", "is_unique", "is_nullable", "max_length")
+    DATA_CATEGORY_FIELD_NUMBER: _ClassVar[int]
+    SQL_TYPE_FIELD_NUMBER: _ClassVar[int]
+    IS_UNIQUE_FIELD_NUMBER: _ClassVar[int]
+    IS_NULLABLE_FIELD_NUMBER: _ClassVar[int]
+    MAX_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    data_category: str
+    sql_type: str
+    is_unique: bool
+    is_nullable: bool
+    max_length: int
+    def __init__(self, data_category: _Optional[str] = ..., sql_type: _Optional[str] = ..., is_unique: _Optional[bool] = ..., is_nullable: _Optional[bool] = ..., max_length: _Optional[int] = ...) -> None: ...
+
+class GenerateJavascriptTransformerResponse(_message.Message):
+    __slots__ = ("name", "description", "code", "suggest_for", "labels", "verification")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    CODE_FIELD_NUMBER: _ClassVar[int]
+    SUGGEST_FOR_FIELD_NUMBER: _ClassVar[int]
+    LABELS_FIELD_NUMBER: _ClassVar[int]
+    VERIFICATION_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    description: str
+    code: str
+    suggest_for: TransformerSuggestFor
+    labels: _containers.RepeatedScalarFieldContainer[str]
+    verification: JavascriptTransformerVerification
+    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., code: _Optional[str] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ..., labels: _Optional[_Iterable[str]] = ..., verification: _Optional[_Union[JavascriptTransformerVerification, _Mapping]] = ...) -> None: ...
+
+class JavascriptTransformerVerification(_message.Message):
+    __slots__ = ("ok", "samples", "checks")
+    OK_FIELD_NUMBER: _ClassVar[int]
+    SAMPLES_FIELD_NUMBER: _ClassVar[int]
+    CHECKS_FIELD_NUMBER: _ClassVar[int]
+    ok: bool
+    samples: _containers.RepeatedCompositeFieldContainer[JavascriptTransformerSample]
+    checks: _containers.RepeatedCompositeFieldContainer[JavascriptTransformerCheck]
+    def __init__(self, ok: _Optional[bool] = ..., samples: _Optional[_Iterable[_Union[JavascriptTransformerSample, _Mapping]]] = ..., checks: _Optional[_Iterable[_Union[JavascriptTransformerCheck, _Mapping]]] = ...) -> None: ...
+
+class JavascriptTransformerSample(_message.Message):
+    __slots__ = ("input", "output", "error")
+    INPUT_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    input: str
+    output: str
+    error: str
+    def __init__(self, input: _Optional[str] = ..., output: _Optional[str] = ..., error: _Optional[str] = ...) -> None: ...
+
+class JavascriptTransformerCheck(_message.Message):
+    __slots__ = ("check", "passed", "detail")
+    CHECK_FIELD_NUMBER: _ClassVar[int]
+    PASSED_FIELD_NUMBER: _ClassVar[int]
+    DETAIL_FIELD_NUMBER: _ClassVar[int]
+    check: str
+    passed: bool
+    detail: str
+    def __init__(self, check: _Optional[str] = ..., passed: _Optional[bool] = ..., detail: _Optional[str] = ...) -> None: ...
+
 class GenerateCategorical(_message.Message):
     __slots__ = ("categories",)
     CATEGORIES_FIELD_NUMBER: _ClassVar[int]

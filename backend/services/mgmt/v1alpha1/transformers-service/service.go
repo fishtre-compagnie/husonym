@@ -15,6 +15,10 @@ type Service struct {
 	license        license.EEInterface
 	// schemas reads the schemas of tables for the suggestions; nil until UseSchemaSource.
 	schemas SchemaSource
+	// aiProviders and aiCompleter describe a transformer to the account's AI provider; nil
+	// until UseAiProvider.
+	aiProviders AiProviderSource
+	aiCompleter AiCompleter
 }
 
 type Config struct {

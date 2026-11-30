@@ -37,6 +37,7 @@ import (
 
 	mysql_queries "github.com/fishtre-compagnie/husonym/backend/gen/go/db/dbschemas/mysql"
 	pg_queries "github.com/fishtre-compagnie/husonym/backend/gen/go/db/dbschemas/postgresql"
+	"github.com/fishtre-compagnie/husonym/backend/internal/aiprovider"
 	auth_apikey "github.com/fishtre-compagnie/husonym/backend/internal/auth/apikey"
 	"github.com/fishtre-compagnie/husonym/backend/internal/auth/authmw"
 	auth_client "github.com/fishtre-compagnie/husonym/backend/internal/auth/client"
@@ -588,18 +589,26 @@ func serve(ctx context.Context) error {
 	)
 	userdataclient := userdata.NewClient(useraccountService, rbacclient, eelicense)
 
+	// The account's AI provider is called from the API alone, through the deployment's
+	// policy: its key reaches neither the browser nor the worker.
+	aiClient := aiprovider.New(getAiProviderPolicy())
 	var accountSettingHandler mgmtv1alpha1connect.AccountSettingServiceHandler = mgmtv1alpha1connect.UnimplementedAccountSettingServiceHandler{}
+	var aiProviders v1alpha1_transformerservice.AiProviderSource
 	if settingsEncryptor != nil {
-		accountSettingHandler = v1alpha1_accountsettingservice.New(
+		accountSettingService := v1alpha1_accountsettingservice.New(
 			&v1alpha1_accountsettingservice.Config{
 				WorkerOnly:                  workerOnly,
 				AcceptedSignatureAlgorithms: getAcceptedSignatureAlgorithms(),
 				IssuerPolicy:                getIssuerPolicy(),
+				AiProviderPolicy:            getAiProviderPolicy(),
+				AiClient:                    aiClient,
 			},
 			db,
 			userdataclient,
 			settingsEncryptor,
 		)
+		accountSettingHandler = accountSettingService
+		aiProviders = accountSettingService
 	} else {
 		slogger.Warn(
 			"HUSONYM_SYM_ENCRYPTION_PASSWORD is not set: an account cannot hold settings of " +
@@ -814,6 +823,9 @@ func serve(ctx context.Context) error {
 	transformerService := v1alpha1_transformerservice.New(
 		presidioClients.transformerServiceConfig(), db, presidioClients.entities, userdataclient, eelicense,
 	)
+	if aiProviders != nil {
+		transformerService.UseAiProvider(aiProviders, aiClient)
+	}
 	api.Handle(
 		mgmtv1alpha1connect.NewTransformersServiceHandler(
 			transformerService,
@@ -1150,6 +1162,13 @@ func getIssuerPolicy() safehttp.Policy {
 		getAuthBaseUrl(),
 		getDeploymentIssuer(),
 	)
+}
+
+// getAiProviderPolicy says where an account's AI provider may be: over https, to an address
+// on the internet. AI_PROVIDER_ALLOW_PRIVATE lets through any address, for a deployment that
+// serves its model on its own network (Ollama, vLLM), or a development environment.
+func getAiProviderPolicy() safehttp.Policy {
+	return safehttp.NewPolicy(viper.GetBool("AI_PROVIDER_ALLOW_PRIVATE"))
 }
 
 // getAuthSignatureAlgorithms returns what signatures may be validated with: the one the
