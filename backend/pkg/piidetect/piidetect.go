@@ -80,70 +80,48 @@ func tokenize(name string) []string {
 	return out
 }
 
-func isNumericType(dataType string) bool {
-	kind := kindOf(dataType)
-	return kind == kindInteger || kind == kindDecimal
-}
-
-// SuggestionForEntity maps a Presidio entity (content analysis) to a
-// Classification (category, sensitivity, suggested transformer). ok is false for an
-// entity that is not reported. The suggested transformer is the one of the entity for a
-// text column and, when it has one, for an integer column; a column of another type
-// gets a transformer that writes a value of its type (see suggestionFor).
+// SuggestionForEntity maps a Presidio entity (content analysis) to a Classification
+// (category, sensitivity, suggested transformer). ok is false for an entity that is not
+// reported. The suggested transformer is the one the ranking gives the entity's category
+// for the column's type (see suggestionFor).
 func SuggestionForEntity(entity, dataType string) (Classification, bool) {
-	text, ok := entityFinding(entity, "")
+	category, ok := entityCategory(entity)
 	if !ok {
 		return Classification{}, false
 	}
-	integer, _ := entityFinding(entity, "integer")
-	if integer.Suggested == text.Suggested {
-		integer.Suggested = unspecified
+	suggested := suggestionFor(dataType, category)
+	// The content scan suggested a generator for a phone number in text, where the name
+	// rules and the content checks suggest TransformPhoneNumber. Kept as it was until the
+	// ranking is agreed to decide here too.
+	if category == "phone_number" && suggested == mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_PHONE_NUMBER {
+		suggested = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STRING_PHONE_NUMBER
 	}
-	text.Suggested = suggestionFor(dataType, text.Suggested, integer.Suggested, unspecified)
-	return text, true
+	return Classification{Category: category, Sensitive: true, Suggested: suggested}, true
 }
 
-// entityFinding is the finding of an entity with the transformer of the entity itself:
-// its text flavor, or its integer flavor for a numeric type.
-func entityFinding(entity, dataType string) (Classification, bool) {
+// entityCategory is the category of the datum a Presidio entity names.
+func entityCategory(entity string) (string, bool) {
 	switch strings.ToUpper(entity) {
 	case "EMAIL_ADDRESS":
-		return Classification{"email", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_EMAIL}, true
-	case "PHONE_NUMBER":
-		src := mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STRING_PHONE_NUMBER
-		if isNumericType(dataType) {
-			src = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_INT64_PHONE_NUMBER
-		}
-		return Classification{"phone_number", true, src}, true
+		return "email", true
+	case "PHONE_NUMBER", "FR_PHONE_NUMBER":
+		return "phone_number", true
 	case "PERSON":
-		return Classification{"person_full_name", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME}, true
+		return "person_full_name", true
 	case "LOCATION", "LOCATION_CITY", "GPE":
-		return Classification{"city", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CITY}, true
+		return "city", true
 	case "CREDIT_CARD":
-		// The generator of card numbers writes integers.
-		src := scrambleText
-		if isNumericType(dataType) {
-			src = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CARD_NUMBER
-		}
-		return Classification{"credit_card", true, src}, true
+		return "credit_card", true
 	case "IP_ADDRESS":
-		return Classification{"ip_address", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS}, true
+		return "ip_address", true
 	case "US_SSN", "FR_NIR":
-		return Classification{"nir", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_SSN}, true
-	case "FR_PHONE_NUMBER":
-		src := mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STRING_PHONE_NUMBER
-		if isNumericType(dataType) {
-			src = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_INT64_PHONE_NUMBER
-		}
-		return Classification{"phone_number", true, src}, true
+		return "nir", true
 	case "FR_POSTAL_CODE":
-		return Classification{"postal_code", true, mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_ZIPCODE}, true
+		return "postal_code", true
 	case "IBAN_CODE":
-		// No generator writes an IBAN: it is scrambled, which keeps its length and not
-		// its checksum.
-		return Classification{"iban", true, scrambleText}, true
+		return "iban", true
 	case "FR_SIRET":
-		return Classification{"siret", true, scrambleText}, true
+		return "siret", true
 	// DATE_TIME est volontairement ABSENT : Presidio l'émet sur presque tout texte
 	// contenant une date, y compris du texte libre truffé de PII. Comme l'entité
 	// dominante est celle qui couvre le plus de valeurs, DATE_TIME supplanterait
@@ -151,7 +129,7 @@ func entityFinding(entity, dataType string) (Classification, bool) {
 	// sensible. Les dates sont traitées en amont, de façon déterministe, par
 	// DetectDateFormat.
 	default:
-		return Classification{}, false
+		return "", false
 	}
 }
 

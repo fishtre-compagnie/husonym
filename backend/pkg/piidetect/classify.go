@@ -150,7 +150,7 @@ func Classify(columnName, dataType string) (Classification, bool) {
 		return Classification{
 			Category:  m.rule.category,
 			Sensitive: m.rule.sensitive,
-			Suggested: suggestionFor(dataType, m.rule.suggested, m.rule.suggestIfInteger, m.rule.suggestIfTemporal),
+			Suggested: suggestionFor(dataType, m.rule.category),
 		}, true
 	}
 	return Classification{}, false

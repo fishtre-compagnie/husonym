@@ -49,12 +49,8 @@ type ContentClassification struct {
 
 // validator décrit un contrôle déterministe applicable à une valeur.
 type validator struct {
-	category  string
-	label     string // libellé lisible utilisé dans Evidence
-	suggested mgmtv1alpha1.TransformerSource
-	// integerSuggested is the transformer of the datum for an integer column, when one
-	// exists.
-	integerSuggested mgmtv1alpha1.TransformerSource
+	category string
+	label    string // libellé lisible utilisé dans Evidence
 	// weak : forme trop peu contrainte pour conclure seule (ex: code postal =
 	// n'importe quel entier à 5 chiffres). Plafonné à NEEDS_REVIEW.
 	weak bool
@@ -87,68 +83,57 @@ var validators = []validator{
 	{
 		// The most constrained of all: a scheme, its parameters, a salt and a digest of
 		// fixed alphabets. No transformer keeps a hash valid: it is scrambled.
-		category:  "password_hash",
-		label:     "format d'empreinte de mot de passe",
-		suggested: scrambleText,
-		format:    true,
-		fn:        IsPasswordHash,
+		category: "password_hash",
+		label:    "format d'empreinte de mot de passe",
+		format:   true,
+		fn:       IsPasswordHash,
 	},
 	{
-		category:  "email",
-		label:     "adresse e-mail",
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_EMAIL,
-		fn:        isEmail,
+		category: "email",
+		label:    "adresse e-mail",
+		fn:       isEmail,
 	},
 	{
-		category:  "iban",
-		label:     "IBAN (clé mod 97)",
-		suggested: scrambleText,
-		fn:        IsIBAN,
+		category: "iban",
+		label:    "IBAN (clé mod 97)",
+		fn:       IsIBAN,
 	},
 	{
 		// Avant la carte bancaire : un NIR de 15 chiffres peut passer Luhn par
 		// hasard, l'inverse (une carte respectant la structure NIR + mod 97)
 		// est bien plus improbable.
-		category:  "nir",
-		label:     "NIR (clé mod 97)",
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_SSN,
-		fn:        IsNIR,
+		category: "nir",
+		label:    "NIR (clé mod 97)",
+		fn:       IsNIR,
 	},
 	{
-		category:  "siret",
-		label:     "SIRET/SIREN (Luhn)",
-		suggested: scrambleText,
-		fn:        IsSiretOrSiren,
+		category: "siret",
+		label:    "SIRET/SIREN (Luhn)",
+		fn:       IsSiretOrSiren,
 	},
 	{
-		category:         "credit_card",
-		label:            "carte bancaire (Luhn)",
-		suggested:        scrambleText,
-		integerSuggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CARD_NUMBER,
-		fn:               IsCreditCard,
+		category: "credit_card",
+		label:    "carte bancaire (Luhn)",
+		fn:       IsCreditCard,
 	},
 	{
-		category:  "ip_address",
-		label:     "adresse IP",
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS,
-		fn:        isIP,
+		category: "ip_address",
+		label:    "adresse IP",
+		fn:       isIP,
 	},
 	{
-		category:         "phone_number",
-		label:            "téléphone français",
-		suggested:        mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_PHONE_NUMBER,
-		integerSuggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_INT64_PHONE_NUMBER,
-		fn:               IsFrenchPhone,
+		category: "phone_number",
+		label:    "téléphone français",
+		fn:       IsFrenchPhone,
 	},
 	{
 		// Liste fermée : c'est ce qui la rend fiable là où Presidio échoue.
 		// Mesuré au banc, Presidio classe « M. / Mme » en PERSON — il n'a aucune
 		// entité de civilité, et une colonne de civilités ressortait donc en
 		// « nom complet », avec le mauvais transformer à la clé.
-		category:  "gender",
-		label:     "civilité",
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_GENDER,
-		fn:        IsCivility,
+		category: "gender",
+		label:    "civilité",
+		fn:       IsCivility,
 	},
 	// Pas de validateur de CODE POSTAL ici, volontairement : « 5 chiffres dont un
 	// département 01-98 » décrit aussi un salaire (28000), un identifiant ou une
@@ -206,7 +191,7 @@ func ClassifyValues(values []string, dataType string) (ContentClassification, bo
 		}
 		ratio := float64(matched) / float64(len(clean))
 
-		suggested := suggestionFor(dataType, val.suggested, val.integerSuggested, unspecified)
+		suggested := suggestionFor(dataType, val.category)
 
 		switch {
 		case ratio >= confirmRatio && !val.weak:

@@ -1,16 +1,10 @@
 package piidetect
 
-import (
-	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
-)
-
-// rule finds one kind of datum from the words of a column name.
+// rule finds one kind of datum from the words of a column name. The transformer suggested
+// for it is the first one the ranking gives its category (see suggestionFor).
 type rule struct {
 	category  string
 	sensitive bool
-	// suggested is the transformer suggested for a column that holds text, or whose
-	// type is not given. Every rule has one. See suggestionFor for the other types.
-	suggested mgmtv1alpha1.TransformerSource
 	// keywords are words, or several words that follow each other, written with spaces.
 	// See pattern for "word*" and "*word".
 	keywords []string
@@ -19,12 +13,6 @@ type rule struct {
 	// excludeTokens set the rule aside when the name holds one of them: "nom_complet"
 	// holds the word of a last name and is a full name.
 	excludeTokens []string
-	// suggestIfInteger is the transformer of the datum for an integer column, when one
-	// exists (a phone number stored as an integer).
-	suggestIfInteger mgmtv1alpha1.TransformerSource
-	// suggestIfTemporal is the transformer of the datum for a column that holds dates or
-	// times: a native date has no display format to keep.
-	suggestIfTemporal mgmtv1alpha1.TransformerSource
 	// ownTokens are words that are part of the datum in a name this rule matches, where
 	// they would otherwise say that the name is a reference or a qualifier: the "code"
 	// of a postal code, the "id" of a tax id, the "key" of an API key.
@@ -104,8 +92,6 @@ var (
 	frenchPersons = []string{"client", "utilisateur", "personne", "patient", "salarie", "employe", "contact"}
 )
 
-const unspecified = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_UNSPECIFIED
-
 // The order counts: the first rule that matches a name and does not set it aside
 // decides. The more specific rules (username, first name) come before the more general
 // ones (last name, name).
@@ -119,7 +105,6 @@ var dictionary = []rule{
 		// valid: the scramble keeps its length, and what it writes opens nothing.
 		category:  "secret",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords: []string{
 			"password", "passwd", "passphrase", "mot de passe", "mot passe", "motdepasse", "passwort", "kennwort",
 			"contrasena", "senha", "palavra passe", "wachtwoord", "haslo", "hasla", "parola chiave",
@@ -152,19 +137,17 @@ var dictionary = []rule{
 	{
 		category:  "email",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_EMAIL,
 		keywords: []string{
 			"email*", "mail", "e mail", "gmail", "mailbox", "courriel", "correo", "correio",
 			"posta elettronica", "poczta elektroniczna",
 		},
 	},
 	{
-		// Transform, not Generate: its default keeps the prefix, separators and length of
-		// the source number (06…, +33 6…) and gives distinct numbers distinct outputs.
-		category:         "phone_number",
-		sensitive:        true,
-		suggested:        mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_PHONE_NUMBER,
-		suggestIfInteger: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_INT64_PHONE_NUMBER,
+		// A phone number in text is suggested TransformPhoneNumber, not a generator: its
+		// default keeps the prefix, separators and length of the source number (06…,
+		// +33 6…) and gives distinct numbers distinct outputs (see transformercaps).
+		category:  "phone_number",
+		sensitive: true,
 		keywords: []string{
 			"phone", "telephone", "cellphone",
 			"telefon*", "telefoon*", "mobil", "mobiel*", "movil", "celular", "cellulare",
@@ -187,7 +170,6 @@ var dictionary = []rule{
 	{
 		category:  "username",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_USERNAME,
 		keywords: []string{
 			"username", "user name", "user names", "login", "nickname",
 			"benutzername", "nutzername", "nombre usuario", "nombre de usuario", "nome utente",
@@ -210,7 +192,6 @@ var dictionary = []rule{
 		// holds the word of a first name, imie_i_nazwisko those of both.
 		category:  "person_full_name",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME,
 		keywords: []string{
 			"nombre completo", "nome completo", "imie i nazwisko", "imieinazwisko", "vollständiger name",
 			"voller name", "volledige naam",
@@ -219,7 +200,6 @@ var dictionary = []rule{
 	{
 		category:  "person_first_name",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FIRST_NAME,
 		keywords: []string{
 			"first name", "given name", "forename", "prenom", "fname",
 			"vorname", "rufname", "primer nombre", "nombre de pila", "nombre pila", "voornaam", "primeiro nome",
@@ -235,7 +215,6 @@ var dictionary = []rule{
 	{
 		category:  "person_last_name",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_LAST_NAME,
 		keywords: []string{
 			"last name", "surname", "family name", "patronyme", "lname",
 			"nachname", "familienname", "zuname", "apellido", "apelido", "sobrenome", "cognome", "achternaam",
@@ -248,7 +227,6 @@ var dictionary = []rule{
 	{
 		category:  "person_full_name",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME,
 		keywords: []string{
 			"full name", "nom complet", "name", "naam", "nome",
 			// Who holds a card or an account, and who to call for someone: a person.
@@ -261,7 +239,6 @@ var dictionary = []rule{
 		// Before street_address: "ip_address" holds the word "address".
 		category:  "ip_address",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS,
 		keywords:  []string{"ipaddress", "ipaddr", "ip", "ipv"},
 		alsoHolds: []columnKind{kindNumber},
 	},
@@ -270,13 +247,11 @@ var dictionary = []rule{
 		// generator writes one: the scramble keeps its length and its separators.
 		category:  "mac_address",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords:  []string{"mac address", "mac addr", "mac adresse", "adresse mac", "direccion mac", "indirizzo mac"},
 	},
 	{
 		category:  "street_address",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_ADDRESS,
 		keywords: []string{
 			"address", "addresses", "addr", "street", "house number", "house no",
 			"adres", //nolint:misspell // a Dutch and Polish word
@@ -294,7 +269,6 @@ var dictionary = []rule{
 		// A place, when it is where a person lives, is personal data.
 		category:  "city",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CITY,
 		keywords: []string{
 			"city", "cities", "town", "ville", "commune",
 			"stadt", "wohnort", "ort", "ciudad", "localidad", "municipio", "citta", "comune", "localita",
@@ -306,7 +280,6 @@ var dictionary = []rule{
 		// the datum here, not a qualifier of it.
 		category:  "marital_status",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords: []string{
 			"marital", "marital status", "civil status", "estado civil", "etat civil", "situation familiale",
 			"situation matrimoniale", "familienstand", "stato civile", "burgerlijke staat", "stan cywilny",
@@ -316,7 +289,6 @@ var dictionary = []rule{
 	{
 		category:  "state",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STATE,
 		keywords:  []string{"provinc*", "bundesland", "wojewodztwo", "regione", "distrito"},
 		guarded: []guarded{
 			{word: "state", unless: []string{"order", "workflow", "machine", "task", "job", "sync", "run"}},
@@ -335,14 +307,12 @@ var dictionary = []rule{
 		// a state on its own (state_code) is the key of a list of states.
 		category:  "state",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_STATE,
 		keywords:  []string{"address state", "address province", "address region"},
 		ownTokens: codeTokens,
 	},
 	{
 		category:  "postal_code",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_ZIPCODE,
 		keywords:  []string{"zipcode", "postal", "postale", "postcode", "post code", "postleitzahl", "pocztow*", "plz", "cep"},
 		guarded: []guarded{
 			{word: "zip", unless: []string{"file", "archive", "size", "path"}},
@@ -360,7 +330,6 @@ var dictionary = []rule{
 	{
 		category:  "country",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_COUNTRY,
 		keywords: []string{
 			"country", "countries", "pays", "pais", "paese", "nazione", "kraj",
 			"geburtsland", "herkunftsland", "heimatland", "wohnland",
@@ -381,7 +350,6 @@ var dictionary = []rule{
 	{
 		category:  "ssn",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_SSN,
 		keywords: []string{
 			// "ssn" opens or closes a word (ssnum, empssn); inside one it is an accident
 			// of spelling (classname, Reisepassnummer).
@@ -402,7 +370,6 @@ var dictionary = []rule{
 		// its letters and its digits are.
 		category:  "national_id",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords: []string{
 			"tax id", "tax number", "tax code", "national id", "national insurance number", "nino",
 			"identity card", "id card", "passport",
@@ -445,10 +412,8 @@ var dictionary = []rule{
 	{
 		// The generator of card numbers writes integers: it is suggested for an integer
 		// column, and a card number stored as text is scrambled.
-		category:         "credit_card",
-		sensitive:        true,
-		suggested:        scrambleText,
-		suggestIfInteger: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CARD_NUMBER,
+		category:  "credit_card",
+		sensitive: true,
 		keywords: []string{
 			"card number", "card num", "card no", "credit card", "cc number", "cc num", "ccnumber", "ccnum",
 			"kreditkarte*", "numero tarjeta", "tarjeta credito", "tarjeta de credito", "carta di credito",
@@ -464,14 +429,12 @@ var dictionary = []rule{
 		// No generator writes bank account numbers: they are scrambled.
 		category:  "iban",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords:  []string{"iban"},
 		ownTokens: codeTokens,
 	},
 	{
 		category:  "bank_account",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords: []string{
 			"bank account", "account number", "account num", "compte bancaire", "numero de compte",
 			"numero compte", "bankkonto", "kontonummer", "cuenta bancaria", "numero cuenta", "numero de cuenta",
@@ -483,7 +446,6 @@ var dictionary = []rule{
 	{
 		category:  "salary",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords: []string{
 			"salary", "salaire", "gehalt", "salario", "stipendio", "wynagrodzenie", "pensja",
 			"salaris", //nolint:misspell // a Dutch word
@@ -499,13 +461,11 @@ var dictionary = []rule{
 	{
 		category:  "ethnicity",
 		sensitive: true,
-		suggested: scrambleText,
 		keywords:  []string{"ethnicity", "ethnic", "ethnie", "etnia", "ethnizität", "etniciteit"},
 	},
 	{
 		category:  "gender",
 		sensitive: true,
-		suggested: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_GENDER,
 		keywords: []string{
 			"gender", "sex", "sexe", "civilite", "salutation",
 			"geschlecht", "anrede", "sexo", "sesso", "geslacht", "aanhef", "plec",
@@ -523,10 +483,8 @@ var dictionary = []rule{
 		// A date stored as text has a format no generator writes back (see
 		// DetectDateFormat): it is scrambled, which keeps its length and gives no date.
 		// A native date gets a generated one.
-		category:          "birth_date",
-		sensitive:         true,
-		suggested:         scrambleText,
-		suggestIfTemporal: generateMoment,
+		category:  "birth_date",
+		sensitive: true,
 		keywords: []string{
 			"birth date", "birthday", "date of birth", "date naissance", "date de naissance", "date naiss",
 			"naissance", "dob", "ddn", "place of birth", "year of birth",
@@ -542,7 +500,6 @@ var dictionary = []rule{
 	{
 		category:  "age",
 		sensitive: true,
-		suggested: scrambleText,
 		guarded: []guarded{
 			// The age of a person, not a class of ages nor a bound on them. Many ordinary
 			// words end in "age" (paysage, postage): it is read as a word of its own only.

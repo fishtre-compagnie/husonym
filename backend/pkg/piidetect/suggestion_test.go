@@ -111,7 +111,7 @@ func TestClassify_TheSuggestionFitsTheType(t *testing.T) {
 func TestEveryValueFindingSuggestsATransformer(t *testing.T) {
 	for i := range validators {
 		val := &validators[i]
-		if val.suggested == unspecified {
+		if suggestionFor("text", val.category) == unspecified {
 			t.Errorf("the check of %s suggests no transformer", val.category)
 		}
 	}
