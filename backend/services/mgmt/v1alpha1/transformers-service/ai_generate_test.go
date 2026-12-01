@@ -290,3 +290,47 @@ func TestGenerateJavascriptTransformerReportsARefusalAsTheSettingsToFix(t *testi
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err), err)
 	require.Contains(t, err.Error(), "The model does not exist")
 }
+
+func TestGenerateJavascriptTransformerSendsAFailingCodeBackOnce(t *testing.T) {
+	var prompts []string
+	codes := []string{
+		// The mistake a model made: a domain given to a function that takes the value alone.
+		"return pseudo.firstName(value, 'prenom');",
+		"if (value === null) return null; return pseudo.pick(['Lucía','Javier','Carmen','Diego','Elena'], value, 'prenom');",
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Messages []struct {
+				Content string `json:"content"`
+			} `json:"messages"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		prompts = append(prompts, body.Messages[len(body.Messages)-1].Content)
+		answer, err := json.Marshal(map[string]any{
+			"name": "prenom-espagnol", "description": "Un prénom espagnol.", "code": codes[len(prompts)-1],
+			"categories": []string{"person_first_name"}, "locale": "es", "guarantees": []string{"deterministic"},
+		})
+		require.NoError(t, err)
+		resp, err := json.Marshal(map[string]any{
+			"choices": []any{map[string]any{"message": map[string]any{"content": string(answer)}}},
+		})
+		require.NoError(t, err)
+		_, _ = w.Write(resp)
+	}))
+	defer server.Close()
+
+	svc := generationService(t)
+	svc.UseAiProvider(
+		heldProvider{&mgmtv1alpha1.AiProvider{BaseUrl: server.URL, ApiKey: "k", Model: "m"}},
+		aiprovider.NewWithHTTPClient(server.Client()),
+	)
+	resp, err := svc.GenerateJavascriptTransformer(context.Background(), connect.NewRequest(
+		&mgmtv1alpha1.GenerateJavascriptTransformerRequest{AccountId: uuid.NewString(), Have: "des prénoms", Want: "un prénom espagnol"},
+	))
+	require.NoError(t, err)
+	require.Len(t, prompts, 2, "one fix asked, no more")
+	require.Contains(t, prompts[1], "Your previous answer failed")
+	require.Contains(t, prompts[1], "pseudo.firstName(value, 'prenom')")
+	require.True(t, resp.Msg.GetVerification().GetOk(), resp.Msg.GetVerification().GetChecks())
+	require.Contains(t, resp.Msg.GetCode(), "pseudo.pick")
+}

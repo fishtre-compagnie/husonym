@@ -84,29 +84,33 @@ func (s *Service) GenerateJavascriptTransformer(
 	logger.Debug("describing a transformer to the AI provider",
 		"base_url", provider.BaseURL, "model", provider.Model, "prompt", prompt)
 
-	raw, err := s.aiCompleter.Complete(ctx, provider, systemPrompt, prompt)
-	if err != nil {
-		return nil, providerError(err)
-	}
-
-	answer, err := parseAnswer(raw, categories)
-	if err != nil {
-		logger.Debug("the AI provider's answer could not be read", "error", err)
-		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf(
-			"the AI provider's answer could not be read as a transformer (%w): try again, or describe it differently", err,
-		))
-	}
-
 	facts := req.Msg.GetSchemaFacts()
-	verification, err := verifyTransformer(ctx, &verifyInput{
-		code:       answer.Code,
-		samples:    samplesFor(answer.Categories, facts.GetDataCategory()),
-		guarantees: answer.guaranteeSet(),
-		nullable:   facts.GetIsNullable() || facts == nil || facts.IsNullable == nil,
-		maxLength:  maxLengthOf(facts),
-	})
+	verify := func(ans *answer) (*mgmtv1alpha1.JavascriptTransformerVerification, error) {
+		return verifyTransformer(ctx, &verifyInput{
+			code:       ans.Code,
+			samples:    samplesFor(ans.Categories, facts.GetDataCategory()),
+			guarantees: ans.guaranteeSet(),
+			nullable:   facts.GetIsNullable() || facts == nil || facts.IsNullable == nil,
+			maxLength:  maxLengthOf(facts),
+		})
+	}
+
+	answer, verification, err := s.writeAndVerify(ctx, provider, prompt, categories, verify)
 	if err != nil {
 		return nil, err
+	}
+	// A code that fails its checks goes back once to the model, with what failed: the checks
+	// run on invented values, so what they say holds no value of a database either.
+	if !verification.GetOk() {
+		logger.Debug("the written transformer failed its checks, asking for a fix")
+		retry, retryVerification, retryErr := s.writeAndVerify(
+			ctx, provider, repairPrompt(prompt, answer.Code, verification), categories, verify,
+		)
+		if retryErr == nil {
+			answer, verification = retry, retryVerification
+		} else {
+			logger.Debug("the fix could not be had, keeping the first answer", "error", retryErr)
+		}
 	}
 
 	return connect.NewResponse(&mgmtv1alpha1.GenerateJavascriptTransformerResponse{
@@ -117,6 +121,48 @@ func (s *Service) GenerateJavascriptTransformer(
 		Labels:       answer.Labels,
 		Verification: verification,
 	}), nil
+}
+
+// writeAndVerify asks the model for a transformer and runs its checks.
+func (s *Service) writeAndVerify(
+	ctx context.Context,
+	provider aiprovider.Provider,
+	prompt string,
+	categories []string,
+	verify func(*answer) (*mgmtv1alpha1.JavascriptTransformerVerification, error),
+) (*answer, *mgmtv1alpha1.JavascriptTransformerVerification, error) {
+	raw, err := s.aiCompleter.Complete(ctx, provider, systemPrompt, prompt)
+	if err != nil {
+		return nil, nil, providerError(err)
+	}
+	ans, err := parseAnswer(raw, categories)
+	if err != nil {
+		return nil, nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf(
+			"the AI provider's answer could not be read as a transformer (%w): try again, or describe it differently", err,
+		))
+	}
+	verification, err := verify(ans)
+	if err != nil {
+		return nil, nil, err
+	}
+	return ans, verification, nil
+}
+
+// repairPrompt is the first prompt followed by the code it got and the checks that code
+// failed, asking for the whole answer again.
+func repairPrompt(prompt, code string, verification *mgmtv1alpha1.JavascriptTransformerVerification) string {
+	var b strings.Builder
+	b.WriteString(prompt)
+	b.WriteString("\n## Your previous answer failed\n\nIts code:\n\n```js\n")
+	b.WriteString(code)
+	b.WriteString("\n```\n\nRun on invented values, it failed these checks:\n\n")
+	for _, check := range verification.GetChecks() {
+		if !check.GetPassed() {
+			fmt.Fprintf(&b, "- %s: %s\n", check.GetCheck(), check.GetDetail())
+		}
+	}
+	b.WriteString("\nFix the code and answer again with the whole JSON object, as asked above.\n")
+	return b.String()
 }
 
 // accountAiProvider reads the account's provider, or says why there is none to call.

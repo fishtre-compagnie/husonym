@@ -266,7 +266,7 @@ func modelsHint(models []string, typed string) string {
 		}
 	}
 	const shown = 8
-	names := append(near, others...)
+	names := slices.Concat(near, others)
 	if len(names) > shown {
 		names = names[:shown]
 	}
