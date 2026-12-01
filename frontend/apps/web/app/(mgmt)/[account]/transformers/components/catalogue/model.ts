@@ -60,7 +60,7 @@ export function isAllOf(field: FilterField): boolean {
 }
 
 /** The key of the item a usage names, as `CatalogueItem.key`. */
-export function refKey(ref: TransformerRef | undefined): string | undefined {
+function refKey(ref: TransformerRef | undefined): string | undefined {
   switch (ref?.transformer.case) {
     case 'systemSource':
       return `system:${ref.transformer.value}`;
@@ -72,7 +72,7 @@ export function refKey(ref: TransformerRef | undefined): string | undefined {
 }
 
 /** The language of a BCP 47 locale: `fr-FR` → `fr`. */
-export function languageOf(locale: string): string {
+function languageOf(locale: string): string {
   return locale.split('-')[0]?.toLowerCase() ?? '';
 }
 
@@ -165,7 +165,7 @@ export function hasValue(
 }
 
 /** Whether an item's name, description or labels hold the query, whatever the case. */
-export function matchesQuery(item: CatalogueItem, query: string): boolean {
+function matchesQuery(item: CatalogueItem, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) {
     return true;

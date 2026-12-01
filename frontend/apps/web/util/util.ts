@@ -100,31 +100,6 @@ export function getTransformerDataTypesString(
   return dts.map((dt) => getTransformerDataTypeString(dt)).join(' | ');
 }
 
-// What a job type reads as, by the words of common.jobTypes; without them, its name in
-// title case, in English.
-export type JobTypeLabels = Partial<Record<'sync' | 'generate', string>>;
-
-function getTransformerJobTypeString(
-  dt: SupportedJobType,
-  labels: JobTypeLabels = {}
-): string {
-  switch (dt) {
-    case SupportedJobType.SYNC:
-      return labels.sync ?? 'Sync';
-    case SupportedJobType.GENERATE:
-      return labels.generate ?? 'Generate';
-  }
-  const value = SupportedJobType[dt];
-  return value ? toTitleCase(value) : 'unspecified';
-}
-
-export function getTransformerJobTypesString(
-  dts: SupportedJobType[],
-  labels?: JobTypeLabels
-): string[] {
-  return dts.map((dt) => getTransformerJobTypeString(dt, labels));
-}
-
 export function getTransformerSourceString(ds: TransformerSource): string {
   const value = TransformerSource[ds];
   return value ? value.toLowerCase() : 'unspecified';
