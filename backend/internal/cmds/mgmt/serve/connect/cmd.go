@@ -855,6 +855,9 @@ func serve(ctx context.Context) error {
 		},
 		v1alpha1_connectiondataservice.NewScanResults(db),
 	)
+	// The suggestions read the schemas of tables through the connection data service, which
+	// is built after the transformers service it calls.
+	transformerService.UseSchemaSource(connectionDataService)
 	api.Handle(
 		mgmtv1alpha1connect.NewConnectionDataServiceHandler(
 			connectionDataService,

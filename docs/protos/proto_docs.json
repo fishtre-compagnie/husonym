@@ -2313,6 +2313,107 @@
           ]
         },
         {
+          "name": "TransformerExclusionReason",
+          "longName": "TransformerExclusionReason",
+          "fullName": "mgmt.v1alpha1.TransformerExclusionReason",
+          "description": "Why a column does not take a transformer at all.",
+          "values": [
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED",
+              "number": "0",
+              "description": ""
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION",
+              "number": "1",
+              "description": "It needs a config written for the column (code, a list of values) to do anything of use."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND",
+              "number": "2",
+              "description": "It does not write a value of the column's type."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH",
+              "number": "3",
+              "description": "It writes a realistic value of another category than the column's."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA",
+              "number": "4",
+              "description": "It would copy personal data as it is."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY",
+              "number": "5",
+              "description": "The column is a foreign key: its value has to match a row of the table it references."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL",
+              "number": "6",
+              "description": "It writes NULL in a column that refuses it."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT",
+              "number": "7",
+              "description": "It leaves the column's default, and the column has none."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE",
+              "number": "8",
+              "description": "It writes numbers wider than the column's integer type holds."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED",
+              "number": "9",
+              "description": "It writes values longer than the column accepts."
+            },
+            {
+              "name": "TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE",
+              "number": "10",
+              "description": "It can write the same value twice in a unique column."
+            }
+          ]
+        },
+        {
+          "name": "TransformerGuarantee",
+          "longName": "TransformerGuarantee",
+          "fullName": "mgmt.v1alpha1.TransformerGuarantee",
+          "description": "What a transformer guarantees of the values it writes.",
+          "values": [
+            {
+              "name": "TRANSFORMER_GUARANTEE_UNSPECIFIED",
+              "number": "0",
+              "description": ""
+            },
+            {
+              "name": "TRANSFORMER_GUARANTEE_KEEPS_FORMAT",
+              "number": "1",
+              "description": "It keeps the shape of the value it replaces: its length, and where its letters, its\ndigits and its signs are."
+            },
+            {
+              "name": "TRANSFORMER_GUARANTEE_KEEPS_LENGTH",
+              "number": "2",
+              "description": "It keeps the length of the value it replaces."
+            },
+            {
+              "name": "TRANSFORMER_GUARANTEE_UNIQUE",
+              "number": "3",
+              "description": "Distinct values come out distinct: it can fill a unique column."
+            },
+            {
+              "name": "TRANSFORMER_GUARANTEE_DETERMINISTIC",
+              "number": "4",
+              "description": "Equal values come out equal, whatever the engine that runs the job."
+            },
+            {
+              "name": "TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT",
+              "number": "5",
+              "description": "The values it writes carry a valid check digit (Luhn, mod 97...)."
+            }
+          ]
+        },
+        {
           "name": "TransformerSource",
           "longName": "TransformerSource",
           "fullName": "mgmt.v1alpha1.TransformerSource",
@@ -2574,10 +2675,171 @@
               "description": ""
             }
           ]
+        },
+        {
+          "name": "TransformerSuggestionReason",
+          "longName": "TransformerSuggestionReason",
+          "fullName": "mgmt.v1alpha1.TransformerSuggestionReason",
+          "description": "Why a transformer ranks where it does among the ones a column takes. Each names a criterion\nof the ranking; the criteria apply in this order.",
+          "values": [
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED",
+              "number": "0",
+              "description": ""
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE",
+              "number": "1",
+              "description": "It writes a realistic value of the column's category, where others write any value of\nthe column's type."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE",
+              "number": "2",
+              "description": "It writes a value, where others write NULL or leave the column's default."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH",
+              "number": "3",
+              "description": "Its values are in the language the column is written in."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT",
+              "number": "4",
+              "description": "Its values carry a valid check digit, which the column's category has."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT",
+              "number": "5",
+              "description": "It keeps the shape of the value it replaces."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC",
+              "number": "6",
+              "description": "Equal values come out equal, whatever the engine."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER",
+              "number": "7",
+              "description": "A system transformer, ranked before a user-defined one that is worth as much."
+            },
+            {
+              "name": "TRANSFORMER_SUGGESTION_REASON_NAME",
+              "number": "8",
+              "description": "Its name, the last criterion: the one that comes first in alphabetical order wins."
+            }
+          ]
         }
       ],
       "extensions": [],
       "messages": [
+        {
+          "name": "ColumnTransformerSuggestions",
+          "longName": "ColumnTransformerSuggestions",
+          "fullName": "mgmt.v1alpha1.ColumnTransformerSuggestions",
+          "description": "The transformers a column takes, best first, and the ones it does not take.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "schema",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "table",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "column",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "data_type",
+              "description": "The column's type, as the connection reports it.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "data_category",
+              "description": "The category the PII detection finds from the column's name and type. Empty when it\nfinds none.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "is_sensitive",
+              "description": "Whether the column holds personal data.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "suggestions",
+              "description": "The transformers the column takes, best first.",
+              "label": "repeated",
+              "type": "TransformerSuggestion",
+              "longType": "TransformerSuggestion",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestion",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "excluded",
+              "description": "The transformers the column does not take, each with the first reason it does not.",
+              "label": "repeated",
+              "type": "ExcludedTransformer",
+              "longType": "ExcludedTransformer",
+              "fullType": "mgmt.v1alpha1.ExcludedTransformer",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
         {
           "name": "CreateUserDefinedTransformerRequest",
           "longName": "CreateUserDefinedTransformerRequest",
@@ -2647,6 +2909,30 @@
               "isoneof": false,
               "oneofdecl": "",
               "defaultValue": ""
+            },
+            {
+              "name": "labels",
+              "description": "Free labels to sort the transformers of the account by: trimmed, at most 50 characters\neach, at most 20, each once.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "suggest_for",
+              "description": "What the transformer is made for, for the suggestions. Unset, it is suggested as the\nsystem transformer it is made from.",
+              "label": "",
+              "type": "TransformerSuggestFor",
+              "longType": "TransformerSuggestFor",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestFor",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
             }
           ]
         },
@@ -2708,6 +2994,54 @@
           "hasOneofs": false,
           "extensions": [],
           "fields": []
+        },
+        {
+          "name": "ExcludedTransformer",
+          "longName": "ExcludedTransformer",
+          "fullName": "mgmt.v1alpha1.ExcludedTransformer",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "transformer",
+              "description": "",
+              "label": "",
+              "type": "TransformerRef",
+              "longType": "TransformerRef",
+              "fullType": "mgmt.v1alpha1.TransformerRef",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "name",
+              "description": "The transformer's name.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "reason",
+              "description": "The first reason the column does not take it.",
+              "label": "",
+              "type": "TransformerExclusionReason",
+              "longType": "TransformerExclusionReason",
+              "fullType": "mgmt.v1alpha1.TransformerExclusionReason",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
         },
         {
           "name": "GenerateBool",
@@ -3441,6 +3775,162 @@
               "type": "string",
               "longType": "string",
               "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "GetTransformerSuggestionsRequest",
+          "longName": "GetTransformerSuggestionsRequest",
+          "fullName": "mgmt.v1alpha1.GetTransformerSuggestionsRequest",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "account_id",
+              "description": "The account the user-defined transformers are taken from.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "connection_id",
+              "description": "The connection the table is read from: its schema, never its data.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "schema",
+              "description": "The schema of the table.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "table",
+              "description": "The table.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "columns",
+              "description": "The columns to suggest transformers for. Empty, every column of the table.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "language",
+              "description": "The language the columns are written in, as an ISO 639-1 code: fr, en. Unset, no\nlanguage is preferred.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_language",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "GetTransformerSuggestionsResponse",
+          "longName": "GetTransformerSuggestionsResponse",
+          "fullName": "mgmt.v1alpha1.GetTransformerSuggestionsResponse",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "columns",
+              "description": "The columns asked for, in the order of the table.",
+              "label": "repeated",
+              "type": "ColumnTransformerSuggestions",
+              "longType": "ColumnTransformerSuggestions",
+              "fullType": "mgmt.v1alpha1.ColumnTransformerSuggestions",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "GetTransformerUsageRequest",
+          "longName": "GetTransformerUsageRequest",
+          "fullName": "mgmt.v1alpha1.GetTransformerUsageRequest",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "account_id",
+              "description": "The account whose jobs are read.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "GetTransformerUsageResponse",
+          "longName": "GetTransformerUsageResponse",
+          "fullName": "mgmt.v1alpha1.GetTransformerUsageResponse",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "usages",
+              "description": "Each transformer the mappings of the account's jobs use, with the jobs and the columns\nthat use it.",
+              "label": "repeated",
+              "type": "TransformerUsage",
+              "longType": "TransformerUsage",
+              "fullType": "mgmt.v1alpha1.TransformerUsage",
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",
@@ -4560,6 +5050,54 @@
           "fields": []
         },
         {
+          "name": "TransformerColumnRef",
+          "longName": "TransformerColumnRef",
+          "fullName": "mgmt.v1alpha1.TransformerColumnRef",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "schema",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "table",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "column",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
           "name": "TransformerConfig",
           "longName": "TransformerConfig",
           "fullName": "mgmt.v1alpha1.TransformerConfig",
@@ -5148,6 +5686,234 @@
           ]
         },
         {
+          "name": "TransformerRef",
+          "longName": "TransformerRef",
+          "fullName": "mgmt.v1alpha1.TransformerRef",
+          "description": "A transformer a suggestion or a usage names: a system transformer, or a user-defined one.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "system_source",
+              "description": "A system transformer.",
+              "label": "",
+              "type": "TransformerSource",
+              "longType": "TransformerSource",
+              "fullType": "mgmt.v1alpha1.TransformerSource",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "transformer",
+              "defaultValue": ""
+            },
+            {
+              "name": "user_defined_transformer_id",
+              "description": "A user-defined transformer of the account.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "transformer",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "TransformerSuggestFor",
+          "longName": "TransformerSuggestFor",
+          "fullName": "mgmt.v1alpha1.TransformerSuggestFor",
+          "description": "What a user-defined transformer declares it is made for. The suggestions rank it with what\nit declares in place of the categories and the locale of the system transformer it is made\nfrom, and with the guarantees it declares on top of the ones its config provides.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "categories",
+              "description": "The data categories it writes a realistic value for, as the PII detection names them:\nemail, phone_number, person_first_name... Each must be one the detection reports.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "locale",
+              "description": "The locale of the values it writes, as a BCP 47 tag: fr, fr-FR, en-US. Unset, the one of\nthe system transformer it is made from, if it has one.",
+              "label": "optional",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_locale",
+              "defaultValue": ""
+            },
+            {
+              "name": "guarantees",
+              "description": "What it guarantees on top of what its system transformer and its config provide.",
+              "label": "repeated",
+              "type": "TransformerGuarantee",
+              "longType": "TransformerGuarantee",
+              "fullType": "mgmt.v1alpha1.TransformerGuarantee",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "TransformerSuggestion",
+          "longName": "TransformerSuggestion",
+          "fullName": "mgmt.v1alpha1.TransformerSuggestion",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "transformer",
+              "description": "",
+              "label": "",
+              "type": "TransformerRef",
+              "longType": "TransformerRef",
+              "fullType": "mgmt.v1alpha1.TransformerRef",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "name",
+              "description": "The transformer's name.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "reasons",
+              "description": "The criteria of the ranking it scores the best on.",
+              "label": "repeated",
+              "type": "TransformerSuggestionReason",
+              "longType": "TransformerSuggestionReason",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestionReason",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "lost_on",
+              "description": "The first criterion it scores worse on than the first suggestion. Unspecified for the\nfirst suggestion itself.",
+              "label": "",
+              "type": "TransformerSuggestionReason",
+              "longType": "TransformerSuggestionReason",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestionReason",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "TransformerUsage",
+          "longName": "TransformerUsage",
+          "fullName": "mgmt.v1alpha1.TransformerUsage",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "transformer",
+              "description": "",
+              "label": "",
+              "type": "TransformerRef",
+              "longType": "TransformerRef",
+              "fullType": "mgmt.v1alpha1.TransformerRef",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "jobs",
+              "description": "The jobs whose mappings use the transformer, by name.",
+              "label": "repeated",
+              "type": "TransformerUsageJob",
+              "longType": "TransformerUsageJob",
+              "fullType": "mgmt.v1alpha1.TransformerUsageJob",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "TransformerUsageJob",
+          "longName": "TransformerUsageJob",
+          "fullName": "mgmt.v1alpha1.TransformerUsageJob",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "job_id",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "job_name",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "columns",
+              "description": "The columns of the job mapped to the transformer.",
+              "label": "repeated",
+              "type": "TransformerColumnRef",
+              "longType": "TransformerColumnRef",
+              "fullType": "mgmt.v1alpha1.TransformerColumnRef",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
           "name": "TryJavascriptRulesRequest",
           "longName": "TryJavascriptRulesRequest",
           "fullName": "mgmt.v1alpha1.TryJavascriptRulesRequest",
@@ -5284,6 +6050,30 @@
               "type": "TransformerConfig",
               "longType": "TransformerConfig",
               "fullType": "mgmt.v1alpha1.TransformerConfig",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "labels",
+              "description": "The labels of the transformer. They replace its labels, as the name and the config\nreplace its own: a request without them leaves it none.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "suggest_for",
+              "description": "What the transformer is made for, for the suggestions. It replaces the transformer's\ndeclaration: unset, the transformer is suggested as the system transformer it is made from.",
+              "label": "",
+              "type": "TransformerSuggestFor",
+              "longType": "TransformerSuggestFor",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestFor",
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",
@@ -5428,6 +6218,30 @@
               "type": "TransformerDataType",
               "longType": "TransformerDataType",
               "fullType": "mgmt.v1alpha1.TransformerDataType",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "labels",
+              "description": "Free labels to sort the transformers of the account by.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "suggest_for",
+              "description": "What the transformer is made for, for the suggestions. Unset, it is suggested as the\nsystem transformer it is made from.",
+              "label": "",
+              "type": "TransformerSuggestFor",
+              "longType": "TransformerSuggestFor",
+              "fullType": "mgmt.v1alpha1.TransformerSuggestFor",
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",
@@ -5729,6 +6543,36 @@
               "responseType": "GetTransformPiiEntitiesResponse",
               "responseLongType": "GetTransformPiiEntitiesResponse",
               "responseFullType": "mgmt.v1alpha1.GetTransformPiiEntitiesResponse",
+              "responseStreaming": false,
+              "options": {
+                "idempotency_level": "NO_SIDE_EFFECTS"
+              }
+            },
+            {
+              "name": "GetTransformerSuggestions",
+              "description": "Rank the transformers each column of a table takes, system and user-defined, from what\nthe column's name, type and constraints say. No value of the table is read.",
+              "requestType": "GetTransformerSuggestionsRequest",
+              "requestLongType": "GetTransformerSuggestionsRequest",
+              "requestFullType": "mgmt.v1alpha1.GetTransformerSuggestionsRequest",
+              "requestStreaming": false,
+              "responseType": "GetTransformerSuggestionsResponse",
+              "responseLongType": "GetTransformerSuggestionsResponse",
+              "responseFullType": "mgmt.v1alpha1.GetTransformerSuggestionsResponse",
+              "responseStreaming": false,
+              "options": {
+                "idempotency_level": "NO_SIDE_EFFECTS"
+              }
+            },
+            {
+              "name": "GetTransformerUsage",
+              "description": "Tell which jobs and which columns use each transformer in the mappings of the account.",
+              "requestType": "GetTransformerUsageRequest",
+              "requestLongType": "GetTransformerUsageRequest",
+              "requestFullType": "mgmt.v1alpha1.GetTransformerUsageRequest",
+              "requestStreaming": false,
+              "responseType": "GetTransformerUsageResponse",
+              "responseLongType": "GetTransformerUsageResponse",
+              "responseFullType": "mgmt.v1alpha1.GetTransformerUsageResponse",
               "responseStreaming": false,
               "options": {
                 "idempotency_level": "NO_SIDE_EFFECTS"

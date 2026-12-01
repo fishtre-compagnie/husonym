@@ -52,6 +52,22 @@ message CreateUserDefinedTransformerRequest {
   TransformerSource source = 5;
   // The configuration of the user defined transformer.
   TransformerConfig transformer_config = 6;
+  // Free labels to sort the transformers of the account by: trimmed, at most 50 characters
+  // each, at most 20, each once.
+  repeated string labels = 7 [(buf.validate.field).repeated = {
+    max_items: 20
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 50
+        pattern: "^\\S(.*\\S)?$"
+      }
+    }
+  }];
+  // What the transformer is made for, for the suggestions. Unset, it is suggested as the
+  // system transformer it is made from.
+  TransformerSuggestFor suggest_for = 8;
 }
 
 message CreateUserDefinedTransformerResponse {
@@ -74,6 +90,22 @@ message UpdateUserDefinedTransformerRequest {
   string description = 3;
   // The configuration of the user defined transformer.
   TransformerConfig transformer_config = 4;
+  // The labels of the transformer. They replace its labels, as the name and the config
+  // replace its own: a request without them leaves it none.
+  repeated string labels = 5 [(buf.validate.field).repeated = {
+    max_items: 20
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 50
+        pattern: "^\\S(.*\\S)?$"
+      }
+    }
+  }];
+  // What the transformer is made for, for the suggestions. It replaces the transformer's
+  // declaration: unset, the transformer is suggested as the system transformer it is made from.
+  TransformerSuggestFor suggest_for = 6;
 }
 
 message UpdateUserDefinedTransformerResponse {
@@ -114,6 +146,214 @@ message UserDefinedTransformer {
   string account_id = 10;
   // The data types supported by the user defined transformer. This is currently calculated based off the origin system transformer.
   repeated TransformerDataType data_types = 11;
+  // Free labels to sort the transformers of the account by.
+  repeated string labels = 12;
+  // What the transformer is made for, for the suggestions. Unset, it is suggested as the
+  // system transformer it is made from.
+  TransformerSuggestFor suggest_for = 13;
+}
+
+// What a user-defined transformer declares it is made for. The suggestions rank it with what
+// it declares in place of the categories and the locale of the system transformer it is made
+// from, and with the guarantees it declares on top of the ones its config provides.
+message TransformerSuggestFor {
+  // The data categories it writes a realistic value for, as the PII detection names them:
+  // email, phone_number, person_first_name... Each must be one the detection reports.
+  repeated string categories = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 50
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 64
+        pattern: "^[a-z][a-z0-9_]*$"
+      }
+    }
+  }];
+  // The locale of the values it writes, as a BCP 47 tag: fr, fr-FR, en-US. Unset, the one of
+  // the system transformer it is made from, if it has one.
+  optional string locale = 2 [(buf.validate.field).string.pattern = "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"];
+  // What it guarantees on top of what its system transformer and its config provide.
+  repeated TransformerGuarantee guarantees = 3 [(buf.validate.field).repeated = {
+    max_items: 10
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+}
+
+// What a transformer guarantees of the values it writes.
+enum TransformerGuarantee {
+  TRANSFORMER_GUARANTEE_UNSPECIFIED = 0;
+  // It keeps the shape of the value it replaces: its length, and where its letters, its
+  // digits and its signs are.
+  TRANSFORMER_GUARANTEE_KEEPS_FORMAT = 1;
+  // It keeps the length of the value it replaces.
+  TRANSFORMER_GUARANTEE_KEEPS_LENGTH = 2;
+  // Distinct values come out distinct: it can fill a unique column.
+  TRANSFORMER_GUARANTEE_UNIQUE = 3;
+  // Equal values come out equal, whatever the engine that runs the job.
+  TRANSFORMER_GUARANTEE_DETERMINISTIC = 4;
+  // The values it writes carry a valid check digit (Luhn, mod 97...).
+  TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT = 5;
+}
+
+// A transformer a suggestion or a usage names: a system transformer, or a user-defined one.
+message TransformerRef {
+  oneof transformer {
+    option (buf.validate.oneof).required = true;
+    // A system transformer.
+    TransformerSource system_source = 1;
+    // A user-defined transformer of the account.
+    string user_defined_transformer_id = 2;
+  }
+}
+
+// Why a transformer ranks where it does among the ones a column takes. Each names a criterion
+// of the ranking; the criteria apply in this order.
+enum TransformerSuggestionReason {
+  TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED = 0;
+  // It writes a realistic value of the column's category, where others write any value of
+  // the column's type.
+  TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE = 1;
+  // It writes a value, where others write NULL or leave the column's default.
+  TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE = 2;
+  // Its values are in the language the column is written in.
+  TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH = 3;
+  // Its values carry a valid check digit, which the column's category has.
+  TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT = 4;
+  // It keeps the shape of the value it replaces.
+  TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT = 5;
+  // Equal values come out equal, whatever the engine.
+  TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC = 6;
+  // A system transformer, ranked before a user-defined one that is worth as much.
+  TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER = 7;
+  // Its name, the last criterion: the one that comes first in alphabetical order wins.
+  TRANSFORMER_SUGGESTION_REASON_NAME = 8;
+}
+
+// Why a column does not take a transformer at all.
+enum TransformerExclusionReason {
+  TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED = 0;
+  // It needs a config written for the column (code, a list of values) to do anything of use.
+  TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION = 1;
+  // It does not write a value of the column's type.
+  TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND = 2;
+  // It writes a realistic value of another category than the column's.
+  TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH = 3;
+  // It would copy personal data as it is.
+  TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA = 4;
+  // The column is a foreign key: its value has to match a row of the table it references.
+  TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY = 5;
+  // It writes NULL in a column that refuses it.
+  TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL = 6;
+  // It leaves the column's default, and the column has none.
+  TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT = 7;
+  // It writes numbers wider than the column's integer type holds.
+  TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE = 8;
+  // It writes values longer than the column accepts.
+  TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED = 9;
+  // It can write the same value twice in a unique column.
+  TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE = 10;
+}
+
+message GetTransformerSuggestionsRequest {
+  // The account the user-defined transformers are taken from.
+  string account_id = 1 [(buf.validate.field).string.uuid = true];
+  // The connection the table is read from: its schema, never its data.
+  string connection_id = 2 [(buf.validate.field).string.uuid = true];
+  // The schema of the table.
+  string schema = 3 [(buf.validate.field).string.min_len = 1];
+  // The table.
+  string table = 4 [(buf.validate.field).string.min_len = 1];
+  // The columns to suggest transformers for. Empty, every column of the table.
+  repeated string columns = 5 [(buf.validate.field).repeated = {
+    max_items: 5000
+    unique: true
+    items: {
+      string: {min_len: 1}
+    }
+  }];
+  // The language the columns are written in, as an ISO 639-1 code: fr, en. Unset, no
+  // language is preferred.
+  optional string language = 6 [(buf.validate.field).string.pattern = "^[a-z]{2}$"];
+}
+
+message GetTransformerSuggestionsResponse {
+  // The columns asked for, in the order of the table.
+  repeated ColumnTransformerSuggestions columns = 1;
+}
+
+// The transformers a column takes, best first, and the ones it does not take.
+message ColumnTransformerSuggestions {
+  string schema = 1;
+  string table = 2;
+  string column = 3;
+  // The column's type, as the connection reports it.
+  string data_type = 4;
+  // The category the PII detection finds from the column's name and type. Empty when it
+  // finds none.
+  string data_category = 5;
+  // Whether the column holds personal data.
+  bool is_sensitive = 6;
+  // The transformers the column takes, best first.
+  repeated TransformerSuggestion suggestions = 7;
+  // The transformers the column does not take, each with the first reason it does not.
+  repeated ExcludedTransformer excluded = 8;
+}
+
+message TransformerSuggestion {
+  TransformerRef transformer = 1;
+  // The transformer's name.
+  string name = 2;
+  // The criteria of the ranking it scores the best on.
+  repeated TransformerSuggestionReason reasons = 3;
+  // The first criterion it scores worse on than the first suggestion. Unspecified for the
+  // first suggestion itself.
+  TransformerSuggestionReason lost_on = 4;
+}
+
+message ExcludedTransformer {
+  TransformerRef transformer = 1;
+  // The transformer's name.
+  string name = 2;
+  // The first reason the column does not take it.
+  TransformerExclusionReason reason = 3;
+}
+
+message GetTransformerUsageRequest {
+  // The account whose jobs are read.
+  string account_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetTransformerUsageResponse {
+  // Each transformer the mappings of the account's jobs use, with the jobs and the columns
+  // that use it.
+  repeated TransformerUsage usages = 1;
+}
+
+message TransformerUsage {
+  TransformerRef transformer = 1;
+  // The jobs whose mappings use the transformer, by name.
+  repeated TransformerUsageJob jobs = 2;
+}
+
+message TransformerUsageJob {
+  string job_id = 1;
+  string job_name = 2;
+  // The columns of the job mapped to the transformer.
+  repeated TransformerColumnRef columns = 3;
+}
+
+message TransformerColumnRef {
+  string schema = 1;
+  string table = 2;
+  string column = 3;
 }
 
 enum TransformerSource {
@@ -757,6 +997,25 @@ service TransformersService {
 
   // Retrieve a list of available Pii entities for use with the TransformPiiText transformer
   rpc GetTransformPiiEntities(GetTransformPiiEntitiesRequest) returns (GetTransformPiiEntitiesResponse) {
+    option (mgmt.v1alpha1.requires) = {
+      all_of: [PERMISSION_JOB_VIEW]
+    };
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Rank the transformers each column of a table takes, system and user-defined, from what
+  // the column's name, type and constraints say. No value of the table is read.
+  rpc GetTransformerSuggestions(GetTransformerSuggestionsRequest) returns (GetTransformerSuggestionsResponse) {
+    option (mgmt.v1alpha1.requires) = {
+      all_of: [
+        PERMISSION_JOB_VIEW,
+        PERMISSION_CONNECTION_VIEW,
+        PERMISSION_CONNECTION_VIEW_SENSITIVE
+      ]
+    };
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Tell which jobs and which columns use each transformer in the mappings of the account.
+  rpc GetTransformerUsage(GetTransformerUsageRequest) returns (GetTransformerUsageResponse) {
     option (mgmt.v1alpha1.requires) = {
       all_of: [PERMISSION_JOB_VIEW]
     };

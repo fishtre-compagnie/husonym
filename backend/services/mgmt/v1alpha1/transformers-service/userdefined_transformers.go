@@ -138,6 +138,10 @@ func (s *Service) CreateUserDefinedTransformer(
 	if err := verifyRunsNoUserDefinedTransformer(req.Msg.GetTransformerConfig()); err != nil {
 		return nil, err
 	}
+	declared, err := declarationOf(req.Msg.GetLabels(), req.Msg.GetSuggestFor())
+	if err != nil {
+		return nil, err
+	}
 
 	UserDefinedTransformer := &db_queries.CreateUserDefinedTransformerParams{
 		AccountID:         accountUuid,
@@ -147,6 +151,10 @@ func (s *Service) CreateUserDefinedTransformer(
 		Source:            int32(req.Msg.Source),
 		CreatedByID:       user.PgId(),
 		UpdatedByID:       user.PgId(),
+		Labels:            declared.labels,
+		SuggestCategories: declared.categories,
+		SuggestLocale:     declared.locale,
+		SuggestGuarantees: declared.guarantees,
 	}
 
 	err = UserDefinedTransformer.TransformerConfig.FromTransformerConfigDto(
@@ -254,6 +262,10 @@ func (s *Service) UpdateUserDefinedTransformer(
 	if err := verifyRunsNoUserDefinedTransformer(req.Msg.GetTransformerConfig()); err != nil {
 		return nil, err
 	}
+	declared, err := declarationOf(req.Msg.GetLabels(), req.Msg.GetSuggestFor())
+	if err != nil {
+		return nil, err
+	}
 
 	updateParams := &db_queries.UpdateUserDefinedTransformerParams{
 		Name:              req.Msg.Name,
@@ -261,6 +273,10 @@ func (s *Service) UpdateUserDefinedTransformer(
 		TransformerConfig: &pg_models.TransformerConfig{},
 		UpdatedByID:       user.PgId(),
 		ID:                tUuid,
+		Labels:            declared.labels,
+		SuggestCategories: declared.categories,
+		SuggestLocale:     declared.locale,
+		SuggestGuarantees: declared.guarantees,
 	}
 	// todo: must verify that this updated config is valid for the configured source
 	err = updateParams.TransformerConfig.FromTransformerConfigDto(req.Msg.GetTransformerConfig())

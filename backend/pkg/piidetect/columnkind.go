@@ -4,8 +4,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-
-	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
 )
 
 // columnKind is what the SQL type of a column can hold, as far as the name rules care.
@@ -116,63 +114,4 @@ func (ru *rule) holds(kind columnKind) bool {
 		kind = kindNumber
 	}
 	return kind == kindAny || kind == kindText || slices.Contains(ru.alsoHolds, kind)
-}
-
-// The transformers that write a value of a type whatever the datum: every finding in a
-// column of a type one of them writes has a transformer to suggest. None of them reads
-// the value it replaces, except the scramble, which keeps its length and draws each
-// character again in its class: a letter for a letter, a digit for a digit, a sign for a
-// sign. The generators draw at random: two rows of the same value do not get the same
-// output. The scramble does the same, except under a consistency scope, where equal
-// values give equal outputs.
-const (
-	scrambleText      = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_CHARACTER_SCRAMBLE
-	generateInteger   = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_INT64
-	generateDecimal   = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FLOAT64
-	generateBoolean   = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_BOOL
-	generateMoment    = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_UTCTIMESTAMP
-	generateReference = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_UUID
-)
-
-// SuggestionForBirthDate is the transformer suggested for a column whose values are
-// birth dates, as the rule of that name suggests it.
-func SuggestionForBirthDate(dataType string) mgmtv1alpha1.TransformerSource {
-	return suggestionFor(dataType, scrambleText, unspecified, generateMoment)
-}
-
-// suggestionFor picks the transformer to suggest for a column of a type: one that takes
-// the type, or none. text is the one of the datum, for a column that holds text or whose
-// type is not given; integer and moment are the ones of the datum for an integer and for
-// a temporal column, when it has any. The datum's own integers are ten digits or more:
-// a narrower integer column gets the generator of integers. A number, a boolean, a
-// moment or an identifier column gets a transformer that writes a value of its type. A
-// column of any other type — JSON, binary, an array, a type of the schema — gets none.
-func suggestionFor(dataType string, text, integer, moment mgmtv1alpha1.TransformerSource) mgmtv1alpha1.TransformerSource {
-	switch kindOf(dataType) {
-	case kindInteger:
-		if name, _, _ := typeName(dataType); integer != unspecified && wideIntegerTypes[name] {
-			return integer
-		}
-		return generateInteger
-	case kindReference:
-		return generateReference
-	case kindText:
-		return text
-	case kindAny:
-		if strings.TrimSpace(dataType) == "" {
-			return text
-		}
-		return unspecified
-	case kindDecimal:
-		return generateDecimal
-	case kindMoment:
-		if moment != unspecified {
-			return moment
-		}
-		return generateMoment
-	case kindBoolean:
-		return generateBoolean
-	default:
-		return unspecified
-	}
 }

@@ -23,6 +23,233 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// What a transformer guarantees of the values it writes.
+type TransformerGuarantee int32
+
+const (
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_UNSPECIFIED TransformerGuarantee = 0
+	// It keeps the shape of the value it replaces: its length, and where its letters, its
+	// digits and its signs are.
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_KEEPS_FORMAT TransformerGuarantee = 1
+	// It keeps the length of the value it replaces.
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_KEEPS_LENGTH TransformerGuarantee = 2
+	// Distinct values come out distinct: it can fill a unique column.
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_UNIQUE TransformerGuarantee = 3
+	// Equal values come out equal, whatever the engine that runs the job.
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_DETERMINISTIC TransformerGuarantee = 4
+	// The values it writes carry a valid check digit (Luhn, mod 97...).
+	TransformerGuarantee_TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT TransformerGuarantee = 5
+)
+
+// Enum value maps for TransformerGuarantee.
+var (
+	TransformerGuarantee_name = map[int32]string{
+		0: "TRANSFORMER_GUARANTEE_UNSPECIFIED",
+		1: "TRANSFORMER_GUARANTEE_KEEPS_FORMAT",
+		2: "TRANSFORMER_GUARANTEE_KEEPS_LENGTH",
+		3: "TRANSFORMER_GUARANTEE_UNIQUE",
+		4: "TRANSFORMER_GUARANTEE_DETERMINISTIC",
+		5: "TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT",
+	}
+	TransformerGuarantee_value = map[string]int32{
+		"TRANSFORMER_GUARANTEE_UNSPECIFIED":       0,
+		"TRANSFORMER_GUARANTEE_KEEPS_FORMAT":      1,
+		"TRANSFORMER_GUARANTEE_KEEPS_LENGTH":      2,
+		"TRANSFORMER_GUARANTEE_UNIQUE":            3,
+		"TRANSFORMER_GUARANTEE_DETERMINISTIC":     4,
+		"TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT": 5,
+	}
+)
+
+func (x TransformerGuarantee) Enum() *TransformerGuarantee {
+	p := new(TransformerGuarantee)
+	*p = x
+	return p
+}
+
+func (x TransformerGuarantee) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TransformerGuarantee) Descriptor() protoreflect.EnumDescriptor {
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[0].Descriptor()
+}
+
+func (TransformerGuarantee) Type() protoreflect.EnumType {
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[0]
+}
+
+func (x TransformerGuarantee) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TransformerGuarantee.Descriptor instead.
+func (TransformerGuarantee) EnumDescriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{0}
+}
+
+// Why a transformer ranks where it does among the ones a column takes. Each names a criterion
+// of the ranking; the criteria apply in this order.
+type TransformerSuggestionReason int32
+
+const (
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED TransformerSuggestionReason = 0
+	// It writes a realistic value of the column's category, where others write any value of
+	// the column's type.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE TransformerSuggestionReason = 1
+	// It writes a value, where others write NULL or leave the column's default.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE TransformerSuggestionReason = 2
+	// Its values are in the language the column is written in.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH TransformerSuggestionReason = 3
+	// Its values carry a valid check digit, which the column's category has.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT TransformerSuggestionReason = 4
+	// It keeps the shape of the value it replaces.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT TransformerSuggestionReason = 5
+	// Equal values come out equal, whatever the engine.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC TransformerSuggestionReason = 6
+	// A system transformer, ranked before a user-defined one that is worth as much.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER TransformerSuggestionReason = 7
+	// Its name, the last criterion: the one that comes first in alphabetical order wins.
+	TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_NAME TransformerSuggestionReason = 8
+)
+
+// Enum value maps for TransformerSuggestionReason.
+var (
+	TransformerSuggestionReason_name = map[int32]string{
+		0: "TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED",
+		1: "TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE",
+		2: "TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE",
+		3: "TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH",
+		4: "TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT",
+		5: "TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT",
+		6: "TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC",
+		7: "TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER",
+		8: "TRANSFORMER_SUGGESTION_REASON_NAME",
+	}
+	TransformerSuggestionReason_value = map[string]int32{
+		"TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED":        0,
+		"TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE":     1,
+		"TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE":       2,
+		"TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH":     3,
+		"TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT":  4,
+		"TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT":       5,
+		"TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC":      6,
+		"TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER": 7,
+		"TRANSFORMER_SUGGESTION_REASON_NAME":               8,
+	}
+)
+
+func (x TransformerSuggestionReason) Enum() *TransformerSuggestionReason {
+	p := new(TransformerSuggestionReason)
+	*p = x
+	return p
+}
+
+func (x TransformerSuggestionReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TransformerSuggestionReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[1].Descriptor()
+}
+
+func (TransformerSuggestionReason) Type() protoreflect.EnumType {
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[1]
+}
+
+func (x TransformerSuggestionReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TransformerSuggestionReason.Descriptor instead.
+func (TransformerSuggestionReason) EnumDescriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{1}
+}
+
+// Why a column does not take a transformer at all.
+type TransformerExclusionReason int32
+
+const (
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED TransformerExclusionReason = 0
+	// It needs a config written for the column (code, a list of values) to do anything of use.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION TransformerExclusionReason = 1
+	// It does not write a value of the column's type.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND TransformerExclusionReason = 2
+	// It writes a realistic value of another category than the column's.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH TransformerExclusionReason = 3
+	// It would copy personal data as it is.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA TransformerExclusionReason = 4
+	// The column is a foreign key: its value has to match a row of the table it references.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY TransformerExclusionReason = 5
+	// It writes NULL in a column that refuses it.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL TransformerExclusionReason = 6
+	// It leaves the column's default, and the column has none.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT TransformerExclusionReason = 7
+	// It writes numbers wider than the column's integer type holds.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE TransformerExclusionReason = 8
+	// It writes values longer than the column accepts.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED TransformerExclusionReason = 9
+	// It can write the same value twice in a unique column.
+	TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE TransformerExclusionReason = 10
+)
+
+// Enum value maps for TransformerExclusionReason.
+var (
+	TransformerExclusionReason_name = map[int32]string{
+		0:  "TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED",
+		1:  "TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION",
+		2:  "TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND",
+		3:  "TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH",
+		4:  "TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA",
+		5:  "TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY",
+		6:  "TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL",
+		7:  "TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT",
+		8:  "TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE",
+		9:  "TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED",
+		10: "TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE",
+	}
+	TransformerExclusionReason_value = map[string]int32{
+		"TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED":                  0,
+		"TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION":          1,
+		"TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND":              2,
+		"TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH":            3,
+		"TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA": 4,
+		"TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY":                  5,
+		"TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL":             6,
+		"TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT":            7,
+		"TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE":           8,
+		"TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED":          9,
+		"TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE":                   10,
+	}
+)
+
+func (x TransformerExclusionReason) Enum() *TransformerExclusionReason {
+	p := new(TransformerExclusionReason)
+	*p = x
+	return p
+}
+
+func (x TransformerExclusionReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TransformerExclusionReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[2].Descriptor()
+}
+
+func (TransformerExclusionReason) Type() protoreflect.EnumType {
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[2]
+}
+
+func (x TransformerExclusionReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TransformerExclusionReason.Descriptor instead.
+func (TransformerExclusionReason) EnumDescriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{2}
+}
+
 type TransformerSource int32
 
 const (
@@ -201,11 +428,11 @@ func (x TransformerSource) String() string {
 }
 
 func (TransformerSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[0].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[3].Descriptor()
 }
 
 func (TransformerSource) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[0]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[3]
 }
 
 func (x TransformerSource) Number() protoreflect.EnumNumber {
@@ -214,7 +441,7 @@ func (x TransformerSource) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TransformerSource.Descriptor instead.
 func (TransformerSource) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{0}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{3}
 }
 
 type TransformerDataType int32
@@ -268,11 +495,11 @@ func (x TransformerDataType) String() string {
 }
 
 func (TransformerDataType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[1].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[4].Descriptor()
 }
 
 func (TransformerDataType) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[1]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[4]
 }
 
 func (x TransformerDataType) Number() protoreflect.EnumNumber {
@@ -281,7 +508,7 @@ func (x TransformerDataType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TransformerDataType.Descriptor instead.
 func (TransformerDataType) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{1}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{4}
 }
 
 type SupportedJobType int32
@@ -319,11 +546,11 @@ func (x SupportedJobType) String() string {
 }
 
 func (SupportedJobType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[2].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[5].Descriptor()
 }
 
 func (SupportedJobType) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[2]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[5]
 }
 
 func (x SupportedJobType) Number() protoreflect.EnumNumber {
@@ -332,7 +559,7 @@ func (x SupportedJobType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SupportedJobType.Descriptor instead.
 func (SupportedJobType) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{2}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{5}
 }
 
 type GenerateEmailType int32
@@ -371,11 +598,11 @@ func (x GenerateEmailType) String() string {
 }
 
 func (GenerateEmailType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[3].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[6].Descriptor()
 }
 
 func (GenerateEmailType) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[3]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[6]
 }
 
 func (x GenerateEmailType) Number() protoreflect.EnumNumber {
@@ -384,7 +611,7 @@ func (x GenerateEmailType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GenerateEmailType.Descriptor instead.
 func (GenerateEmailType) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{3}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{6}
 }
 
 // Action enumeration that dictates what the transform_email transformer should do in the case that it encounters an email that does not conform to RFC 5322
@@ -432,11 +659,11 @@ func (x InvalidEmailAction) String() string {
 }
 
 func (InvalidEmailAction) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[4].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[7].Descriptor()
 }
 
 func (InvalidEmailAction) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[4]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[7]
 }
 
 func (x InvalidEmailAction) Number() protoreflect.EnumNumber {
@@ -445,7 +672,7 @@ func (x InvalidEmailAction) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InvalidEmailAction.Descriptor instead.
 func (InvalidEmailAction) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{4}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{7}
 }
 
 type GenerateIpAddressType int32
@@ -508,11 +735,11 @@ func (x GenerateIpAddressType) String() string {
 }
 
 func (GenerateIpAddressType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[5].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[8].Descriptor()
 }
 
 func (GenerateIpAddressType) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[5]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[8]
 }
 
 func (x GenerateIpAddressType) Number() protoreflect.EnumNumber {
@@ -521,7 +748,7 @@ func (x GenerateIpAddressType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GenerateIpAddressType.Descriptor instead.
 func (GenerateIpAddressType) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{5}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{8}
 }
 
 type PiiAnonymizer_Hash_HashType int32
@@ -564,11 +791,11 @@ func (x PiiAnonymizer_Hash_HashType) String() string {
 }
 
 func (PiiAnonymizer_Hash_HashType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mgmt_v1alpha1_transformer_proto_enumTypes[6].Descriptor()
+	return file_mgmt_v1alpha1_transformer_proto_enumTypes[9].Descriptor()
 }
 
 func (PiiAnonymizer_Hash_HashType) Type() protoreflect.EnumType {
-	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[6]
+	return &file_mgmt_v1alpha1_transformer_proto_enumTypes[9]
 }
 
 func (x PiiAnonymizer_Hash_HashType) Number() protoreflect.EnumNumber {
@@ -577,7 +804,7 @@ func (x PiiAnonymizer_Hash_HashType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PiiAnonymizer_Hash_HashType.Descriptor instead.
 func (PiiAnonymizer_Hash_HashType) EnumDescriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 3, 0}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 3, 0}
 }
 
 type GetSystemTransformersRequest struct {
@@ -939,8 +1166,14 @@ type CreateUserDefinedTransformerRequest struct {
 	Source TransformerSource `protobuf:"varint,5,opt,name=source,proto3,enum=mgmt.v1alpha1.TransformerSource" json:"source,omitempty"`
 	// The configuration of the user defined transformer.
 	TransformerConfig *TransformerConfig `protobuf:"bytes,6,opt,name=transformer_config,json=transformerConfig,proto3" json:"transformer_config,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Free labels to sort the transformers of the account by: trimmed, at most 50 characters
+	// each, at most 20, each once.
+	Labels []string `protobuf:"bytes,7,rep,name=labels,proto3" json:"labels,omitempty"`
+	// What the transformer is made for, for the suggestions. Unset, it is suggested as the
+	// system transformer it is made from.
+	SuggestFor    *TransformerSuggestFor `protobuf:"bytes,8,opt,name=suggest_for,json=suggestFor,proto3" json:"suggest_for,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateUserDefinedTransformerRequest) Reset() {
@@ -1004,6 +1237,20 @@ func (x *CreateUserDefinedTransformerRequest) GetSource() TransformerSource {
 func (x *CreateUserDefinedTransformerRequest) GetTransformerConfig() *TransformerConfig {
 	if x != nil {
 		return x.TransformerConfig
+	}
+	return nil
+}
+
+func (x *CreateUserDefinedTransformerRequest) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *CreateUserDefinedTransformerRequest) GetSuggestFor() *TransformerSuggestFor {
+	if x != nil {
+		return x.SuggestFor
 	}
 	return nil
 }
@@ -1143,8 +1390,14 @@ type UpdateUserDefinedTransformerRequest struct {
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// The configuration of the user defined transformer.
 	TransformerConfig *TransformerConfig `protobuf:"bytes,4,opt,name=transformer_config,json=transformerConfig,proto3" json:"transformer_config,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The labels of the transformer. They replace its labels, as the name and the config
+	// replace its own: a request without them leaves it none.
+	Labels []string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty"`
+	// What the transformer is made for, for the suggestions. It replaces the transformer's
+	// declaration: unset, the transformer is suggested as the system transformer it is made from.
+	SuggestFor    *TransformerSuggestFor `protobuf:"bytes,6,opt,name=suggest_for,json=suggestFor,proto3" json:"suggest_for,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateUserDefinedTransformerRequest) Reset() {
@@ -1201,6 +1454,20 @@ func (x *UpdateUserDefinedTransformerRequest) GetDescription() string {
 func (x *UpdateUserDefinedTransformerRequest) GetTransformerConfig() *TransformerConfig {
 	if x != nil {
 		return x.TransformerConfig
+	}
+	return nil
+}
+
+func (x *UpdateUserDefinedTransformerRequest) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *UpdateUserDefinedTransformerRequest) GetSuggestFor() *TransformerSuggestFor {
+	if x != nil {
+		return x.SuggestFor
 	}
 	return nil
 }
@@ -1367,7 +1634,12 @@ type UserDefinedTransformer struct {
 	// The unique identifier of the account that owns the user defined transformer.
 	AccountId string `protobuf:"bytes,10,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	// The data types supported by the user defined transformer. This is currently calculated based off the origin system transformer.
-	DataTypes     []TransformerDataType `protobuf:"varint,11,rep,packed,name=data_types,json=dataTypes,proto3,enum=mgmt.v1alpha1.TransformerDataType" json:"data_types,omitempty"`
+	DataTypes []TransformerDataType `protobuf:"varint,11,rep,packed,name=data_types,json=dataTypes,proto3,enum=mgmt.v1alpha1.TransformerDataType" json:"data_types,omitempty"`
+	// Free labels to sort the transformers of the account by.
+	Labels []string `protobuf:"bytes,12,rep,name=labels,proto3" json:"labels,omitempty"`
+	// What the transformer is made for, for the suggestions. Unset, it is suggested as the
+	// system transformer it is made from.
+	SuggestFor    *TransformerSuggestFor `protobuf:"bytes,13,opt,name=suggest_for,json=suggestFor,proto3" json:"suggest_for,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1465,6 +1737,815 @@ func (x *UserDefinedTransformer) GetDataTypes() []TransformerDataType {
 	return nil
 }
 
+func (x *UserDefinedTransformer) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *UserDefinedTransformer) GetSuggestFor() *TransformerSuggestFor {
+	if x != nil {
+		return x.SuggestFor
+	}
+	return nil
+}
+
+// What a user-defined transformer declares it is made for. The suggestions rank it with what
+// it declares in place of the categories and the locale of the system transformer it is made
+// from, and with the guarantees it declares on top of the ones its config provides.
+type TransformerSuggestFor struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The data categories it writes a realistic value for, as the PII detection names them:
+	// email, phone_number, person_first_name... Each must be one the detection reports.
+	Categories []string `protobuf:"bytes,1,rep,name=categories,proto3" json:"categories,omitempty"`
+	// The locale of the values it writes, as a BCP 47 tag: fr, fr-FR, en-US. Unset, the one of
+	// the system transformer it is made from, if it has one.
+	Locale *string `protobuf:"bytes,2,opt,name=locale,proto3,oneof" json:"locale,omitempty"`
+	// What it guarantees on top of what its system transformer and its config provide.
+	Guarantees    []TransformerGuarantee `protobuf:"varint,3,rep,packed,name=guarantees,proto3,enum=mgmt.v1alpha1.TransformerGuarantee" json:"guarantees,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerSuggestFor) Reset() {
+	*x = TransformerSuggestFor{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerSuggestFor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerSuggestFor) ProtoMessage() {}
+
+func (x *TransformerSuggestFor) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerSuggestFor.ProtoReflect.Descriptor instead.
+func (*TransformerSuggestFor) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *TransformerSuggestFor) GetCategories() []string {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *TransformerSuggestFor) GetLocale() string {
+	if x != nil && x.Locale != nil {
+		return *x.Locale
+	}
+	return ""
+}
+
+func (x *TransformerSuggestFor) GetGuarantees() []TransformerGuarantee {
+	if x != nil {
+		return x.Guarantees
+	}
+	return nil
+}
+
+// A transformer a suggestion or a usage names: a system transformer, or a user-defined one.
+type TransformerRef struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Transformer:
+	//
+	//	*TransformerRef_SystemSource
+	//	*TransformerRef_UserDefinedTransformerId
+	Transformer   isTransformerRef_Transformer `protobuf_oneof:"transformer"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerRef) Reset() {
+	*x = TransformerRef{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerRef) ProtoMessage() {}
+
+func (x *TransformerRef) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerRef.ProtoReflect.Descriptor instead.
+func (*TransformerRef) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *TransformerRef) GetTransformer() isTransformerRef_Transformer {
+	if x != nil {
+		return x.Transformer
+	}
+	return nil
+}
+
+func (x *TransformerRef) GetSystemSource() TransformerSource {
+	if x != nil {
+		if x, ok := x.Transformer.(*TransformerRef_SystemSource); ok {
+			return x.SystemSource
+		}
+	}
+	return TransformerSource_TRANSFORMER_SOURCE_UNSPECIFIED
+}
+
+func (x *TransformerRef) GetUserDefinedTransformerId() string {
+	if x != nil {
+		if x, ok := x.Transformer.(*TransformerRef_UserDefinedTransformerId); ok {
+			return x.UserDefinedTransformerId
+		}
+	}
+	return ""
+}
+
+type isTransformerRef_Transformer interface {
+	isTransformerRef_Transformer()
+}
+
+type TransformerRef_SystemSource struct {
+	// A system transformer.
+	SystemSource TransformerSource `protobuf:"varint,1,opt,name=system_source,json=systemSource,proto3,enum=mgmt.v1alpha1.TransformerSource,oneof"`
+}
+
+type TransformerRef_UserDefinedTransformerId struct {
+	// A user-defined transformer of the account.
+	UserDefinedTransformerId string `protobuf:"bytes,2,opt,name=user_defined_transformer_id,json=userDefinedTransformerId,proto3,oneof"`
+}
+
+func (*TransformerRef_SystemSource) isTransformerRef_Transformer() {}
+
+func (*TransformerRef_UserDefinedTransformerId) isTransformerRef_Transformer() {}
+
+type GetTransformerSuggestionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The account the user-defined transformers are taken from.
+	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// The connection the table is read from: its schema, never its data.
+	ConnectionId string `protobuf:"bytes,2,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
+	// The schema of the table.
+	Schema string `protobuf:"bytes,3,opt,name=schema,proto3" json:"schema,omitempty"`
+	// The table.
+	Table string `protobuf:"bytes,4,opt,name=table,proto3" json:"table,omitempty"`
+	// The columns to suggest transformers for. Empty, every column of the table.
+	Columns []string `protobuf:"bytes,5,rep,name=columns,proto3" json:"columns,omitempty"`
+	// The language the columns are written in, as an ISO 639-1 code: fr, en. Unset, no
+	// language is preferred.
+	Language      *string `protobuf:"bytes,6,opt,name=language,proto3,oneof" json:"language,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransformerSuggestionsRequest) Reset() {
+	*x = GetTransformerSuggestionsRequest{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransformerSuggestionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransformerSuggestionsRequest) ProtoMessage() {}
+
+func (x *GetTransformerSuggestionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransformerSuggestionsRequest.ProtoReflect.Descriptor instead.
+func (*GetTransformerSuggestionsRequest) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetTransformerSuggestionsRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GetTransformerSuggestionsRequest) GetConnectionId() string {
+	if x != nil {
+		return x.ConnectionId
+	}
+	return ""
+}
+
+func (x *GetTransformerSuggestionsRequest) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *GetTransformerSuggestionsRequest) GetTable() string {
+	if x != nil {
+		return x.Table
+	}
+	return ""
+}
+
+func (x *GetTransformerSuggestionsRequest) GetColumns() []string {
+	if x != nil {
+		return x.Columns
+	}
+	return nil
+}
+
+func (x *GetTransformerSuggestionsRequest) GetLanguage() string {
+	if x != nil && x.Language != nil {
+		return *x.Language
+	}
+	return ""
+}
+
+type GetTransformerSuggestionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The columns asked for, in the order of the table.
+	Columns       []*ColumnTransformerSuggestions `protobuf:"bytes,1,rep,name=columns,proto3" json:"columns,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransformerSuggestionsResponse) Reset() {
+	*x = GetTransformerSuggestionsResponse{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransformerSuggestionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransformerSuggestionsResponse) ProtoMessage() {}
+
+func (x *GetTransformerSuggestionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransformerSuggestionsResponse.ProtoReflect.Descriptor instead.
+func (*GetTransformerSuggestionsResponse) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetTransformerSuggestionsResponse) GetColumns() []*ColumnTransformerSuggestions {
+	if x != nil {
+		return x.Columns
+	}
+	return nil
+}
+
+// The transformers a column takes, best first, and the ones it does not take.
+type ColumnTransformerSuggestions struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Schema string                 `protobuf:"bytes,1,opt,name=schema,proto3" json:"schema,omitempty"`
+	Table  string                 `protobuf:"bytes,2,opt,name=table,proto3" json:"table,omitempty"`
+	Column string                 `protobuf:"bytes,3,opt,name=column,proto3" json:"column,omitempty"`
+	// The column's type, as the connection reports it.
+	DataType string `protobuf:"bytes,4,opt,name=data_type,json=dataType,proto3" json:"data_type,omitempty"`
+	// The category the PII detection finds from the column's name and type. Empty when it
+	// finds none.
+	DataCategory string `protobuf:"bytes,5,opt,name=data_category,json=dataCategory,proto3" json:"data_category,omitempty"`
+	// Whether the column holds personal data.
+	IsSensitive bool `protobuf:"varint,6,opt,name=is_sensitive,json=isSensitive,proto3" json:"is_sensitive,omitempty"`
+	// The transformers the column takes, best first.
+	Suggestions []*TransformerSuggestion `protobuf:"bytes,7,rep,name=suggestions,proto3" json:"suggestions,omitempty"`
+	// The transformers the column does not take, each with the first reason it does not.
+	Excluded      []*ExcludedTransformer `protobuf:"bytes,8,rep,name=excluded,proto3" json:"excluded,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ColumnTransformerSuggestions) Reset() {
+	*x = ColumnTransformerSuggestions{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ColumnTransformerSuggestions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ColumnTransformerSuggestions) ProtoMessage() {}
+
+func (x *ColumnTransformerSuggestions) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ColumnTransformerSuggestions.ProtoReflect.Descriptor instead.
+func (*ColumnTransformerSuggestions) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ColumnTransformerSuggestions) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *ColumnTransformerSuggestions) GetTable() string {
+	if x != nil {
+		return x.Table
+	}
+	return ""
+}
+
+func (x *ColumnTransformerSuggestions) GetColumn() string {
+	if x != nil {
+		return x.Column
+	}
+	return ""
+}
+
+func (x *ColumnTransformerSuggestions) GetDataType() string {
+	if x != nil {
+		return x.DataType
+	}
+	return ""
+}
+
+func (x *ColumnTransformerSuggestions) GetDataCategory() string {
+	if x != nil {
+		return x.DataCategory
+	}
+	return ""
+}
+
+func (x *ColumnTransformerSuggestions) GetIsSensitive() bool {
+	if x != nil {
+		return x.IsSensitive
+	}
+	return false
+}
+
+func (x *ColumnTransformerSuggestions) GetSuggestions() []*TransformerSuggestion {
+	if x != nil {
+		return x.Suggestions
+	}
+	return nil
+}
+
+func (x *ColumnTransformerSuggestions) GetExcluded() []*ExcludedTransformer {
+	if x != nil {
+		return x.Excluded
+	}
+	return nil
+}
+
+type TransformerSuggestion struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Transformer *TransformerRef        `protobuf:"bytes,1,opt,name=transformer,proto3" json:"transformer,omitempty"`
+	// The transformer's name.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The criteria of the ranking it scores the best on.
+	Reasons []TransformerSuggestionReason `protobuf:"varint,3,rep,packed,name=reasons,proto3,enum=mgmt.v1alpha1.TransformerSuggestionReason" json:"reasons,omitempty"`
+	// The first criterion it scores worse on than the first suggestion. Unspecified for the
+	// first suggestion itself.
+	LostOn        TransformerSuggestionReason `protobuf:"varint,4,opt,name=lost_on,json=lostOn,proto3,enum=mgmt.v1alpha1.TransformerSuggestionReason" json:"lost_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerSuggestion) Reset() {
+	*x = TransformerSuggestion{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerSuggestion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerSuggestion) ProtoMessage() {}
+
+func (x *TransformerSuggestion) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerSuggestion.ProtoReflect.Descriptor instead.
+func (*TransformerSuggestion) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *TransformerSuggestion) GetTransformer() *TransformerRef {
+	if x != nil {
+		return x.Transformer
+	}
+	return nil
+}
+
+func (x *TransformerSuggestion) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *TransformerSuggestion) GetReasons() []TransformerSuggestionReason {
+	if x != nil {
+		return x.Reasons
+	}
+	return nil
+}
+
+func (x *TransformerSuggestion) GetLostOn() TransformerSuggestionReason {
+	if x != nil {
+		return x.LostOn
+	}
+	return TransformerSuggestionReason_TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED
+}
+
+type ExcludedTransformer struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Transformer *TransformerRef        `protobuf:"bytes,1,opt,name=transformer,proto3" json:"transformer,omitempty"`
+	// The transformer's name.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The first reason the column does not take it.
+	Reason        TransformerExclusionReason `protobuf:"varint,3,opt,name=reason,proto3,enum=mgmt.v1alpha1.TransformerExclusionReason" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExcludedTransformer) Reset() {
+	*x = ExcludedTransformer{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExcludedTransformer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExcludedTransformer) ProtoMessage() {}
+
+func (x *ExcludedTransformer) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExcludedTransformer.ProtoReflect.Descriptor instead.
+func (*ExcludedTransformer) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ExcludedTransformer) GetTransformer() *TransformerRef {
+	if x != nil {
+		return x.Transformer
+	}
+	return nil
+}
+
+func (x *ExcludedTransformer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ExcludedTransformer) GetReason() TransformerExclusionReason {
+	if x != nil {
+		return x.Reason
+	}
+	return TransformerExclusionReason_TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED
+}
+
+type GetTransformerUsageRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The account whose jobs are read.
+	AccountId     string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransformerUsageRequest) Reset() {
+	*x = GetTransformerUsageRequest{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransformerUsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransformerUsageRequest) ProtoMessage() {}
+
+func (x *GetTransformerUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransformerUsageRequest.ProtoReflect.Descriptor instead.
+func (*GetTransformerUsageRequest) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetTransformerUsageRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+type GetTransformerUsageResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Each transformer the mappings of the account's jobs use, with the jobs and the columns
+	// that use it.
+	Usages        []*TransformerUsage `protobuf:"bytes,1,rep,name=usages,proto3" json:"usages,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTransformerUsageResponse) Reset() {
+	*x = GetTransformerUsageResponse{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTransformerUsageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTransformerUsageResponse) ProtoMessage() {}
+
+func (x *GetTransformerUsageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTransformerUsageResponse.ProtoReflect.Descriptor instead.
+func (*GetTransformerUsageResponse) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetTransformerUsageResponse) GetUsages() []*TransformerUsage {
+	if x != nil {
+		return x.Usages
+	}
+	return nil
+}
+
+type TransformerUsage struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Transformer *TransformerRef        `protobuf:"bytes,1,opt,name=transformer,proto3" json:"transformer,omitempty"`
+	// The jobs whose mappings use the transformer, by name.
+	Jobs          []*TransformerUsageJob `protobuf:"bytes,2,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerUsage) Reset() {
+	*x = TransformerUsage{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerUsage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerUsage) ProtoMessage() {}
+
+func (x *TransformerUsage) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerUsage.ProtoReflect.Descriptor instead.
+func (*TransformerUsage) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *TransformerUsage) GetTransformer() *TransformerRef {
+	if x != nil {
+		return x.Transformer
+	}
+	return nil
+}
+
+func (x *TransformerUsage) GetJobs() []*TransformerUsageJob {
+	if x != nil {
+		return x.Jobs
+	}
+	return nil
+}
+
+type TransformerUsageJob struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	JobId   string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	JobName string                 `protobuf:"bytes,2,opt,name=job_name,json=jobName,proto3" json:"job_name,omitempty"`
+	// The columns of the job mapped to the transformer.
+	Columns       []*TransformerColumnRef `protobuf:"bytes,3,rep,name=columns,proto3" json:"columns,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerUsageJob) Reset() {
+	*x = TransformerUsageJob{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerUsageJob) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerUsageJob) ProtoMessage() {}
+
+func (x *TransformerUsageJob) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerUsageJob.ProtoReflect.Descriptor instead.
+func (*TransformerUsageJob) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *TransformerUsageJob) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *TransformerUsageJob) GetJobName() string {
+	if x != nil {
+		return x.JobName
+	}
+	return ""
+}
+
+func (x *TransformerUsageJob) GetColumns() []*TransformerColumnRef {
+	if x != nil {
+		return x.Columns
+	}
+	return nil
+}
+
+type TransformerColumnRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Schema        string                 `protobuf:"bytes,1,opt,name=schema,proto3" json:"schema,omitempty"`
+	Table         string                 `protobuf:"bytes,2,opt,name=table,proto3" json:"table,omitempty"`
+	Column        string                 `protobuf:"bytes,3,opt,name=column,proto3" json:"column,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerColumnRef) Reset() {
+	*x = TransformerColumnRef{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerColumnRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerColumnRef) ProtoMessage() {}
+
+func (x *TransformerColumnRef) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerColumnRef.ProtoReflect.Descriptor instead.
+func (*TransformerColumnRef) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *TransformerColumnRef) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *TransformerColumnRef) GetTable() string {
+	if x != nil {
+		return x.Table
+	}
+	return ""
+}
+
+func (x *TransformerColumnRef) GetColumn() string {
+	if x != nil {
+		return x.Column
+	}
+	return ""
+}
+
 // A system transformer is a transformer that is built into the Husonym platform.
 // It can be used directly in job mappings or used in user-defined transformers to snapshot a specific configuration.
 type SystemTransformer struct {
@@ -1486,7 +2567,7 @@ type SystemTransformer struct {
 
 func (x *SystemTransformer) Reset() {
 	*x = SystemTransformer{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[17]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1498,7 +2579,7 @@ func (x *SystemTransformer) String() string {
 func (*SystemTransformer) ProtoMessage() {}
 
 func (x *SystemTransformer) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[17]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1511,7 +2592,7 @@ func (x *SystemTransformer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SystemTransformer.ProtoReflect.Descriptor instead.
 func (*SystemTransformer) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{17}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SystemTransformer) GetName() string {
@@ -1616,7 +2697,7 @@ type TransformerConfig struct {
 
 func (x *TransformerConfig) Reset() {
 	*x = TransformerConfig{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[18]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1628,7 +2709,7 @@ func (x *TransformerConfig) String() string {
 func (*TransformerConfig) ProtoMessage() {}
 
 func (x *TransformerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[18]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1641,7 +2722,7 @@ func (x *TransformerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformerConfig.ProtoReflect.Descriptor instead.
 func (*TransformerConfig) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{18}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *TransformerConfig) GetConfig() isTransformerConfig_Config {
@@ -2387,7 +3468,7 @@ type TransformScrambleIdentity struct {
 
 func (x *TransformScrambleIdentity) Reset() {
 	*x = TransformScrambleIdentity{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[19]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2399,7 +3480,7 @@ func (x *TransformScrambleIdentity) String() string {
 func (*TransformScrambleIdentity) ProtoMessage() {}
 
 func (x *TransformScrambleIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[19]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2412,7 +3493,7 @@ func (x *TransformScrambleIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformScrambleIdentity.ProtoReflect.Descriptor instead.
 func (*TransformScrambleIdentity) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{19}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{31}
 }
 
 // HusonymCloud/Enterprise only transformer for anonymizing PII Text
@@ -2445,7 +3526,7 @@ type TransformPiiText struct {
 
 func (x *TransformPiiText) Reset() {
 	*x = TransformPiiText{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[20]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2457,7 +3538,7 @@ func (x *TransformPiiText) String() string {
 func (*TransformPiiText) ProtoMessage() {}
 
 func (x *TransformPiiText) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[20]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2470,7 +3551,7 @@ func (x *TransformPiiText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformPiiText.ProtoReflect.Descriptor instead.
 func (*TransformPiiText) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{20}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *TransformPiiText) GetScoreThreshold() float32 {
@@ -2534,7 +3615,7 @@ type PiiDenyRecognizer struct {
 
 func (x *PiiDenyRecognizer) Reset() {
 	*x = PiiDenyRecognizer{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[21]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2546,7 +3627,7 @@ func (x *PiiDenyRecognizer) String() string {
 func (*PiiDenyRecognizer) ProtoMessage() {}
 
 func (x *PiiDenyRecognizer) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[21]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2559,7 +3640,7 @@ func (x *PiiDenyRecognizer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiDenyRecognizer.ProtoReflect.Descriptor instead.
 func (*PiiDenyRecognizer) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{21}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *PiiDenyRecognizer) GetName() string {
@@ -2592,7 +3673,7 @@ type PiiAnonymizer struct {
 
 func (x *PiiAnonymizer) Reset() {
 	*x = PiiAnonymizer{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[22]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2604,7 +3685,7 @@ func (x *PiiAnonymizer) String() string {
 func (*PiiAnonymizer) ProtoMessage() {}
 
 func (x *PiiAnonymizer) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[22]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2617,7 +3698,7 @@ func (x *PiiAnonymizer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *PiiAnonymizer) GetConfig() isPiiAnonymizer_Config {
@@ -2721,7 +3802,7 @@ type GenerateEmail struct {
 
 func (x *GenerateEmail) Reset() {
 	*x = GenerateEmail{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[23]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2733,7 +3814,7 @@ func (x *GenerateEmail) String() string {
 func (*GenerateEmail) ProtoMessage() {}
 
 func (x *GenerateEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[23]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2746,7 +3827,7 @@ func (x *GenerateEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateEmail.ProtoReflect.Descriptor instead.
 func (*GenerateEmail) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{23}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GenerateEmail) GetEmailType() GenerateEmailType {
@@ -2774,7 +3855,7 @@ type TransformEmail struct {
 
 func (x *TransformEmail) Reset() {
 	*x = TransformEmail{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[24]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2786,7 +3867,7 @@ func (x *TransformEmail) String() string {
 func (*TransformEmail) ProtoMessage() {}
 
 func (x *TransformEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[24]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2799,7 +3880,7 @@ func (x *TransformEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformEmail.ProtoReflect.Descriptor instead.
 func (*TransformEmail) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{24}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *TransformEmail) GetPreserveDomain() bool {
@@ -2845,7 +3926,7 @@ type GenerateBool struct {
 
 func (x *GenerateBool) Reset() {
 	*x = GenerateBool{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[25]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2857,7 +3938,7 @@ func (x *GenerateBool) String() string {
 func (*GenerateBool) ProtoMessage() {}
 
 func (x *GenerateBool) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[25]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2870,7 +3951,7 @@ func (x *GenerateBool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateBool.ProtoReflect.Descriptor instead.
 func (*GenerateBool) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{25}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{37}
 }
 
 type GenerateCardNumber struct {
@@ -2883,7 +3964,7 @@ type GenerateCardNumber struct {
 
 func (x *GenerateCardNumber) Reset() {
 	*x = GenerateCardNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[26]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2895,7 +3976,7 @@ func (x *GenerateCardNumber) String() string {
 func (*GenerateCardNumber) ProtoMessage() {}
 
 func (x *GenerateCardNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[26]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2908,7 +3989,7 @@ func (x *GenerateCardNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCardNumber.ProtoReflect.Descriptor instead.
 func (*GenerateCardNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{26}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GenerateCardNumber) GetValidLuhn() bool {
@@ -2926,7 +4007,7 @@ type GenerateCity struct {
 
 func (x *GenerateCity) Reset() {
 	*x = GenerateCity{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[27]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +4019,7 @@ func (x *GenerateCity) String() string {
 func (*GenerateCity) ProtoMessage() {}
 
 func (x *GenerateCity) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[27]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +4032,7 @@ func (x *GenerateCity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCity.ProtoReflect.Descriptor instead.
 func (*GenerateCity) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{27}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{39}
 }
 
 type GenerateDefault struct {
@@ -2962,7 +4043,7 @@ type GenerateDefault struct {
 
 func (x *GenerateDefault) Reset() {
 	*x = GenerateDefault{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[28]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2974,7 +4055,7 @@ func (x *GenerateDefault) String() string {
 func (*GenerateDefault) ProtoMessage() {}
 
 func (x *GenerateDefault) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[28]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2987,7 +4068,7 @@ func (x *GenerateDefault) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateDefault.ProtoReflect.Descriptor instead.
 func (*GenerateDefault) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{28}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{40}
 }
 
 type GenerateE164PhoneNumber struct {
@@ -3002,7 +4083,7 @@ type GenerateE164PhoneNumber struct {
 
 func (x *GenerateE164PhoneNumber) Reset() {
 	*x = GenerateE164PhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[29]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3014,7 +4095,7 @@ func (x *GenerateE164PhoneNumber) String() string {
 func (*GenerateE164PhoneNumber) ProtoMessage() {}
 
 func (x *GenerateE164PhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[29]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3027,7 +4108,7 @@ func (x *GenerateE164PhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateE164PhoneNumber.ProtoReflect.Descriptor instead.
 func (*GenerateE164PhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{29}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GenerateE164PhoneNumber) GetMin() int64 {
@@ -3052,7 +4133,7 @@ type GenerateFirstName struct {
 
 func (x *GenerateFirstName) Reset() {
 	*x = GenerateFirstName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[30]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3064,7 +4145,7 @@ func (x *GenerateFirstName) String() string {
 func (*GenerateFirstName) ProtoMessage() {}
 
 func (x *GenerateFirstName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[30]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3077,7 +4158,7 @@ func (x *GenerateFirstName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateFirstName.ProtoReflect.Descriptor instead.
 func (*GenerateFirstName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{30}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{42}
 }
 
 type GenerateFloat64 struct {
@@ -3096,7 +4177,7 @@ type GenerateFloat64 struct {
 
 func (x *GenerateFloat64) Reset() {
 	*x = GenerateFloat64{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[31]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3108,7 +4189,7 @@ func (x *GenerateFloat64) String() string {
 func (*GenerateFloat64) ProtoMessage() {}
 
 func (x *GenerateFloat64) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[31]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3121,7 +4202,7 @@ func (x *GenerateFloat64) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateFloat64.ProtoReflect.Descriptor instead.
 func (*GenerateFloat64) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{31}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GenerateFloat64) GetRandomizeSign() bool {
@@ -3160,7 +4241,7 @@ type GenerateFullAddress struct {
 
 func (x *GenerateFullAddress) Reset() {
 	*x = GenerateFullAddress{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[32]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3172,7 +4253,7 @@ func (x *GenerateFullAddress) String() string {
 func (*GenerateFullAddress) ProtoMessage() {}
 
 func (x *GenerateFullAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[32]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3185,7 +4266,7 @@ func (x *GenerateFullAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateFullAddress.ProtoReflect.Descriptor instead.
 func (*GenerateFullAddress) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{32}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{44}
 }
 
 type GenerateFullName struct {
@@ -3196,7 +4277,7 @@ type GenerateFullName struct {
 
 func (x *GenerateFullName) Reset() {
 	*x = GenerateFullName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[33]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3208,7 +4289,7 @@ func (x *GenerateFullName) String() string {
 func (*GenerateFullName) ProtoMessage() {}
 
 func (x *GenerateFullName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[33]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3221,7 +4302,7 @@ func (x *GenerateFullName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateFullName.ProtoReflect.Descriptor instead.
 func (*GenerateFullName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{33}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{45}
 }
 
 type GenerateGender struct {
@@ -3234,7 +4315,7 @@ type GenerateGender struct {
 
 func (x *GenerateGender) Reset() {
 	*x = GenerateGender{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[34]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3246,7 +4327,7 @@ func (x *GenerateGender) String() string {
 func (*GenerateGender) ProtoMessage() {}
 
 func (x *GenerateGender) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[34]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3259,7 +4340,7 @@ func (x *GenerateGender) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateGender.ProtoReflect.Descriptor instead.
 func (*GenerateGender) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GenerateGender) GetAbbreviate() bool {
@@ -3277,7 +4358,7 @@ type GenerateInt64PhoneNumber struct {
 
 func (x *GenerateInt64PhoneNumber) Reset() {
 	*x = GenerateInt64PhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[35]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3289,7 +4370,7 @@ func (x *GenerateInt64PhoneNumber) String() string {
 func (*GenerateInt64PhoneNumber) ProtoMessage() {}
 
 func (x *GenerateInt64PhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[35]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3302,7 +4383,7 @@ func (x *GenerateInt64PhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateInt64PhoneNumber.ProtoReflect.Descriptor instead.
 func (*GenerateInt64PhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{35}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{47}
 }
 
 type GenerateInt64 struct {
@@ -3319,7 +4400,7 @@ type GenerateInt64 struct {
 
 func (x *GenerateInt64) Reset() {
 	*x = GenerateInt64{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[36]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3331,7 +4412,7 @@ func (x *GenerateInt64) String() string {
 func (*GenerateInt64) ProtoMessage() {}
 
 func (x *GenerateInt64) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[36]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3344,7 +4425,7 @@ func (x *GenerateInt64) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateInt64.ProtoReflect.Descriptor instead.
 func (*GenerateInt64) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{36}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GenerateInt64) GetRandomizeSign() bool {
@@ -3376,7 +4457,7 @@ type GenerateLastName struct {
 
 func (x *GenerateLastName) Reset() {
 	*x = GenerateLastName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[37]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3388,7 +4469,7 @@ func (x *GenerateLastName) String() string {
 func (*GenerateLastName) ProtoMessage() {}
 
 func (x *GenerateLastName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[37]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3401,7 +4482,7 @@ func (x *GenerateLastName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateLastName.ProtoReflect.Descriptor instead.
 func (*GenerateLastName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{37}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{49}
 }
 
 type GenerateSha256Hash struct {
@@ -3412,7 +4493,7 @@ type GenerateSha256Hash struct {
 
 func (x *GenerateSha256Hash) Reset() {
 	*x = GenerateSha256Hash{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[38]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3424,7 +4505,7 @@ func (x *GenerateSha256Hash) String() string {
 func (*GenerateSha256Hash) ProtoMessage() {}
 
 func (x *GenerateSha256Hash) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[38]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3437,7 +4518,7 @@ func (x *GenerateSha256Hash) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateSha256Hash.ProtoReflect.Descriptor instead.
 func (*GenerateSha256Hash) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{38}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{50}
 }
 
 type GenerateSSN struct {
@@ -3448,7 +4529,7 @@ type GenerateSSN struct {
 
 func (x *GenerateSSN) Reset() {
 	*x = GenerateSSN{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[39]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3460,7 +4541,7 @@ func (x *GenerateSSN) String() string {
 func (*GenerateSSN) ProtoMessage() {}
 
 func (x *GenerateSSN) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[39]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3473,7 +4554,7 @@ func (x *GenerateSSN) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateSSN.ProtoReflect.Descriptor instead.
 func (*GenerateSSN) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{39}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{51}
 }
 
 type GenerateState struct {
@@ -3486,7 +4567,7 @@ type GenerateState struct {
 
 func (x *GenerateState) Reset() {
 	*x = GenerateState{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[40]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3498,7 +4579,7 @@ func (x *GenerateState) String() string {
 func (*GenerateState) ProtoMessage() {}
 
 func (x *GenerateState) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[40]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3511,7 +4592,7 @@ func (x *GenerateState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateState.ProtoReflect.Descriptor instead.
 func (*GenerateState) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{40}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GenerateState) GetGenerateFullName() bool {
@@ -3529,7 +4610,7 @@ type GenerateStreetAddress struct {
 
 func (x *GenerateStreetAddress) Reset() {
 	*x = GenerateStreetAddress{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[41]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3541,7 +4622,7 @@ func (x *GenerateStreetAddress) String() string {
 func (*GenerateStreetAddress) ProtoMessage() {}
 
 func (x *GenerateStreetAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[41]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3554,7 +4635,7 @@ func (x *GenerateStreetAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateStreetAddress.ProtoReflect.Descriptor instead.
 func (*GenerateStreetAddress) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{41}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{53}
 }
 
 type GenerateStringPhoneNumber struct {
@@ -3569,7 +4650,7 @@ type GenerateStringPhoneNumber struct {
 
 func (x *GenerateStringPhoneNumber) Reset() {
 	*x = GenerateStringPhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[42]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3581,7 +4662,7 @@ func (x *GenerateStringPhoneNumber) String() string {
 func (*GenerateStringPhoneNumber) ProtoMessage() {}
 
 func (x *GenerateStringPhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[42]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3594,7 +4675,7 @@ func (x *GenerateStringPhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateStringPhoneNumber.ProtoReflect.Descriptor instead.
 func (*GenerateStringPhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{42}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GenerateStringPhoneNumber) GetMin() int64 {
@@ -3623,7 +4704,7 @@ type GenerateString struct {
 
 func (x *GenerateString) Reset() {
 	*x = GenerateString{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[43]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3635,7 +4716,7 @@ func (x *GenerateString) String() string {
 func (*GenerateString) ProtoMessage() {}
 
 func (x *GenerateString) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[43]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3648,7 +4729,7 @@ func (x *GenerateString) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateString.ProtoReflect.Descriptor instead.
 func (*GenerateString) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{43}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GenerateString) GetMin() int64 {
@@ -3673,7 +4754,7 @@ type GenerateUnixTimestamp struct {
 
 func (x *GenerateUnixTimestamp) Reset() {
 	*x = GenerateUnixTimestamp{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[44]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3685,7 +4766,7 @@ func (x *GenerateUnixTimestamp) String() string {
 func (*GenerateUnixTimestamp) ProtoMessage() {}
 
 func (x *GenerateUnixTimestamp) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[44]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3698,7 +4779,7 @@ func (x *GenerateUnixTimestamp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateUnixTimestamp.ProtoReflect.Descriptor instead.
 func (*GenerateUnixTimestamp) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{44}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{56}
 }
 
 type GenerateUsername struct {
@@ -3709,7 +4790,7 @@ type GenerateUsername struct {
 
 func (x *GenerateUsername) Reset() {
 	*x = GenerateUsername{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[45]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3721,7 +4802,7 @@ func (x *GenerateUsername) String() string {
 func (*GenerateUsername) ProtoMessage() {}
 
 func (x *GenerateUsername) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[45]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3734,7 +4815,7 @@ func (x *GenerateUsername) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateUsername.ProtoReflect.Descriptor instead.
 func (*GenerateUsername) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{45}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{57}
 }
 
 type GenerateUtcTimestamp struct {
@@ -3745,7 +4826,7 @@ type GenerateUtcTimestamp struct {
 
 func (x *GenerateUtcTimestamp) Reset() {
 	*x = GenerateUtcTimestamp{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[46]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3757,7 +4838,7 @@ func (x *GenerateUtcTimestamp) String() string {
 func (*GenerateUtcTimestamp) ProtoMessage() {}
 
 func (x *GenerateUtcTimestamp) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[46]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3770,7 +4851,7 @@ func (x *GenerateUtcTimestamp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateUtcTimestamp.ProtoReflect.Descriptor instead.
 func (*GenerateUtcTimestamp) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{46}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{58}
 }
 
 type GenerateUuid struct {
@@ -3783,7 +4864,7 @@ type GenerateUuid struct {
 
 func (x *GenerateUuid) Reset() {
 	*x = GenerateUuid{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[47]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3795,7 +4876,7 @@ func (x *GenerateUuid) String() string {
 func (*GenerateUuid) ProtoMessage() {}
 
 func (x *GenerateUuid) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[47]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3808,7 +4889,7 @@ func (x *GenerateUuid) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateUuid.ProtoReflect.Descriptor instead.
 func (*GenerateUuid) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{47}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GenerateUuid) GetIncludeHyphens() bool {
@@ -3826,7 +4907,7 @@ type GenerateZipcode struct {
 
 func (x *GenerateZipcode) Reset() {
 	*x = GenerateZipcode{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[48]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3838,7 +4919,7 @@ func (x *GenerateZipcode) String() string {
 func (*GenerateZipcode) ProtoMessage() {}
 
 func (x *GenerateZipcode) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[48]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3851,7 +4932,7 @@ func (x *GenerateZipcode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateZipcode.ProtoReflect.Descriptor instead.
 func (*GenerateZipcode) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{48}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{60}
 }
 
 type TransformE164PhoneNumber struct {
@@ -3864,7 +4945,7 @@ type TransformE164PhoneNumber struct {
 
 func (x *TransformE164PhoneNumber) Reset() {
 	*x = TransformE164PhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[49]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3876,7 +4957,7 @@ func (x *TransformE164PhoneNumber) String() string {
 func (*TransformE164PhoneNumber) ProtoMessage() {}
 
 func (x *TransformE164PhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[49]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3889,7 +4970,7 @@ func (x *TransformE164PhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformE164PhoneNumber.ProtoReflect.Descriptor instead.
 func (*TransformE164PhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{49}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *TransformE164PhoneNumber) GetPreserveLength() bool {
@@ -3909,7 +4990,7 @@ type TransformFirstName struct {
 
 func (x *TransformFirstName) Reset() {
 	*x = TransformFirstName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[50]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3921,7 +5002,7 @@ func (x *TransformFirstName) String() string {
 func (*TransformFirstName) ProtoMessage() {}
 
 func (x *TransformFirstName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[50]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3934,7 +5015,7 @@ func (x *TransformFirstName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformFirstName.ProtoReflect.Descriptor instead.
 func (*TransformFirstName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{50}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *TransformFirstName) GetPreserveLength() bool {
@@ -3956,7 +5037,7 @@ type TransformFloat64 struct {
 
 func (x *TransformFloat64) Reset() {
 	*x = TransformFloat64{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[51]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3968,7 +5049,7 @@ func (x *TransformFloat64) String() string {
 func (*TransformFloat64) ProtoMessage() {}
 
 func (x *TransformFloat64) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[51]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3981,7 +5062,7 @@ func (x *TransformFloat64) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformFloat64.ProtoReflect.Descriptor instead.
 func (*TransformFloat64) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{51}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *TransformFloat64) GetRandomizationRangeMin() float64 {
@@ -4008,7 +5089,7 @@ type TransformFullName struct {
 
 func (x *TransformFullName) Reset() {
 	*x = TransformFullName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[52]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4020,7 +5101,7 @@ func (x *TransformFullName) String() string {
 func (*TransformFullName) ProtoMessage() {}
 
 func (x *TransformFullName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[52]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4033,7 +5114,7 @@ func (x *TransformFullName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformFullName.ProtoReflect.Descriptor instead.
 func (*TransformFullName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{52}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *TransformFullName) GetPreserveLength() bool {
@@ -4053,7 +5134,7 @@ type TransformInt64PhoneNumber struct {
 
 func (x *TransformInt64PhoneNumber) Reset() {
 	*x = TransformInt64PhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[53]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4065,7 +5146,7 @@ func (x *TransformInt64PhoneNumber) String() string {
 func (*TransformInt64PhoneNumber) ProtoMessage() {}
 
 func (x *TransformInt64PhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[53]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4078,7 +5159,7 @@ func (x *TransformInt64PhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformInt64PhoneNumber.ProtoReflect.Descriptor instead.
 func (*TransformInt64PhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{53}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *TransformInt64PhoneNumber) GetPreserveLength() bool {
@@ -4100,7 +5181,7 @@ type TransformInt64 struct {
 
 func (x *TransformInt64) Reset() {
 	*x = TransformInt64{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[54]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4112,7 +5193,7 @@ func (x *TransformInt64) String() string {
 func (*TransformInt64) ProtoMessage() {}
 
 func (x *TransformInt64) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[54]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4125,7 +5206,7 @@ func (x *TransformInt64) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformInt64.ProtoReflect.Descriptor instead.
 func (*TransformInt64) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{54}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *TransformInt64) GetRandomizationRangeMin() int64 {
@@ -4152,7 +5233,7 @@ type TransformLastName struct {
 
 func (x *TransformLastName) Reset() {
 	*x = TransformLastName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[55]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4164,7 +5245,7 @@ func (x *TransformLastName) String() string {
 func (*TransformLastName) ProtoMessage() {}
 
 func (x *TransformLastName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[55]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4177,7 +5258,7 @@ func (x *TransformLastName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformLastName.ProtoReflect.Descriptor instead.
 func (*TransformLastName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{55}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *TransformLastName) GetPreserveLength() bool {
@@ -4199,7 +5280,7 @@ type TransformPhoneNumber struct {
 
 func (x *TransformPhoneNumber) Reset() {
 	*x = TransformPhoneNumber{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[56]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4211,7 +5292,7 @@ func (x *TransformPhoneNumber) String() string {
 func (*TransformPhoneNumber) ProtoMessage() {}
 
 func (x *TransformPhoneNumber) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[56]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4224,7 +5305,7 @@ func (x *TransformPhoneNumber) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformPhoneNumber.ProtoReflect.Descriptor instead.
 func (*TransformPhoneNumber) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{56}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *TransformPhoneNumber) GetPreserveLength() bool {
@@ -4251,7 +5332,7 @@ type TransformString struct {
 
 func (x *TransformString) Reset() {
 	*x = TransformString{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[57]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4263,7 +5344,7 @@ func (x *TransformString) String() string {
 func (*TransformString) ProtoMessage() {}
 
 func (x *TransformString) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[57]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4276,7 +5357,7 @@ func (x *TransformString) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformString.ProtoReflect.Descriptor instead.
 func (*TransformString) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{57}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *TransformString) GetPreserveLength() bool {
@@ -4294,7 +5375,7 @@ type Passthrough struct {
 
 func (x *Passthrough) Reset() {
 	*x = Passthrough{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[58]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4306,7 +5387,7 @@ func (x *Passthrough) String() string {
 func (*Passthrough) ProtoMessage() {}
 
 func (x *Passthrough) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[58]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4319,7 +5400,7 @@ func (x *Passthrough) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Passthrough.ProtoReflect.Descriptor instead.
 func (*Passthrough) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{58}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{70}
 }
 
 type Null struct {
@@ -4330,7 +5411,7 @@ type Null struct {
 
 func (x *Null) Reset() {
 	*x = Null{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[59]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4342,7 +5423,7 @@ func (x *Null) String() string {
 func (*Null) ProtoMessage() {}
 
 func (x *Null) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[59]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4355,7 +5436,7 @@ func (x *Null) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Null.ProtoReflect.Descriptor instead.
 func (*Null) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{59}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{71}
 }
 
 type TransformJavascript struct {
@@ -4368,7 +5449,7 @@ type TransformJavascript struct {
 
 func (x *TransformJavascript) Reset() {
 	*x = TransformJavascript{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[60]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4380,7 +5461,7 @@ func (x *TransformJavascript) String() string {
 func (*TransformJavascript) ProtoMessage() {}
 
 func (x *TransformJavascript) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[60]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4393,7 +5474,7 @@ func (x *TransformJavascript) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformJavascript.ProtoReflect.Descriptor instead.
 func (*TransformJavascript) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{60}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *TransformJavascript) GetCode() string {
@@ -4413,7 +5494,7 @@ type UserDefinedTransformerConfig struct {
 
 func (x *UserDefinedTransformerConfig) Reset() {
 	*x = UserDefinedTransformerConfig{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[61]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4425,7 +5506,7 @@ func (x *UserDefinedTransformerConfig) String() string {
 func (*UserDefinedTransformerConfig) ProtoMessage() {}
 
 func (x *UserDefinedTransformerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[61]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4438,7 +5519,7 @@ func (x *UserDefinedTransformerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDefinedTransformerConfig.ProtoReflect.Descriptor instead.
 func (*UserDefinedTransformerConfig) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{61}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *UserDefinedTransformerConfig) GetId() string {
@@ -4458,7 +5539,7 @@ type ValidateUserJavascriptCodeRequest struct {
 
 func (x *ValidateUserJavascriptCodeRequest) Reset() {
 	*x = ValidateUserJavascriptCodeRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[62]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4470,7 +5551,7 @@ func (x *ValidateUserJavascriptCodeRequest) String() string {
 func (*ValidateUserJavascriptCodeRequest) ProtoMessage() {}
 
 func (x *ValidateUserJavascriptCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[62]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4483,7 +5564,7 @@ func (x *ValidateUserJavascriptCodeRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ValidateUserJavascriptCodeRequest.ProtoReflect.Descriptor instead.
 func (*ValidateUserJavascriptCodeRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{62}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ValidateUserJavascriptCodeRequest) GetCode() string {
@@ -4506,7 +5587,7 @@ type ValidateUserJavascriptCodeResponse struct {
 
 func (x *ValidateUserJavascriptCodeResponse) Reset() {
 	*x = ValidateUserJavascriptCodeResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[63]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4518,7 +5599,7 @@ func (x *ValidateUserJavascriptCodeResponse) String() string {
 func (*ValidateUserJavascriptCodeResponse) ProtoMessage() {}
 
 func (x *ValidateUserJavascriptCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[63]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4531,7 +5612,7 @@ func (x *ValidateUserJavascriptCodeResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ValidateUserJavascriptCodeResponse.ProtoReflect.Descriptor instead.
 func (*ValidateUserJavascriptCodeResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{63}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ValidateUserJavascriptCodeResponse) GetValid() bool {
@@ -4564,7 +5645,7 @@ type TryJavascriptRulesRequest struct {
 
 func (x *TryJavascriptRulesRequest) Reset() {
 	*x = TryJavascriptRulesRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[64]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4576,7 +5657,7 @@ func (x *TryJavascriptRulesRequest) String() string {
 func (*TryJavascriptRulesRequest) ProtoMessage() {}
 
 func (x *TryJavascriptRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[64]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4589,7 +5670,7 @@ func (x *TryJavascriptRulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryJavascriptRulesRequest.ProtoReflect.Descriptor instead.
 func (*TryJavascriptRulesRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{64}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *TryJavascriptRulesRequest) GetAccountId() string {
@@ -4625,7 +5706,7 @@ type JavascriptRule struct {
 
 func (x *JavascriptRule) Reset() {
 	*x = JavascriptRule{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[65]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4637,7 +5718,7 @@ func (x *JavascriptRule) String() string {
 func (*JavascriptRule) ProtoMessage() {}
 
 func (x *JavascriptRule) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[65]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4650,7 +5731,7 @@ func (x *JavascriptRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JavascriptRule.ProtoReflect.Descriptor instead.
 func (*JavascriptRule) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{65}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *JavascriptRule) GetColumn() string {
@@ -4680,7 +5761,7 @@ type TryJavascriptRulesResponse struct {
 
 func (x *TryJavascriptRulesResponse) Reset() {
 	*x = TryJavascriptRulesResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[66]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4692,7 +5773,7 @@ func (x *TryJavascriptRulesResponse) String() string {
 func (*TryJavascriptRulesResponse) ProtoMessage() {}
 
 func (x *TryJavascriptRulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[66]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4705,7 +5786,7 @@ func (x *TryJavascriptRulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryJavascriptRulesResponse.ProtoReflect.Descriptor instead.
 func (*TryJavascriptRulesResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{66}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *TryJavascriptRulesResponse) GetRows() []string {
@@ -4735,7 +5816,7 @@ type JavascriptRuleFailure struct {
 
 func (x *JavascriptRuleFailure) Reset() {
 	*x = JavascriptRuleFailure{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[67]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4747,7 +5828,7 @@ func (x *JavascriptRuleFailure) String() string {
 func (*JavascriptRuleFailure) ProtoMessage() {}
 
 func (x *JavascriptRuleFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[67]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4760,7 +5841,7 @@ func (x *JavascriptRuleFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JavascriptRuleFailure.ProtoReflect.Descriptor instead.
 func (*JavascriptRuleFailure) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{67}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *JavascriptRuleFailure) GetRow() uint32 {
@@ -4794,7 +5875,7 @@ type GenerateCategorical struct {
 
 func (x *GenerateCategorical) Reset() {
 	*x = GenerateCategorical{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[68]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4806,7 +5887,7 @@ func (x *GenerateCategorical) String() string {
 func (*GenerateCategorical) ProtoMessage() {}
 
 func (x *GenerateCategorical) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[68]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4819,7 +5900,7 @@ func (x *GenerateCategorical) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCategorical.ProtoReflect.Descriptor instead.
 func (*GenerateCategorical) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{68}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *GenerateCategorical) GetCategories() string {
@@ -4839,7 +5920,7 @@ type TransformCharacterScramble struct {
 
 func (x *TransformCharacterScramble) Reset() {
 	*x = TransformCharacterScramble{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[69]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4851,7 +5932,7 @@ func (x *TransformCharacterScramble) String() string {
 func (*TransformCharacterScramble) ProtoMessage() {}
 
 func (x *TransformCharacterScramble) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[69]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4864,7 +5945,7 @@ func (x *TransformCharacterScramble) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformCharacterScramble.ProtoReflect.Descriptor instead.
 func (*TransformCharacterScramble) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{69}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *TransformCharacterScramble) GetUserProvidedRegex() string {
@@ -4884,7 +5965,7 @@ type GenerateJavascript struct {
 
 func (x *GenerateJavascript) Reset() {
 	*x = GenerateJavascript{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[70]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4896,7 +5977,7 @@ func (x *GenerateJavascript) String() string {
 func (*GenerateJavascript) ProtoMessage() {}
 
 func (x *GenerateJavascript) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[70]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4909,7 +5990,7 @@ func (x *GenerateJavascript) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateJavascript.ProtoReflect.Descriptor instead.
 func (*GenerateJavascript) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{70}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *GenerateJavascript) GetCode() string {
@@ -4929,7 +6010,7 @@ type ValidateUserRegexCodeRequest struct {
 
 func (x *ValidateUserRegexCodeRequest) Reset() {
 	*x = ValidateUserRegexCodeRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[71]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4941,7 +6022,7 @@ func (x *ValidateUserRegexCodeRequest) String() string {
 func (*ValidateUserRegexCodeRequest) ProtoMessage() {}
 
 func (x *ValidateUserRegexCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[71]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4954,7 +6035,7 @@ func (x *ValidateUserRegexCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateUserRegexCodeRequest.ProtoReflect.Descriptor instead.
 func (*ValidateUserRegexCodeRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{71}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ValidateUserRegexCodeRequest) GetUserProvidedRegex() string {
@@ -4974,7 +6055,7 @@ type ValidateUserRegexCodeResponse struct {
 
 func (x *ValidateUserRegexCodeResponse) Reset() {
 	*x = ValidateUserRegexCodeResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[72]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4986,7 +6067,7 @@ func (x *ValidateUserRegexCodeResponse) String() string {
 func (*ValidateUserRegexCodeResponse) ProtoMessage() {}
 
 func (x *ValidateUserRegexCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[72]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4999,7 +6080,7 @@ func (x *ValidateUserRegexCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateUserRegexCodeResponse.ProtoReflect.Descriptor instead.
 func (*ValidateUserRegexCodeResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{72}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *ValidateUserRegexCodeResponse) GetValid() bool {
@@ -5019,7 +6100,7 @@ type GenerateCountry struct {
 
 func (x *GenerateCountry) Reset() {
 	*x = GenerateCountry{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[73]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5031,7 +6112,7 @@ func (x *GenerateCountry) String() string {
 func (*GenerateCountry) ProtoMessage() {}
 
 func (x *GenerateCountry) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[73]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5044,7 +6125,7 @@ func (x *GenerateCountry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCountry.ProtoReflect.Descriptor instead.
 func (*GenerateCountry) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{73}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *GenerateCountry) GetGenerateFullName() bool {
@@ -5064,7 +6145,7 @@ type GetTransformPiiEntitiesRequest struct {
 
 func (x *GetTransformPiiEntitiesRequest) Reset() {
 	*x = GetTransformPiiEntitiesRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[74]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5076,7 +6157,7 @@ func (x *GetTransformPiiEntitiesRequest) String() string {
 func (*GetTransformPiiEntitiesRequest) ProtoMessage() {}
 
 func (x *GetTransformPiiEntitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[74]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5089,7 +6170,7 @@ func (x *GetTransformPiiEntitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformPiiEntitiesRequest.ProtoReflect.Descriptor instead.
 func (*GetTransformPiiEntitiesRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{74}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *GetTransformPiiEntitiesRequest) GetAccountId() string {
@@ -5109,7 +6190,7 @@ type GetTransformPiiEntitiesResponse struct {
 
 func (x *GetTransformPiiEntitiesResponse) Reset() {
 	*x = GetTransformPiiEntitiesResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[75]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5121,7 +6202,7 @@ func (x *GetTransformPiiEntitiesResponse) String() string {
 func (*GetTransformPiiEntitiesResponse) ProtoMessage() {}
 
 func (x *GetTransformPiiEntitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[75]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5134,7 +6215,7 @@ func (x *GetTransformPiiEntitiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformPiiEntitiesResponse.ProtoReflect.Descriptor instead.
 func (*GetTransformPiiEntitiesResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{75}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *GetTransformPiiEntitiesResponse) GetEntities() []string {
@@ -5152,7 +6233,7 @@ type GenerateBusinessName struct {
 
 func (x *GenerateBusinessName) Reset() {
 	*x = GenerateBusinessName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[76]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5164,7 +6245,7 @@ func (x *GenerateBusinessName) String() string {
 func (*GenerateBusinessName) ProtoMessage() {}
 
 func (x *GenerateBusinessName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[76]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5177,7 +6258,7 @@ func (x *GenerateBusinessName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateBusinessName.ProtoReflect.Descriptor instead.
 func (*GenerateBusinessName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{76}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{88}
 }
 
 type GenerateIpAddress struct {
@@ -5190,7 +6271,7 @@ type GenerateIpAddress struct {
 
 func (x *GenerateIpAddress) Reset() {
 	*x = GenerateIpAddress{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[77]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5202,7 +6283,7 @@ func (x *GenerateIpAddress) String() string {
 func (*GenerateIpAddress) ProtoMessage() {}
 
 func (x *GenerateIpAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[77]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5215,7 +6296,7 @@ func (x *GenerateIpAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateIpAddress.ProtoReflect.Descriptor instead.
 func (*GenerateIpAddress) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{77}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GenerateIpAddress) GetIpType() GenerateIpAddressType {
@@ -5233,7 +6314,7 @@ type TransformUuid struct {
 
 func (x *TransformUuid) Reset() {
 	*x = TransformUuid{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[78]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5245,7 +6326,7 @@ func (x *TransformUuid) String() string {
 func (*TransformUuid) ProtoMessage() {}
 
 func (x *TransformUuid) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[78]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5258,7 +6339,7 @@ func (x *TransformUuid) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformUuid.ProtoReflect.Descriptor instead.
 func (*TransformUuid) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{78}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{90}
 }
 
 type PiiAnonymizer_Replace struct {
@@ -5271,7 +6352,7 @@ type PiiAnonymizer_Replace struct {
 
 func (x *PiiAnonymizer_Replace) Reset() {
 	*x = PiiAnonymizer_Replace{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[80]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5283,7 +6364,7 @@ func (x *PiiAnonymizer_Replace) String() string {
 func (*PiiAnonymizer_Replace) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Replace) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[80]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5296,7 +6377,7 @@ func (x *PiiAnonymizer_Replace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer_Replace.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer_Replace) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 0}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 0}
 }
 
 func (x *PiiAnonymizer_Replace) GetValue() string {
@@ -5314,7 +6395,7 @@ type PiiAnonymizer_Redact struct {
 
 func (x *PiiAnonymizer_Redact) Reset() {
 	*x = PiiAnonymizer_Redact{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5326,7 +6407,7 @@ func (x *PiiAnonymizer_Redact) String() string {
 func (*PiiAnonymizer_Redact) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Redact) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5339,7 +6420,7 @@ func (x *PiiAnonymizer_Redact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer_Redact.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer_Redact) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 1}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 1}
 }
 
 type PiiAnonymizer_Mask struct {
@@ -5356,7 +6437,7 @@ type PiiAnonymizer_Mask struct {
 
 func (x *PiiAnonymizer_Mask) Reset() {
 	*x = PiiAnonymizer_Mask{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5368,7 +6449,7 @@ func (x *PiiAnonymizer_Mask) String() string {
 func (*PiiAnonymizer_Mask) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Mask) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5381,7 +6462,7 @@ func (x *PiiAnonymizer_Mask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer_Mask.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer_Mask) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 2}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 2}
 }
 
 func (x *PiiAnonymizer_Mask) GetMaskingChar() string {
@@ -5415,7 +6496,7 @@ type PiiAnonymizer_Hash struct {
 
 func (x *PiiAnonymizer_Hash) Reset() {
 	*x = PiiAnonymizer_Hash{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5427,7 +6508,7 @@ func (x *PiiAnonymizer_Hash) String() string {
 func (*PiiAnonymizer_Hash) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Hash) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5440,7 +6521,7 @@ func (x *PiiAnonymizer_Hash) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer_Hash.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer_Hash) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 3}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 3}
 }
 
 func (x *PiiAnonymizer_Hash) GetAlgo() PiiAnonymizer_Hash_HashType {
@@ -5460,7 +6541,7 @@ type PiiAnonymizer_Transform struct {
 
 func (x *PiiAnonymizer_Transform) Reset() {
 	*x = PiiAnonymizer_Transform{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5472,7 +6553,7 @@ func (x *PiiAnonymizer_Transform) String() string {
 func (*PiiAnonymizer_Transform) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Transform) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5485,7 +6566,7 @@ func (x *PiiAnonymizer_Transform) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PiiAnonymizer_Transform.ProtoReflect.Descriptor instead.
 func (*PiiAnonymizer_Transform) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{22, 4}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{34, 4}
 }
 
 func (x *PiiAnonymizer_Transform) GetConfig() *TransformerConfig {
@@ -5515,24 +6596,30 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"$GetUserDefinedTransformerByIdRequest\x12/\n" +
 	"\x0etransformer_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\rtransformerId\"p\n" +
 	"%GetUserDefinedTransformerByIdResponse\x12G\n" +
-	"\vtransformer\x18\x01 \x01(\v2%.mgmt.v1alpha1.UserDefinedTransformerR\vtransformer\"\xb0\x02\n" +
+	"\vtransformer\x18\x01 \x01(\v2%.mgmt.v1alpha1.UserDefinedTransformerR\vtransformer\"\xb0\x03\n" +
 	"#CreateUserDefinedTransformerRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12-\n" +
 	"\x04name\x18\x02 \x01(\tB\x19\xbaH\x16r\x142\x12^[a-z0-9-]{3,100}$R\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x128\n" +
 	"\x06source\x18\x05 \x01(\x0e2 .mgmt.v1alpha1.TransformerSourceR\x06source\x12O\n" +
-	"\x12transformer_config\x18\x06 \x01(\v2 .mgmt.v1alpha1.TransformerConfigR\x11transformerConfigJ\x04\b\x04\x10\x05\"o\n" +
+	"\x12transformer_config\x18\x06 \x01(\v2 .mgmt.v1alpha1.TransformerConfigR\x11transformerConfig\x127\n" +
+	"\x06labels\x18\a \x03(\tB\x1f\xbaH\x1c\x92\x01\x19\x10\x14\x18\x01\"\x13r\x11\x10\x01\x1822\v^\\S(.*\\S)?$R\x06labels\x12E\n" +
+	"\vsuggest_for\x18\b \x01(\v2$.mgmt.v1alpha1.TransformerSuggestForR\n" +
+	"suggestForJ\x04\b\x04\x10\x05\"o\n" +
 	"$CreateUserDefinedTransformerResponse\x12G\n" +
 	"\vtransformer\x18\x01 \x01(\v2%.mgmt.v1alpha1.UserDefinedTransformerR\vtransformer\"V\n" +
 	"#DeleteUserDefinedTransformerRequest\x12/\n" +
 	"\x0etransformer_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\rtransformerId\"&\n" +
-	"$DeleteUserDefinedTransformerResponse\"\xf8\x01\n" +
+	"$DeleteUserDefinedTransformerResponse\"\xf8\x02\n" +
 	"#UpdateUserDefinedTransformerRequest\x12/\n" +
 	"\x0etransformer_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\rtransformerId\x12-\n" +
 	"\x04name\x18\x02 \x01(\tB\x19\xbaH\x16r\x142\x12^[a-z0-9-]{3,100}$R\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12O\n" +
-	"\x12transformer_config\x18\x04 \x01(\v2 .mgmt.v1alpha1.TransformerConfigR\x11transformerConfig\"o\n" +
+	"\x12transformer_config\x18\x04 \x01(\v2 .mgmt.v1alpha1.TransformerConfigR\x11transformerConfig\x127\n" +
+	"\x06labels\x18\x05 \x03(\tB\x1f\xbaH\x1c\x92\x01\x19\x10\x14\x18\x01\"\x13r\x11\x10\x01\x1822\v^\\S(.*\\S)?$R\x06labels\x12E\n" +
+	"\vsuggest_for\x18\x06 \x01(\v2$.mgmt.v1alpha1.TransformerSuggestForR\n" +
+	"suggestFor\"o\n" +
 	"$UpdateUserDefinedTransformerResponse\x12G\n" +
 	"\vtransformer\x18\x01 \x01(\v2%.mgmt.v1alpha1.UserDefinedTransformerR\vtransformer\"\x92\x01\n" +
 	"!IsTransformerNameAvailableRequest\x12'\n" +
@@ -5540,7 +6627,7 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12D\n" +
 	"\x10transformer_name\x18\x02 \x01(\tB\x19\xbaH\x16r\x142\x12^[a-z0-9-]{3,100}$R\x0ftransformerName\"G\n" +
 	"\"IsTransformerNameAvailableResponse\x12!\n" +
-	"\fis_available\x18\x01 \x01(\bR\visAvailable\"\xcb\x03\n" +
+	"\fis_available\x18\x01 \x01(\bR\visAvailable\"\xaa\x04\n" +
 	"\x16UserDefinedTransformer\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -5555,7 +6642,70 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"account_id\x18\n" +
 	" \x01(\tR\taccountId\x12A\n" +
 	"\n" +
-	"data_types\x18\v \x03(\x0e2\".mgmt.v1alpha1.TransformerDataTypeR\tdataTypesJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\tdata_type\"\xe2\x02\n" +
+	"data_types\x18\v \x03(\x0e2\".mgmt.v1alpha1.TransformerDataTypeR\tdataTypes\x12\x16\n" +
+	"\x06labels\x18\f \x03(\tR\x06labels\x12E\n" +
+	"\vsuggest_for\x18\r \x01(\v2$.mgmt.v1alpha1.TransformerSuggestForR\n" +
+	"suggestForJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\tdata_type\"\x8b\x02\n" +
+	"\x15TransformerSuggestFor\x12G\n" +
+	"\n" +
+	"categories\x18\x01 \x03(\tB'\xbaH$\x92\x01!\b\x01\x102\x18\x01\"\x19r\x17\x10\x01\x18@2\x11^[a-z][a-z0-9_]*$R\n" +
+	"categories\x12D\n" +
+	"\x06locale\x18\x02 \x01(\tB'\xbaH$r\"2 ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$H\x00R\x06locale\x88\x01\x01\x12X\n" +
+	"\n" +
+	"guarantees\x18\x03 \x03(\x0e2#.mgmt.v1alpha1.TransformerGuaranteeB\x13\xbaH\x10\x92\x01\r\x10\n" +
+	"\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\n" +
+	"guaranteesB\t\n" +
+	"\a_locale\"\xb0\x01\n" +
+	"\x0eTransformerRef\x12G\n" +
+	"\rsystem_source\x18\x01 \x01(\x0e2 .mgmt.v1alpha1.TransformerSourceH\x00R\fsystemSource\x12?\n" +
+	"\x1buser_defined_transformer_id\x18\x02 \x01(\tH\x00R\x18userDefinedTransformerIdB\x14\n" +
+	"\vtransformer\x12\x05\xbaH\x02\b\x01\"\xa8\x02\n" +
+	" GetTransformerSuggestionsRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12-\n" +
+	"\rconnection_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\fconnectionId\x12\x1f\n" +
+	"\x06schema\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06schema\x12\x1d\n" +
+	"\x05table\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05table\x12+\n" +
+	"\acolumns\x18\x05 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\x88'\x18\x01\"\x04r\x02\x10\x01R\acolumns\x122\n" +
+	"\blanguage\x18\x06 \x01(\tB\x11\xbaH\x0er\f2\n" +
+	"^[a-z]{2}$H\x00R\blanguage\x88\x01\x01B\v\n" +
+	"\t_language\"j\n" +
+	"!GetTransformerSuggestionsResponse\x12E\n" +
+	"\acolumns\x18\x01 \x03(\v2+.mgmt.v1alpha1.ColumnTransformerSuggestionsR\acolumns\"\xd1\x02\n" +
+	"\x1cColumnTransformerSuggestions\x12\x16\n" +
+	"\x06schema\x18\x01 \x01(\tR\x06schema\x12\x14\n" +
+	"\x05table\x18\x02 \x01(\tR\x05table\x12\x16\n" +
+	"\x06column\x18\x03 \x01(\tR\x06column\x12\x1b\n" +
+	"\tdata_type\x18\x04 \x01(\tR\bdataType\x12#\n" +
+	"\rdata_category\x18\x05 \x01(\tR\fdataCategory\x12!\n" +
+	"\fis_sensitive\x18\x06 \x01(\bR\visSensitive\x12F\n" +
+	"\vsuggestions\x18\a \x03(\v2$.mgmt.v1alpha1.TransformerSuggestionR\vsuggestions\x12>\n" +
+	"\bexcluded\x18\b \x03(\v2\".mgmt.v1alpha1.ExcludedTransformerR\bexcluded\"\xf7\x01\n" +
+	"\x15TransformerSuggestion\x12?\n" +
+	"\vtransformer\x18\x01 \x01(\v2\x1d.mgmt.v1alpha1.TransformerRefR\vtransformer\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12D\n" +
+	"\areasons\x18\x03 \x03(\x0e2*.mgmt.v1alpha1.TransformerSuggestionReasonR\areasons\x12C\n" +
+	"\alost_on\x18\x04 \x01(\x0e2*.mgmt.v1alpha1.TransformerSuggestionReasonR\x06lostOn\"\xad\x01\n" +
+	"\x13ExcludedTransformer\x12?\n" +
+	"\vtransformer\x18\x01 \x01(\v2\x1d.mgmt.v1alpha1.TransformerRefR\vtransformer\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12A\n" +
+	"\x06reason\x18\x03 \x01(\x0e2).mgmt.v1alpha1.TransformerExclusionReasonR\x06reason\"E\n" +
+	"\x1aGetTransformerUsageRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\"V\n" +
+	"\x1bGetTransformerUsageResponse\x127\n" +
+	"\x06usages\x18\x01 \x03(\v2\x1f.mgmt.v1alpha1.TransformerUsageR\x06usages\"\x8b\x01\n" +
+	"\x10TransformerUsage\x12?\n" +
+	"\vtransformer\x18\x01 \x01(\v2\x1d.mgmt.v1alpha1.TransformerRefR\vtransformer\x126\n" +
+	"\x04jobs\x18\x02 \x03(\v2\".mgmt.v1alpha1.TransformerUsageJobR\x04jobs\"\x86\x01\n" +
+	"\x13TransformerUsageJob\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x19\n" +
+	"\bjob_name\x18\x02 \x01(\tR\ajobName\x12=\n" +
+	"\acolumns\x18\x03 \x03(\v2#.mgmt.v1alpha1.TransformerColumnRefR\acolumns\"\\\n" +
+	"\x14TransformerColumnRef\x12\x16\n" +
+	"\x06schema\x18\x01 \x01(\tR\x06schema\x12\x14\n" +
+	"\x05table\x18\x02 \x01(\tR\x05table\x12\x16\n" +
+	"\x06column\x18\x03 \x01(\tR\x06column\"\xe2\x02\n" +
 	"\x11SystemTransformer\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x128\n" +
@@ -5829,7 +6979,37 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"\aip_type\x18\x01 \x01(\x0e2$.mgmt.v1alpha1.GenerateIpAddressTypeH\x00R\x06ipType\x88\x01\x01B\n" +
 	"\n" +
 	"\b_ip_type\"\x0f\n" +
-	"\rTransformUuid*\xbb\x11\n" +
+	"\rTransformUuid*\x85\x02\n" +
+	"\x14TransformerGuarantee\x12%\n" +
+	"!TRANSFORMER_GUARANTEE_UNSPECIFIED\x10\x00\x12&\n" +
+	"\"TRANSFORMER_GUARANTEE_KEEPS_FORMAT\x10\x01\x12&\n" +
+	"\"TRANSFORMER_GUARANTEE_KEEPS_LENGTH\x10\x02\x12 \n" +
+	"\x1cTRANSFORMER_GUARANTEE_UNIQUE\x10\x03\x12'\n" +
+	"#TRANSFORMER_GUARANTEE_DETERMINISTIC\x10\x04\x12+\n" +
+	"'TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT\x10\x05*\xd4\x03\n" +
+	"\x1bTransformerSuggestionReason\x12-\n" +
+	")TRANSFORMER_SUGGESTION_REASON_UNSPECIFIED\x10\x00\x120\n" +
+	",TRANSFORMER_SUGGESTION_REASON_CATEGORY_VALUE\x10\x01\x12.\n" +
+	"*TRANSFORMER_SUGGESTION_REASON_WRITES_VALUE\x10\x02\x120\n" +
+	",TRANSFORMER_SUGGESTION_REASON_LANGUAGE_MATCH\x10\x03\x123\n" +
+	"/TRANSFORMER_SUGGESTION_REASON_KEEPS_CHECK_DIGIT\x10\x04\x12.\n" +
+	"*TRANSFORMER_SUGGESTION_REASON_KEEPS_FORMAT\x10\x05\x12/\n" +
+	"+TRANSFORMER_SUGGESTION_REASON_DETERMINISTIC\x10\x06\x124\n" +
+	"0TRANSFORMER_SUGGESTION_REASON_SYSTEM_TRANSFORMER\x10\a\x12&\n" +
+	"\"TRANSFORMER_SUGGESTION_REASON_NAME\x10\b*\xd2\x04\n" +
+	"\x1aTransformerExclusionReason\x12,\n" +
+	"(TRANSFORMER_EXCLUSION_REASON_UNSPECIFIED\x10\x00\x124\n" +
+	"0TRANSFORMER_EXCLUSION_REASON_NEEDS_CONFIGURATION\x10\x01\x120\n" +
+	",TRANSFORMER_EXCLUSION_REASON_WRONG_DATA_KIND\x10\x02\x122\n" +
+	".TRANSFORMER_EXCLUSION_REASON_CATEGORY_MISMATCH\x10\x03\x12=\n" +
+	"9TRANSFORMER_EXCLUSION_REASON_PASSTHROUGH_ON_PERSONAL_DATA\x10\x04\x12,\n" +
+	"(TRANSFORMER_EXCLUSION_REASON_FOREIGN_KEY\x10\x05\x121\n" +
+	"-TRANSFORMER_EXCLUSION_REASON_NULL_ON_NOT_NULL\x10\x06\x122\n" +
+	".TRANSFORMER_EXCLUSION_REASON_NO_COLUMN_DEFAULT\x10\a\x123\n" +
+	"/TRANSFORMER_EXCLUSION_REASON_VALUE_OUT_OF_RANGE\x10\b\x124\n" +
+	"0TRANSFORMER_EXCLUSION_REASON_MAX_LENGTH_EXCEEDED\x10\t\x12+\n" +
+	"'TRANSFORMER_EXCLUSION_REASON_NOT_UNIQUE\x10\n" +
+	"*\xbb\x11\n" +
 	"\x11TransformerSource\x12\"\n" +
 	"\x1eTRANSFORMER_SOURCE_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eTRANSFORMER_SOURCE_PASSTHROUGH\x10\x01\x12'\n" +
@@ -5916,7 +7096,7 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"&GENERATE_IP_ADDRESS_TYPE_V4_LINK_LOCAL\x10\x05\x12)\n" +
 	"%GENERATE_IP_ADDRESS_TYPE_V4_MULTICAST\x10\x06\x12(\n" +
 	"$GENERATE_IP_ADDRESS_TYPE_V4_LOOPBACK\x10\a\x12\x1f\n" +
-	"\x1bGENERATE_IP_ADDRESS_TYPE_V6\x10\b2\x9b\r\n" +
+	"\x1bGENERATE_IP_ADDRESS_TYPE_V6\x10\b2\xa4\x0f\n" +
 	"\x13TransformersService\x12}\n" +
 	"\x15GetSystemTransformers\x12+.mgmt.v1alpha1.GetSystemTransformersRequest\x1a,.mgmt.v1alpha1.GetSystemTransformersResponse\"\t\x92\xb5\x18\x02\x10\x01\x90\x02\x01\x12\x92\x01\n" +
 	"\x1cGetSystemTransformerBySource\x122.mgmt.v1alpha1.GetSystemTransformerBySourceRequest\x1a3.mgmt.v1alpha1.GetSystemTransformerBySourceResponse\"\t\x92\xb5\x18\x02\x10\x01\x90\x02\x01\x12\x8d\x01\n" +
@@ -5944,6 +7124,13 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"\x17GetTransformPiiEntities\x12-.mgmt.v1alpha1.GetTransformPiiEntitiesRequest\x1a..mgmt.v1alpha1.GetTransformPiiEntitiesResponse\"\n" +
 	"\x92\xb5\x18\x03\n" +
 	"\x01\n" +
+	"\x90\x02\x01\x12\x8c\x01\n" +
+	"\x19GetTransformerSuggestions\x12/.mgmt.v1alpha1.GetTransformerSuggestionsRequest\x1a0.mgmt.v1alpha1.GetTransformerSuggestionsResponse\"\f\x92\xb5\x18\x05\n" +
+	"\x03\n" +
+	"\x05\x06\x90\x02\x01\x12x\n" +
+	"\x13GetTransformerUsage\x12).mgmt.v1alpha1.GetTransformerUsageRequest\x1a*.mgmt.v1alpha1.GetTransformerUsageResponse\"\n" +
+	"\x92\xb5\x18\x03\n" +
+	"\x01\n" +
 	"\x90\x02\x01B\xd1\x01\n" +
 	"\x11com.mgmt.v1alpha1B\x10TransformerProtoP\x01ZUgithub.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1;mgmtv1alpha1\xa2\x02\x03MXX\xaa\x02\rMgmt.V1alpha1\xca\x02\rMgmt\\V1alpha1\xe2\x02\x19Mgmt\\V1alpha1\\GPBMetadata\xea\x02\x0eMgmt::V1alpha1b\x06proto3"
 
@@ -5959,218 +7146,254 @@ func file_mgmt_v1alpha1_transformer_proto_rawDescGZIP() []byte {
 	return file_mgmt_v1alpha1_transformer_proto_rawDescData
 }
 
-var file_mgmt_v1alpha1_transformer_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_mgmt_v1alpha1_transformer_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
+var file_mgmt_v1alpha1_transformer_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_mgmt_v1alpha1_transformer_proto_msgTypes = make([]protoimpl.MessageInfo, 97)
 var file_mgmt_v1alpha1_transformer_proto_goTypes = []any{
-	(TransformerSource)(0),                        // 0: mgmt.v1alpha1.TransformerSource
-	(TransformerDataType)(0),                      // 1: mgmt.v1alpha1.TransformerDataType
-	(SupportedJobType)(0),                         // 2: mgmt.v1alpha1.SupportedJobType
-	(GenerateEmailType)(0),                        // 3: mgmt.v1alpha1.GenerateEmailType
-	(InvalidEmailAction)(0),                       // 4: mgmt.v1alpha1.InvalidEmailAction
-	(GenerateIpAddressType)(0),                    // 5: mgmt.v1alpha1.GenerateIpAddressType
-	(PiiAnonymizer_Hash_HashType)(0),              // 6: mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
-	(*GetSystemTransformersRequest)(nil),          // 7: mgmt.v1alpha1.GetSystemTransformersRequest
-	(*GetSystemTransformersResponse)(nil),         // 8: mgmt.v1alpha1.GetSystemTransformersResponse
-	(*GetSystemTransformerBySourceRequest)(nil),   // 9: mgmt.v1alpha1.GetSystemTransformerBySourceRequest
-	(*GetSystemTransformerBySourceResponse)(nil),  // 10: mgmt.v1alpha1.GetSystemTransformerBySourceResponse
-	(*GetUserDefinedTransformersRequest)(nil),     // 11: mgmt.v1alpha1.GetUserDefinedTransformersRequest
-	(*GetUserDefinedTransformersResponse)(nil),    // 12: mgmt.v1alpha1.GetUserDefinedTransformersResponse
-	(*GetUserDefinedTransformerByIdRequest)(nil),  // 13: mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
-	(*GetUserDefinedTransformerByIdResponse)(nil), // 14: mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
-	(*CreateUserDefinedTransformerRequest)(nil),   // 15: mgmt.v1alpha1.CreateUserDefinedTransformerRequest
-	(*CreateUserDefinedTransformerResponse)(nil),  // 16: mgmt.v1alpha1.CreateUserDefinedTransformerResponse
-	(*DeleteUserDefinedTransformerRequest)(nil),   // 17: mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
-	(*DeleteUserDefinedTransformerResponse)(nil),  // 18: mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
-	(*UpdateUserDefinedTransformerRequest)(nil),   // 19: mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
-	(*UpdateUserDefinedTransformerResponse)(nil),  // 20: mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
-	(*IsTransformerNameAvailableRequest)(nil),     // 21: mgmt.v1alpha1.IsTransformerNameAvailableRequest
-	(*IsTransformerNameAvailableResponse)(nil),    // 22: mgmt.v1alpha1.IsTransformerNameAvailableResponse
-	(*UserDefinedTransformer)(nil),                // 23: mgmt.v1alpha1.UserDefinedTransformer
-	(*SystemTransformer)(nil),                     // 24: mgmt.v1alpha1.SystemTransformer
-	(*TransformerConfig)(nil),                     // 25: mgmt.v1alpha1.TransformerConfig
-	(*TransformScrambleIdentity)(nil),             // 26: mgmt.v1alpha1.TransformScrambleIdentity
-	(*TransformPiiText)(nil),                      // 27: mgmt.v1alpha1.TransformPiiText
-	(*PiiDenyRecognizer)(nil),                     // 28: mgmt.v1alpha1.PiiDenyRecognizer
-	(*PiiAnonymizer)(nil),                         // 29: mgmt.v1alpha1.PiiAnonymizer
-	(*GenerateEmail)(nil),                         // 30: mgmt.v1alpha1.GenerateEmail
-	(*TransformEmail)(nil),                        // 31: mgmt.v1alpha1.TransformEmail
-	(*GenerateBool)(nil),                          // 32: mgmt.v1alpha1.GenerateBool
-	(*GenerateCardNumber)(nil),                    // 33: mgmt.v1alpha1.GenerateCardNumber
-	(*GenerateCity)(nil),                          // 34: mgmt.v1alpha1.GenerateCity
-	(*GenerateDefault)(nil),                       // 35: mgmt.v1alpha1.GenerateDefault
-	(*GenerateE164PhoneNumber)(nil),               // 36: mgmt.v1alpha1.GenerateE164PhoneNumber
-	(*GenerateFirstName)(nil),                     // 37: mgmt.v1alpha1.GenerateFirstName
-	(*GenerateFloat64)(nil),                       // 38: mgmt.v1alpha1.GenerateFloat64
-	(*GenerateFullAddress)(nil),                   // 39: mgmt.v1alpha1.GenerateFullAddress
-	(*GenerateFullName)(nil),                      // 40: mgmt.v1alpha1.GenerateFullName
-	(*GenerateGender)(nil),                        // 41: mgmt.v1alpha1.GenerateGender
-	(*GenerateInt64PhoneNumber)(nil),              // 42: mgmt.v1alpha1.GenerateInt64PhoneNumber
-	(*GenerateInt64)(nil),                         // 43: mgmt.v1alpha1.GenerateInt64
-	(*GenerateLastName)(nil),                      // 44: mgmt.v1alpha1.GenerateLastName
-	(*GenerateSha256Hash)(nil),                    // 45: mgmt.v1alpha1.GenerateSha256Hash
-	(*GenerateSSN)(nil),                           // 46: mgmt.v1alpha1.GenerateSSN
-	(*GenerateState)(nil),                         // 47: mgmt.v1alpha1.GenerateState
-	(*GenerateStreetAddress)(nil),                 // 48: mgmt.v1alpha1.GenerateStreetAddress
-	(*GenerateStringPhoneNumber)(nil),             // 49: mgmt.v1alpha1.GenerateStringPhoneNumber
-	(*GenerateString)(nil),                        // 50: mgmt.v1alpha1.GenerateString
-	(*GenerateUnixTimestamp)(nil),                 // 51: mgmt.v1alpha1.GenerateUnixTimestamp
-	(*GenerateUsername)(nil),                      // 52: mgmt.v1alpha1.GenerateUsername
-	(*GenerateUtcTimestamp)(nil),                  // 53: mgmt.v1alpha1.GenerateUtcTimestamp
-	(*GenerateUuid)(nil),                          // 54: mgmt.v1alpha1.GenerateUuid
-	(*GenerateZipcode)(nil),                       // 55: mgmt.v1alpha1.GenerateZipcode
-	(*TransformE164PhoneNumber)(nil),              // 56: mgmt.v1alpha1.TransformE164PhoneNumber
-	(*TransformFirstName)(nil),                    // 57: mgmt.v1alpha1.TransformFirstName
-	(*TransformFloat64)(nil),                      // 58: mgmt.v1alpha1.TransformFloat64
-	(*TransformFullName)(nil),                     // 59: mgmt.v1alpha1.TransformFullName
-	(*TransformInt64PhoneNumber)(nil),             // 60: mgmt.v1alpha1.TransformInt64PhoneNumber
-	(*TransformInt64)(nil),                        // 61: mgmt.v1alpha1.TransformInt64
-	(*TransformLastName)(nil),                     // 62: mgmt.v1alpha1.TransformLastName
-	(*TransformPhoneNumber)(nil),                  // 63: mgmt.v1alpha1.TransformPhoneNumber
-	(*TransformString)(nil),                       // 64: mgmt.v1alpha1.TransformString
-	(*Passthrough)(nil),                           // 65: mgmt.v1alpha1.Passthrough
-	(*Null)(nil),                                  // 66: mgmt.v1alpha1.Null
-	(*TransformJavascript)(nil),                   // 67: mgmt.v1alpha1.TransformJavascript
-	(*UserDefinedTransformerConfig)(nil),          // 68: mgmt.v1alpha1.UserDefinedTransformerConfig
-	(*ValidateUserJavascriptCodeRequest)(nil),     // 69: mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
-	(*ValidateUserJavascriptCodeResponse)(nil),    // 70: mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
-	(*TryJavascriptRulesRequest)(nil),             // 71: mgmt.v1alpha1.TryJavascriptRulesRequest
-	(*JavascriptRule)(nil),                        // 72: mgmt.v1alpha1.JavascriptRule
-	(*TryJavascriptRulesResponse)(nil),            // 73: mgmt.v1alpha1.TryJavascriptRulesResponse
-	(*JavascriptRuleFailure)(nil),                 // 74: mgmt.v1alpha1.JavascriptRuleFailure
-	(*GenerateCategorical)(nil),                   // 75: mgmt.v1alpha1.GenerateCategorical
-	(*TransformCharacterScramble)(nil),            // 76: mgmt.v1alpha1.TransformCharacterScramble
-	(*GenerateJavascript)(nil),                    // 77: mgmt.v1alpha1.GenerateJavascript
-	(*ValidateUserRegexCodeRequest)(nil),          // 78: mgmt.v1alpha1.ValidateUserRegexCodeRequest
-	(*ValidateUserRegexCodeResponse)(nil),         // 79: mgmt.v1alpha1.ValidateUserRegexCodeResponse
-	(*GenerateCountry)(nil),                       // 80: mgmt.v1alpha1.GenerateCountry
-	(*GetTransformPiiEntitiesRequest)(nil),        // 81: mgmt.v1alpha1.GetTransformPiiEntitiesRequest
-	(*GetTransformPiiEntitiesResponse)(nil),       // 82: mgmt.v1alpha1.GetTransformPiiEntitiesResponse
-	(*GenerateBusinessName)(nil),                  // 83: mgmt.v1alpha1.GenerateBusinessName
-	(*GenerateIpAddress)(nil),                     // 84: mgmt.v1alpha1.GenerateIpAddress
-	(*TransformUuid)(nil),                         // 85: mgmt.v1alpha1.TransformUuid
-	nil,                                           // 86: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
-	(*PiiAnonymizer_Replace)(nil),                 // 87: mgmt.v1alpha1.PiiAnonymizer.Replace
-	(*PiiAnonymizer_Redact)(nil),                  // 88: mgmt.v1alpha1.PiiAnonymizer.Redact
-	(*PiiAnonymizer_Mask)(nil),                    // 89: mgmt.v1alpha1.PiiAnonymizer.Mask
-	(*PiiAnonymizer_Hash)(nil),                    // 90: mgmt.v1alpha1.PiiAnonymizer.Hash
-	(*PiiAnonymizer_Transform)(nil),               // 91: mgmt.v1alpha1.PiiAnonymizer.Transform
-	(*timestamppb.Timestamp)(nil),                 // 92: google.protobuf.Timestamp
+	(TransformerGuarantee)(0),                     // 0: mgmt.v1alpha1.TransformerGuarantee
+	(TransformerSuggestionReason)(0),              // 1: mgmt.v1alpha1.TransformerSuggestionReason
+	(TransformerExclusionReason)(0),               // 2: mgmt.v1alpha1.TransformerExclusionReason
+	(TransformerSource)(0),                        // 3: mgmt.v1alpha1.TransformerSource
+	(TransformerDataType)(0),                      // 4: mgmt.v1alpha1.TransformerDataType
+	(SupportedJobType)(0),                         // 5: mgmt.v1alpha1.SupportedJobType
+	(GenerateEmailType)(0),                        // 6: mgmt.v1alpha1.GenerateEmailType
+	(InvalidEmailAction)(0),                       // 7: mgmt.v1alpha1.InvalidEmailAction
+	(GenerateIpAddressType)(0),                    // 8: mgmt.v1alpha1.GenerateIpAddressType
+	(PiiAnonymizer_Hash_HashType)(0),              // 9: mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
+	(*GetSystemTransformersRequest)(nil),          // 10: mgmt.v1alpha1.GetSystemTransformersRequest
+	(*GetSystemTransformersResponse)(nil),         // 11: mgmt.v1alpha1.GetSystemTransformersResponse
+	(*GetSystemTransformerBySourceRequest)(nil),   // 12: mgmt.v1alpha1.GetSystemTransformerBySourceRequest
+	(*GetSystemTransformerBySourceResponse)(nil),  // 13: mgmt.v1alpha1.GetSystemTransformerBySourceResponse
+	(*GetUserDefinedTransformersRequest)(nil),     // 14: mgmt.v1alpha1.GetUserDefinedTransformersRequest
+	(*GetUserDefinedTransformersResponse)(nil),    // 15: mgmt.v1alpha1.GetUserDefinedTransformersResponse
+	(*GetUserDefinedTransformerByIdRequest)(nil),  // 16: mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
+	(*GetUserDefinedTransformerByIdResponse)(nil), // 17: mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
+	(*CreateUserDefinedTransformerRequest)(nil),   // 18: mgmt.v1alpha1.CreateUserDefinedTransformerRequest
+	(*CreateUserDefinedTransformerResponse)(nil),  // 19: mgmt.v1alpha1.CreateUserDefinedTransformerResponse
+	(*DeleteUserDefinedTransformerRequest)(nil),   // 20: mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
+	(*DeleteUserDefinedTransformerResponse)(nil),  // 21: mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
+	(*UpdateUserDefinedTransformerRequest)(nil),   // 22: mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
+	(*UpdateUserDefinedTransformerResponse)(nil),  // 23: mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
+	(*IsTransformerNameAvailableRequest)(nil),     // 24: mgmt.v1alpha1.IsTransformerNameAvailableRequest
+	(*IsTransformerNameAvailableResponse)(nil),    // 25: mgmt.v1alpha1.IsTransformerNameAvailableResponse
+	(*UserDefinedTransformer)(nil),                // 26: mgmt.v1alpha1.UserDefinedTransformer
+	(*TransformerSuggestFor)(nil),                 // 27: mgmt.v1alpha1.TransformerSuggestFor
+	(*TransformerRef)(nil),                        // 28: mgmt.v1alpha1.TransformerRef
+	(*GetTransformerSuggestionsRequest)(nil),      // 29: mgmt.v1alpha1.GetTransformerSuggestionsRequest
+	(*GetTransformerSuggestionsResponse)(nil),     // 30: mgmt.v1alpha1.GetTransformerSuggestionsResponse
+	(*ColumnTransformerSuggestions)(nil),          // 31: mgmt.v1alpha1.ColumnTransformerSuggestions
+	(*TransformerSuggestion)(nil),                 // 32: mgmt.v1alpha1.TransformerSuggestion
+	(*ExcludedTransformer)(nil),                   // 33: mgmt.v1alpha1.ExcludedTransformer
+	(*GetTransformerUsageRequest)(nil),            // 34: mgmt.v1alpha1.GetTransformerUsageRequest
+	(*GetTransformerUsageResponse)(nil),           // 35: mgmt.v1alpha1.GetTransformerUsageResponse
+	(*TransformerUsage)(nil),                      // 36: mgmt.v1alpha1.TransformerUsage
+	(*TransformerUsageJob)(nil),                   // 37: mgmt.v1alpha1.TransformerUsageJob
+	(*TransformerColumnRef)(nil),                  // 38: mgmt.v1alpha1.TransformerColumnRef
+	(*SystemTransformer)(nil),                     // 39: mgmt.v1alpha1.SystemTransformer
+	(*TransformerConfig)(nil),                     // 40: mgmt.v1alpha1.TransformerConfig
+	(*TransformScrambleIdentity)(nil),             // 41: mgmt.v1alpha1.TransformScrambleIdentity
+	(*TransformPiiText)(nil),                      // 42: mgmt.v1alpha1.TransformPiiText
+	(*PiiDenyRecognizer)(nil),                     // 43: mgmt.v1alpha1.PiiDenyRecognizer
+	(*PiiAnonymizer)(nil),                         // 44: mgmt.v1alpha1.PiiAnonymizer
+	(*GenerateEmail)(nil),                         // 45: mgmt.v1alpha1.GenerateEmail
+	(*TransformEmail)(nil),                        // 46: mgmt.v1alpha1.TransformEmail
+	(*GenerateBool)(nil),                          // 47: mgmt.v1alpha1.GenerateBool
+	(*GenerateCardNumber)(nil),                    // 48: mgmt.v1alpha1.GenerateCardNumber
+	(*GenerateCity)(nil),                          // 49: mgmt.v1alpha1.GenerateCity
+	(*GenerateDefault)(nil),                       // 50: mgmt.v1alpha1.GenerateDefault
+	(*GenerateE164PhoneNumber)(nil),               // 51: mgmt.v1alpha1.GenerateE164PhoneNumber
+	(*GenerateFirstName)(nil),                     // 52: mgmt.v1alpha1.GenerateFirstName
+	(*GenerateFloat64)(nil),                       // 53: mgmt.v1alpha1.GenerateFloat64
+	(*GenerateFullAddress)(nil),                   // 54: mgmt.v1alpha1.GenerateFullAddress
+	(*GenerateFullName)(nil),                      // 55: mgmt.v1alpha1.GenerateFullName
+	(*GenerateGender)(nil),                        // 56: mgmt.v1alpha1.GenerateGender
+	(*GenerateInt64PhoneNumber)(nil),              // 57: mgmt.v1alpha1.GenerateInt64PhoneNumber
+	(*GenerateInt64)(nil),                         // 58: mgmt.v1alpha1.GenerateInt64
+	(*GenerateLastName)(nil),                      // 59: mgmt.v1alpha1.GenerateLastName
+	(*GenerateSha256Hash)(nil),                    // 60: mgmt.v1alpha1.GenerateSha256Hash
+	(*GenerateSSN)(nil),                           // 61: mgmt.v1alpha1.GenerateSSN
+	(*GenerateState)(nil),                         // 62: mgmt.v1alpha1.GenerateState
+	(*GenerateStreetAddress)(nil),                 // 63: mgmt.v1alpha1.GenerateStreetAddress
+	(*GenerateStringPhoneNumber)(nil),             // 64: mgmt.v1alpha1.GenerateStringPhoneNumber
+	(*GenerateString)(nil),                        // 65: mgmt.v1alpha1.GenerateString
+	(*GenerateUnixTimestamp)(nil),                 // 66: mgmt.v1alpha1.GenerateUnixTimestamp
+	(*GenerateUsername)(nil),                      // 67: mgmt.v1alpha1.GenerateUsername
+	(*GenerateUtcTimestamp)(nil),                  // 68: mgmt.v1alpha1.GenerateUtcTimestamp
+	(*GenerateUuid)(nil),                          // 69: mgmt.v1alpha1.GenerateUuid
+	(*GenerateZipcode)(nil),                       // 70: mgmt.v1alpha1.GenerateZipcode
+	(*TransformE164PhoneNumber)(nil),              // 71: mgmt.v1alpha1.TransformE164PhoneNumber
+	(*TransformFirstName)(nil),                    // 72: mgmt.v1alpha1.TransformFirstName
+	(*TransformFloat64)(nil),                      // 73: mgmt.v1alpha1.TransformFloat64
+	(*TransformFullName)(nil),                     // 74: mgmt.v1alpha1.TransformFullName
+	(*TransformInt64PhoneNumber)(nil),             // 75: mgmt.v1alpha1.TransformInt64PhoneNumber
+	(*TransformInt64)(nil),                        // 76: mgmt.v1alpha1.TransformInt64
+	(*TransformLastName)(nil),                     // 77: mgmt.v1alpha1.TransformLastName
+	(*TransformPhoneNumber)(nil),                  // 78: mgmt.v1alpha1.TransformPhoneNumber
+	(*TransformString)(nil),                       // 79: mgmt.v1alpha1.TransformString
+	(*Passthrough)(nil),                           // 80: mgmt.v1alpha1.Passthrough
+	(*Null)(nil),                                  // 81: mgmt.v1alpha1.Null
+	(*TransformJavascript)(nil),                   // 82: mgmt.v1alpha1.TransformJavascript
+	(*UserDefinedTransformerConfig)(nil),          // 83: mgmt.v1alpha1.UserDefinedTransformerConfig
+	(*ValidateUserJavascriptCodeRequest)(nil),     // 84: mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
+	(*ValidateUserJavascriptCodeResponse)(nil),    // 85: mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
+	(*TryJavascriptRulesRequest)(nil),             // 86: mgmt.v1alpha1.TryJavascriptRulesRequest
+	(*JavascriptRule)(nil),                        // 87: mgmt.v1alpha1.JavascriptRule
+	(*TryJavascriptRulesResponse)(nil),            // 88: mgmt.v1alpha1.TryJavascriptRulesResponse
+	(*JavascriptRuleFailure)(nil),                 // 89: mgmt.v1alpha1.JavascriptRuleFailure
+	(*GenerateCategorical)(nil),                   // 90: mgmt.v1alpha1.GenerateCategorical
+	(*TransformCharacterScramble)(nil),            // 91: mgmt.v1alpha1.TransformCharacterScramble
+	(*GenerateJavascript)(nil),                    // 92: mgmt.v1alpha1.GenerateJavascript
+	(*ValidateUserRegexCodeRequest)(nil),          // 93: mgmt.v1alpha1.ValidateUserRegexCodeRequest
+	(*ValidateUserRegexCodeResponse)(nil),         // 94: mgmt.v1alpha1.ValidateUserRegexCodeResponse
+	(*GenerateCountry)(nil),                       // 95: mgmt.v1alpha1.GenerateCountry
+	(*GetTransformPiiEntitiesRequest)(nil),        // 96: mgmt.v1alpha1.GetTransformPiiEntitiesRequest
+	(*GetTransformPiiEntitiesResponse)(nil),       // 97: mgmt.v1alpha1.GetTransformPiiEntitiesResponse
+	(*GenerateBusinessName)(nil),                  // 98: mgmt.v1alpha1.GenerateBusinessName
+	(*GenerateIpAddress)(nil),                     // 99: mgmt.v1alpha1.GenerateIpAddress
+	(*TransformUuid)(nil),                         // 100: mgmt.v1alpha1.TransformUuid
+	nil,                                           // 101: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
+	(*PiiAnonymizer_Replace)(nil),                 // 102: mgmt.v1alpha1.PiiAnonymizer.Replace
+	(*PiiAnonymizer_Redact)(nil),                  // 103: mgmt.v1alpha1.PiiAnonymizer.Redact
+	(*PiiAnonymizer_Mask)(nil),                    // 104: mgmt.v1alpha1.PiiAnonymizer.Mask
+	(*PiiAnonymizer_Hash)(nil),                    // 105: mgmt.v1alpha1.PiiAnonymizer.Hash
+	(*PiiAnonymizer_Transform)(nil),               // 106: mgmt.v1alpha1.PiiAnonymizer.Transform
+	(*timestamppb.Timestamp)(nil),                 // 107: google.protobuf.Timestamp
 }
 var file_mgmt_v1alpha1_transformer_proto_depIdxs = []int32{
-	24, // 0: mgmt.v1alpha1.GetSystemTransformersResponse.transformers:type_name -> mgmt.v1alpha1.SystemTransformer
-	0,  // 1: mgmt.v1alpha1.GetSystemTransformerBySourceRequest.source:type_name -> mgmt.v1alpha1.TransformerSource
-	24, // 2: mgmt.v1alpha1.GetSystemTransformerBySourceResponse.transformer:type_name -> mgmt.v1alpha1.SystemTransformer
-	23, // 3: mgmt.v1alpha1.GetUserDefinedTransformersResponse.transformers:type_name -> mgmt.v1alpha1.UserDefinedTransformer
-	23, // 4: mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
-	0,  // 5: mgmt.v1alpha1.CreateUserDefinedTransformerRequest.source:type_name -> mgmt.v1alpha1.TransformerSource
-	25, // 6: mgmt.v1alpha1.CreateUserDefinedTransformerRequest.transformer_config:type_name -> mgmt.v1alpha1.TransformerConfig
-	23, // 7: mgmt.v1alpha1.CreateUserDefinedTransformerResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
-	25, // 8: mgmt.v1alpha1.UpdateUserDefinedTransformerRequest.transformer_config:type_name -> mgmt.v1alpha1.TransformerConfig
-	23, // 9: mgmt.v1alpha1.UpdateUserDefinedTransformerResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
-	0,  // 10: mgmt.v1alpha1.UserDefinedTransformer.source:type_name -> mgmt.v1alpha1.TransformerSource
-	25, // 11: mgmt.v1alpha1.UserDefinedTransformer.config:type_name -> mgmt.v1alpha1.TransformerConfig
-	92, // 12: mgmt.v1alpha1.UserDefinedTransformer.created_at:type_name -> google.protobuf.Timestamp
-	92, // 13: mgmt.v1alpha1.UserDefinedTransformer.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 14: mgmt.v1alpha1.UserDefinedTransformer.data_types:type_name -> mgmt.v1alpha1.TransformerDataType
-	0,  // 15: mgmt.v1alpha1.SystemTransformer.source:type_name -> mgmt.v1alpha1.TransformerSource
-	25, // 16: mgmt.v1alpha1.SystemTransformer.config:type_name -> mgmt.v1alpha1.TransformerConfig
-	1,  // 17: mgmt.v1alpha1.SystemTransformer.data_types:type_name -> mgmt.v1alpha1.TransformerDataType
-	2,  // 18: mgmt.v1alpha1.SystemTransformer.supported_job_types:type_name -> mgmt.v1alpha1.SupportedJobType
-	30, // 19: mgmt.v1alpha1.TransformerConfig.generate_email_config:type_name -> mgmt.v1alpha1.GenerateEmail
-	31, // 20: mgmt.v1alpha1.TransformerConfig.transform_email_config:type_name -> mgmt.v1alpha1.TransformEmail
-	32, // 21: mgmt.v1alpha1.TransformerConfig.generate_bool_config:type_name -> mgmt.v1alpha1.GenerateBool
-	33, // 22: mgmt.v1alpha1.TransformerConfig.generate_card_number_config:type_name -> mgmt.v1alpha1.GenerateCardNumber
-	34, // 23: mgmt.v1alpha1.TransformerConfig.generate_city_config:type_name -> mgmt.v1alpha1.GenerateCity
-	36, // 24: mgmt.v1alpha1.TransformerConfig.generate_e164_phone_number_config:type_name -> mgmt.v1alpha1.GenerateE164PhoneNumber
-	37, // 25: mgmt.v1alpha1.TransformerConfig.generate_first_name_config:type_name -> mgmt.v1alpha1.GenerateFirstName
-	38, // 26: mgmt.v1alpha1.TransformerConfig.generate_float64_config:type_name -> mgmt.v1alpha1.GenerateFloat64
-	39, // 27: mgmt.v1alpha1.TransformerConfig.generate_full_address_config:type_name -> mgmt.v1alpha1.GenerateFullAddress
-	40, // 28: mgmt.v1alpha1.TransformerConfig.generate_full_name_config:type_name -> mgmt.v1alpha1.GenerateFullName
-	41, // 29: mgmt.v1alpha1.TransformerConfig.generate_gender_config:type_name -> mgmt.v1alpha1.GenerateGender
-	42, // 30: mgmt.v1alpha1.TransformerConfig.generate_int64_phone_number_config:type_name -> mgmt.v1alpha1.GenerateInt64PhoneNumber
-	43, // 31: mgmt.v1alpha1.TransformerConfig.generate_int64_config:type_name -> mgmt.v1alpha1.GenerateInt64
-	44, // 32: mgmt.v1alpha1.TransformerConfig.generate_last_name_config:type_name -> mgmt.v1alpha1.GenerateLastName
-	45, // 33: mgmt.v1alpha1.TransformerConfig.generate_sha256hash_config:type_name -> mgmt.v1alpha1.GenerateSha256Hash
-	46, // 34: mgmt.v1alpha1.TransformerConfig.generate_ssn_config:type_name -> mgmt.v1alpha1.GenerateSSN
-	47, // 35: mgmt.v1alpha1.TransformerConfig.generate_state_config:type_name -> mgmt.v1alpha1.GenerateState
-	48, // 36: mgmt.v1alpha1.TransformerConfig.generate_street_address_config:type_name -> mgmt.v1alpha1.GenerateStreetAddress
-	49, // 37: mgmt.v1alpha1.TransformerConfig.generate_string_phone_number_config:type_name -> mgmt.v1alpha1.GenerateStringPhoneNumber
-	50, // 38: mgmt.v1alpha1.TransformerConfig.generate_string_config:type_name -> mgmt.v1alpha1.GenerateString
-	51, // 39: mgmt.v1alpha1.TransformerConfig.generate_unixtimestamp_config:type_name -> mgmt.v1alpha1.GenerateUnixTimestamp
-	52, // 40: mgmt.v1alpha1.TransformerConfig.generate_username_config:type_name -> mgmt.v1alpha1.GenerateUsername
-	53, // 41: mgmt.v1alpha1.TransformerConfig.generate_utctimestamp_config:type_name -> mgmt.v1alpha1.GenerateUtcTimestamp
-	54, // 42: mgmt.v1alpha1.TransformerConfig.generate_uuid_config:type_name -> mgmt.v1alpha1.GenerateUuid
-	55, // 43: mgmt.v1alpha1.TransformerConfig.generate_zipcode_config:type_name -> mgmt.v1alpha1.GenerateZipcode
-	56, // 44: mgmt.v1alpha1.TransformerConfig.transform_e164_phone_number_config:type_name -> mgmt.v1alpha1.TransformE164PhoneNumber
-	57, // 45: mgmt.v1alpha1.TransformerConfig.transform_first_name_config:type_name -> mgmt.v1alpha1.TransformFirstName
-	58, // 46: mgmt.v1alpha1.TransformerConfig.transform_float64_config:type_name -> mgmt.v1alpha1.TransformFloat64
-	59, // 47: mgmt.v1alpha1.TransformerConfig.transform_full_name_config:type_name -> mgmt.v1alpha1.TransformFullName
-	60, // 48: mgmt.v1alpha1.TransformerConfig.transform_int64_phone_number_config:type_name -> mgmt.v1alpha1.TransformInt64PhoneNumber
-	61, // 49: mgmt.v1alpha1.TransformerConfig.transform_int64_config:type_name -> mgmt.v1alpha1.TransformInt64
-	62, // 50: mgmt.v1alpha1.TransformerConfig.transform_last_name_config:type_name -> mgmt.v1alpha1.TransformLastName
-	63, // 51: mgmt.v1alpha1.TransformerConfig.transform_phone_number_config:type_name -> mgmt.v1alpha1.TransformPhoneNumber
-	64, // 52: mgmt.v1alpha1.TransformerConfig.transform_string_config:type_name -> mgmt.v1alpha1.TransformString
-	65, // 53: mgmt.v1alpha1.TransformerConfig.passthrough_config:type_name -> mgmt.v1alpha1.Passthrough
-	66, // 54: mgmt.v1alpha1.TransformerConfig.nullconfig:type_name -> mgmt.v1alpha1.Null
-	68, // 55: mgmt.v1alpha1.TransformerConfig.user_defined_transformer_config:type_name -> mgmt.v1alpha1.UserDefinedTransformerConfig
-	35, // 56: mgmt.v1alpha1.TransformerConfig.generate_default_config:type_name -> mgmt.v1alpha1.GenerateDefault
-	67, // 57: mgmt.v1alpha1.TransformerConfig.transform_javascript_config:type_name -> mgmt.v1alpha1.TransformJavascript
-	75, // 58: mgmt.v1alpha1.TransformerConfig.generate_categorical_config:type_name -> mgmt.v1alpha1.GenerateCategorical
-	76, // 59: mgmt.v1alpha1.TransformerConfig.transform_character_scramble_config:type_name -> mgmt.v1alpha1.TransformCharacterScramble
-	77, // 60: mgmt.v1alpha1.TransformerConfig.generate_javascript_config:type_name -> mgmt.v1alpha1.GenerateJavascript
-	80, // 61: mgmt.v1alpha1.TransformerConfig.generate_country_config:type_name -> mgmt.v1alpha1.GenerateCountry
-	27, // 62: mgmt.v1alpha1.TransformerConfig.transform_pii_text_config:type_name -> mgmt.v1alpha1.TransformPiiText
-	83, // 63: mgmt.v1alpha1.TransformerConfig.generate_business_name_config:type_name -> mgmt.v1alpha1.GenerateBusinessName
-	84, // 64: mgmt.v1alpha1.TransformerConfig.generate_ip_address_config:type_name -> mgmt.v1alpha1.GenerateIpAddress
-	85, // 65: mgmt.v1alpha1.TransformerConfig.transform_uuid_config:type_name -> mgmt.v1alpha1.TransformUuid
-	26, // 66: mgmt.v1alpha1.TransformerConfig.transform_scramble_identity_config:type_name -> mgmt.v1alpha1.TransformScrambleIdentity
-	29, // 67: mgmt.v1alpha1.TransformPiiText.default_anonymizer:type_name -> mgmt.v1alpha1.PiiAnonymizer
-	28, // 68: mgmt.v1alpha1.TransformPiiText.deny_recognizers:type_name -> mgmt.v1alpha1.PiiDenyRecognizer
-	86, // 69: mgmt.v1alpha1.TransformPiiText.entity_anonymizers:type_name -> mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
-	87, // 70: mgmt.v1alpha1.PiiAnonymizer.replace:type_name -> mgmt.v1alpha1.PiiAnonymizer.Replace
-	88, // 71: mgmt.v1alpha1.PiiAnonymizer.redact:type_name -> mgmt.v1alpha1.PiiAnonymizer.Redact
-	89, // 72: mgmt.v1alpha1.PiiAnonymizer.mask:type_name -> mgmt.v1alpha1.PiiAnonymizer.Mask
-	90, // 73: mgmt.v1alpha1.PiiAnonymizer.hash:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash
-	91, // 74: mgmt.v1alpha1.PiiAnonymizer.transform:type_name -> mgmt.v1alpha1.PiiAnonymizer.Transform
-	3,  // 75: mgmt.v1alpha1.GenerateEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
-	3,  // 76: mgmt.v1alpha1.TransformEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
-	4,  // 77: mgmt.v1alpha1.TransformEmail.invalid_email_action:type_name -> mgmt.v1alpha1.InvalidEmailAction
-	72, // 78: mgmt.v1alpha1.TryJavascriptRulesRequest.rules:type_name -> mgmt.v1alpha1.JavascriptRule
-	25, // 79: mgmt.v1alpha1.JavascriptRule.transformer:type_name -> mgmt.v1alpha1.TransformerConfig
-	74, // 80: mgmt.v1alpha1.TryJavascriptRulesResponse.failure:type_name -> mgmt.v1alpha1.JavascriptRuleFailure
-	5,  // 81: mgmt.v1alpha1.GenerateIpAddress.ip_type:type_name -> mgmt.v1alpha1.GenerateIpAddressType
-	29, // 82: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry.value:type_name -> mgmt.v1alpha1.PiiAnonymizer
-	6,  // 83: mgmt.v1alpha1.PiiAnonymizer.Hash.algo:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
-	25, // 84: mgmt.v1alpha1.PiiAnonymizer.Transform.config:type_name -> mgmt.v1alpha1.TransformerConfig
-	7,  // 85: mgmt.v1alpha1.TransformersService.GetSystemTransformers:input_type -> mgmt.v1alpha1.GetSystemTransformersRequest
-	9,  // 86: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:input_type -> mgmt.v1alpha1.GetSystemTransformerBySourceRequest
-	11, // 87: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:input_type -> mgmt.v1alpha1.GetUserDefinedTransformersRequest
-	13, // 88: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:input_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
-	15, // 89: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:input_type -> mgmt.v1alpha1.CreateUserDefinedTransformerRequest
-	17, // 90: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:input_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
-	19, // 91: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:input_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
-	21, // 92: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:input_type -> mgmt.v1alpha1.IsTransformerNameAvailableRequest
-	69, // 93: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:input_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
-	71, // 94: mgmt.v1alpha1.TransformersService.TryJavascriptRules:input_type -> mgmt.v1alpha1.TryJavascriptRulesRequest
-	78, // 95: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:input_type -> mgmt.v1alpha1.ValidateUserRegexCodeRequest
-	81, // 96: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:input_type -> mgmt.v1alpha1.GetTransformPiiEntitiesRequest
-	8,  // 97: mgmt.v1alpha1.TransformersService.GetSystemTransformers:output_type -> mgmt.v1alpha1.GetSystemTransformersResponse
-	10, // 98: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:output_type -> mgmt.v1alpha1.GetSystemTransformerBySourceResponse
-	12, // 99: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:output_type -> mgmt.v1alpha1.GetUserDefinedTransformersResponse
-	14, // 100: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:output_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
-	16, // 101: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:output_type -> mgmt.v1alpha1.CreateUserDefinedTransformerResponse
-	18, // 102: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:output_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
-	20, // 103: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:output_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
-	22, // 104: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:output_type -> mgmt.v1alpha1.IsTransformerNameAvailableResponse
-	70, // 105: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:output_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
-	73, // 106: mgmt.v1alpha1.TransformersService.TryJavascriptRules:output_type -> mgmt.v1alpha1.TryJavascriptRulesResponse
-	79, // 107: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:output_type -> mgmt.v1alpha1.ValidateUserRegexCodeResponse
-	82, // 108: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:output_type -> mgmt.v1alpha1.GetTransformPiiEntitiesResponse
-	97, // [97:109] is the sub-list for method output_type
-	85, // [85:97] is the sub-list for method input_type
-	85, // [85:85] is the sub-list for extension type_name
-	85, // [85:85] is the sub-list for extension extendee
-	0,  // [0:85] is the sub-list for field type_name
+	39,  // 0: mgmt.v1alpha1.GetSystemTransformersResponse.transformers:type_name -> mgmt.v1alpha1.SystemTransformer
+	3,   // 1: mgmt.v1alpha1.GetSystemTransformerBySourceRequest.source:type_name -> mgmt.v1alpha1.TransformerSource
+	39,  // 2: mgmt.v1alpha1.GetSystemTransformerBySourceResponse.transformer:type_name -> mgmt.v1alpha1.SystemTransformer
+	26,  // 3: mgmt.v1alpha1.GetUserDefinedTransformersResponse.transformers:type_name -> mgmt.v1alpha1.UserDefinedTransformer
+	26,  // 4: mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
+	3,   // 5: mgmt.v1alpha1.CreateUserDefinedTransformerRequest.source:type_name -> mgmt.v1alpha1.TransformerSource
+	40,  // 6: mgmt.v1alpha1.CreateUserDefinedTransformerRequest.transformer_config:type_name -> mgmt.v1alpha1.TransformerConfig
+	27,  // 7: mgmt.v1alpha1.CreateUserDefinedTransformerRequest.suggest_for:type_name -> mgmt.v1alpha1.TransformerSuggestFor
+	26,  // 8: mgmt.v1alpha1.CreateUserDefinedTransformerResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
+	40,  // 9: mgmt.v1alpha1.UpdateUserDefinedTransformerRequest.transformer_config:type_name -> mgmt.v1alpha1.TransformerConfig
+	27,  // 10: mgmt.v1alpha1.UpdateUserDefinedTransformerRequest.suggest_for:type_name -> mgmt.v1alpha1.TransformerSuggestFor
+	26,  // 11: mgmt.v1alpha1.UpdateUserDefinedTransformerResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
+	3,   // 12: mgmt.v1alpha1.UserDefinedTransformer.source:type_name -> mgmt.v1alpha1.TransformerSource
+	40,  // 13: mgmt.v1alpha1.UserDefinedTransformer.config:type_name -> mgmt.v1alpha1.TransformerConfig
+	107, // 14: mgmt.v1alpha1.UserDefinedTransformer.created_at:type_name -> google.protobuf.Timestamp
+	107, // 15: mgmt.v1alpha1.UserDefinedTransformer.updated_at:type_name -> google.protobuf.Timestamp
+	4,   // 16: mgmt.v1alpha1.UserDefinedTransformer.data_types:type_name -> mgmt.v1alpha1.TransformerDataType
+	27,  // 17: mgmt.v1alpha1.UserDefinedTransformer.suggest_for:type_name -> mgmt.v1alpha1.TransformerSuggestFor
+	0,   // 18: mgmt.v1alpha1.TransformerSuggestFor.guarantees:type_name -> mgmt.v1alpha1.TransformerGuarantee
+	3,   // 19: mgmt.v1alpha1.TransformerRef.system_source:type_name -> mgmt.v1alpha1.TransformerSource
+	31,  // 20: mgmt.v1alpha1.GetTransformerSuggestionsResponse.columns:type_name -> mgmt.v1alpha1.ColumnTransformerSuggestions
+	32,  // 21: mgmt.v1alpha1.ColumnTransformerSuggestions.suggestions:type_name -> mgmt.v1alpha1.TransformerSuggestion
+	33,  // 22: mgmt.v1alpha1.ColumnTransformerSuggestions.excluded:type_name -> mgmt.v1alpha1.ExcludedTransformer
+	28,  // 23: mgmt.v1alpha1.TransformerSuggestion.transformer:type_name -> mgmt.v1alpha1.TransformerRef
+	1,   // 24: mgmt.v1alpha1.TransformerSuggestion.reasons:type_name -> mgmt.v1alpha1.TransformerSuggestionReason
+	1,   // 25: mgmt.v1alpha1.TransformerSuggestion.lost_on:type_name -> mgmt.v1alpha1.TransformerSuggestionReason
+	28,  // 26: mgmt.v1alpha1.ExcludedTransformer.transformer:type_name -> mgmt.v1alpha1.TransformerRef
+	2,   // 27: mgmt.v1alpha1.ExcludedTransformer.reason:type_name -> mgmt.v1alpha1.TransformerExclusionReason
+	36,  // 28: mgmt.v1alpha1.GetTransformerUsageResponse.usages:type_name -> mgmt.v1alpha1.TransformerUsage
+	28,  // 29: mgmt.v1alpha1.TransformerUsage.transformer:type_name -> mgmt.v1alpha1.TransformerRef
+	37,  // 30: mgmt.v1alpha1.TransformerUsage.jobs:type_name -> mgmt.v1alpha1.TransformerUsageJob
+	38,  // 31: mgmt.v1alpha1.TransformerUsageJob.columns:type_name -> mgmt.v1alpha1.TransformerColumnRef
+	3,   // 32: mgmt.v1alpha1.SystemTransformer.source:type_name -> mgmt.v1alpha1.TransformerSource
+	40,  // 33: mgmt.v1alpha1.SystemTransformer.config:type_name -> mgmt.v1alpha1.TransformerConfig
+	4,   // 34: mgmt.v1alpha1.SystemTransformer.data_types:type_name -> mgmt.v1alpha1.TransformerDataType
+	5,   // 35: mgmt.v1alpha1.SystemTransformer.supported_job_types:type_name -> mgmt.v1alpha1.SupportedJobType
+	45,  // 36: mgmt.v1alpha1.TransformerConfig.generate_email_config:type_name -> mgmt.v1alpha1.GenerateEmail
+	46,  // 37: mgmt.v1alpha1.TransformerConfig.transform_email_config:type_name -> mgmt.v1alpha1.TransformEmail
+	47,  // 38: mgmt.v1alpha1.TransformerConfig.generate_bool_config:type_name -> mgmt.v1alpha1.GenerateBool
+	48,  // 39: mgmt.v1alpha1.TransformerConfig.generate_card_number_config:type_name -> mgmt.v1alpha1.GenerateCardNumber
+	49,  // 40: mgmt.v1alpha1.TransformerConfig.generate_city_config:type_name -> mgmt.v1alpha1.GenerateCity
+	51,  // 41: mgmt.v1alpha1.TransformerConfig.generate_e164_phone_number_config:type_name -> mgmt.v1alpha1.GenerateE164PhoneNumber
+	52,  // 42: mgmt.v1alpha1.TransformerConfig.generate_first_name_config:type_name -> mgmt.v1alpha1.GenerateFirstName
+	53,  // 43: mgmt.v1alpha1.TransformerConfig.generate_float64_config:type_name -> mgmt.v1alpha1.GenerateFloat64
+	54,  // 44: mgmt.v1alpha1.TransformerConfig.generate_full_address_config:type_name -> mgmt.v1alpha1.GenerateFullAddress
+	55,  // 45: mgmt.v1alpha1.TransformerConfig.generate_full_name_config:type_name -> mgmt.v1alpha1.GenerateFullName
+	56,  // 46: mgmt.v1alpha1.TransformerConfig.generate_gender_config:type_name -> mgmt.v1alpha1.GenerateGender
+	57,  // 47: mgmt.v1alpha1.TransformerConfig.generate_int64_phone_number_config:type_name -> mgmt.v1alpha1.GenerateInt64PhoneNumber
+	58,  // 48: mgmt.v1alpha1.TransformerConfig.generate_int64_config:type_name -> mgmt.v1alpha1.GenerateInt64
+	59,  // 49: mgmt.v1alpha1.TransformerConfig.generate_last_name_config:type_name -> mgmt.v1alpha1.GenerateLastName
+	60,  // 50: mgmt.v1alpha1.TransformerConfig.generate_sha256hash_config:type_name -> mgmt.v1alpha1.GenerateSha256Hash
+	61,  // 51: mgmt.v1alpha1.TransformerConfig.generate_ssn_config:type_name -> mgmt.v1alpha1.GenerateSSN
+	62,  // 52: mgmt.v1alpha1.TransformerConfig.generate_state_config:type_name -> mgmt.v1alpha1.GenerateState
+	63,  // 53: mgmt.v1alpha1.TransformerConfig.generate_street_address_config:type_name -> mgmt.v1alpha1.GenerateStreetAddress
+	64,  // 54: mgmt.v1alpha1.TransformerConfig.generate_string_phone_number_config:type_name -> mgmt.v1alpha1.GenerateStringPhoneNumber
+	65,  // 55: mgmt.v1alpha1.TransformerConfig.generate_string_config:type_name -> mgmt.v1alpha1.GenerateString
+	66,  // 56: mgmt.v1alpha1.TransformerConfig.generate_unixtimestamp_config:type_name -> mgmt.v1alpha1.GenerateUnixTimestamp
+	67,  // 57: mgmt.v1alpha1.TransformerConfig.generate_username_config:type_name -> mgmt.v1alpha1.GenerateUsername
+	68,  // 58: mgmt.v1alpha1.TransformerConfig.generate_utctimestamp_config:type_name -> mgmt.v1alpha1.GenerateUtcTimestamp
+	69,  // 59: mgmt.v1alpha1.TransformerConfig.generate_uuid_config:type_name -> mgmt.v1alpha1.GenerateUuid
+	70,  // 60: mgmt.v1alpha1.TransformerConfig.generate_zipcode_config:type_name -> mgmt.v1alpha1.GenerateZipcode
+	71,  // 61: mgmt.v1alpha1.TransformerConfig.transform_e164_phone_number_config:type_name -> mgmt.v1alpha1.TransformE164PhoneNumber
+	72,  // 62: mgmt.v1alpha1.TransformerConfig.transform_first_name_config:type_name -> mgmt.v1alpha1.TransformFirstName
+	73,  // 63: mgmt.v1alpha1.TransformerConfig.transform_float64_config:type_name -> mgmt.v1alpha1.TransformFloat64
+	74,  // 64: mgmt.v1alpha1.TransformerConfig.transform_full_name_config:type_name -> mgmt.v1alpha1.TransformFullName
+	75,  // 65: mgmt.v1alpha1.TransformerConfig.transform_int64_phone_number_config:type_name -> mgmt.v1alpha1.TransformInt64PhoneNumber
+	76,  // 66: mgmt.v1alpha1.TransformerConfig.transform_int64_config:type_name -> mgmt.v1alpha1.TransformInt64
+	77,  // 67: mgmt.v1alpha1.TransformerConfig.transform_last_name_config:type_name -> mgmt.v1alpha1.TransformLastName
+	78,  // 68: mgmt.v1alpha1.TransformerConfig.transform_phone_number_config:type_name -> mgmt.v1alpha1.TransformPhoneNumber
+	79,  // 69: mgmt.v1alpha1.TransformerConfig.transform_string_config:type_name -> mgmt.v1alpha1.TransformString
+	80,  // 70: mgmt.v1alpha1.TransformerConfig.passthrough_config:type_name -> mgmt.v1alpha1.Passthrough
+	81,  // 71: mgmt.v1alpha1.TransformerConfig.nullconfig:type_name -> mgmt.v1alpha1.Null
+	83,  // 72: mgmt.v1alpha1.TransformerConfig.user_defined_transformer_config:type_name -> mgmt.v1alpha1.UserDefinedTransformerConfig
+	50,  // 73: mgmt.v1alpha1.TransformerConfig.generate_default_config:type_name -> mgmt.v1alpha1.GenerateDefault
+	82,  // 74: mgmt.v1alpha1.TransformerConfig.transform_javascript_config:type_name -> mgmt.v1alpha1.TransformJavascript
+	90,  // 75: mgmt.v1alpha1.TransformerConfig.generate_categorical_config:type_name -> mgmt.v1alpha1.GenerateCategorical
+	91,  // 76: mgmt.v1alpha1.TransformerConfig.transform_character_scramble_config:type_name -> mgmt.v1alpha1.TransformCharacterScramble
+	92,  // 77: mgmt.v1alpha1.TransformerConfig.generate_javascript_config:type_name -> mgmt.v1alpha1.GenerateJavascript
+	95,  // 78: mgmt.v1alpha1.TransformerConfig.generate_country_config:type_name -> mgmt.v1alpha1.GenerateCountry
+	42,  // 79: mgmt.v1alpha1.TransformerConfig.transform_pii_text_config:type_name -> mgmt.v1alpha1.TransformPiiText
+	98,  // 80: mgmt.v1alpha1.TransformerConfig.generate_business_name_config:type_name -> mgmt.v1alpha1.GenerateBusinessName
+	99,  // 81: mgmt.v1alpha1.TransformerConfig.generate_ip_address_config:type_name -> mgmt.v1alpha1.GenerateIpAddress
+	100, // 82: mgmt.v1alpha1.TransformerConfig.transform_uuid_config:type_name -> mgmt.v1alpha1.TransformUuid
+	41,  // 83: mgmt.v1alpha1.TransformerConfig.transform_scramble_identity_config:type_name -> mgmt.v1alpha1.TransformScrambleIdentity
+	44,  // 84: mgmt.v1alpha1.TransformPiiText.default_anonymizer:type_name -> mgmt.v1alpha1.PiiAnonymizer
+	43,  // 85: mgmt.v1alpha1.TransformPiiText.deny_recognizers:type_name -> mgmt.v1alpha1.PiiDenyRecognizer
+	101, // 86: mgmt.v1alpha1.TransformPiiText.entity_anonymizers:type_name -> mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
+	102, // 87: mgmt.v1alpha1.PiiAnonymizer.replace:type_name -> mgmt.v1alpha1.PiiAnonymizer.Replace
+	103, // 88: mgmt.v1alpha1.PiiAnonymizer.redact:type_name -> mgmt.v1alpha1.PiiAnonymizer.Redact
+	104, // 89: mgmt.v1alpha1.PiiAnonymizer.mask:type_name -> mgmt.v1alpha1.PiiAnonymizer.Mask
+	105, // 90: mgmt.v1alpha1.PiiAnonymizer.hash:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash
+	106, // 91: mgmt.v1alpha1.PiiAnonymizer.transform:type_name -> mgmt.v1alpha1.PiiAnonymizer.Transform
+	6,   // 92: mgmt.v1alpha1.GenerateEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
+	6,   // 93: mgmt.v1alpha1.TransformEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
+	7,   // 94: mgmt.v1alpha1.TransformEmail.invalid_email_action:type_name -> mgmt.v1alpha1.InvalidEmailAction
+	87,  // 95: mgmt.v1alpha1.TryJavascriptRulesRequest.rules:type_name -> mgmt.v1alpha1.JavascriptRule
+	40,  // 96: mgmt.v1alpha1.JavascriptRule.transformer:type_name -> mgmt.v1alpha1.TransformerConfig
+	89,  // 97: mgmt.v1alpha1.TryJavascriptRulesResponse.failure:type_name -> mgmt.v1alpha1.JavascriptRuleFailure
+	8,   // 98: mgmt.v1alpha1.GenerateIpAddress.ip_type:type_name -> mgmt.v1alpha1.GenerateIpAddressType
+	44,  // 99: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry.value:type_name -> mgmt.v1alpha1.PiiAnonymizer
+	9,   // 100: mgmt.v1alpha1.PiiAnonymizer.Hash.algo:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
+	40,  // 101: mgmt.v1alpha1.PiiAnonymizer.Transform.config:type_name -> mgmt.v1alpha1.TransformerConfig
+	10,  // 102: mgmt.v1alpha1.TransformersService.GetSystemTransformers:input_type -> mgmt.v1alpha1.GetSystemTransformersRequest
+	12,  // 103: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:input_type -> mgmt.v1alpha1.GetSystemTransformerBySourceRequest
+	14,  // 104: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:input_type -> mgmt.v1alpha1.GetUserDefinedTransformersRequest
+	16,  // 105: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:input_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
+	18,  // 106: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:input_type -> mgmt.v1alpha1.CreateUserDefinedTransformerRequest
+	20,  // 107: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:input_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
+	22,  // 108: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:input_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
+	24,  // 109: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:input_type -> mgmt.v1alpha1.IsTransformerNameAvailableRequest
+	84,  // 110: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:input_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
+	86,  // 111: mgmt.v1alpha1.TransformersService.TryJavascriptRules:input_type -> mgmt.v1alpha1.TryJavascriptRulesRequest
+	93,  // 112: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:input_type -> mgmt.v1alpha1.ValidateUserRegexCodeRequest
+	96,  // 113: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:input_type -> mgmt.v1alpha1.GetTransformPiiEntitiesRequest
+	29,  // 114: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:input_type -> mgmt.v1alpha1.GetTransformerSuggestionsRequest
+	34,  // 115: mgmt.v1alpha1.TransformersService.GetTransformerUsage:input_type -> mgmt.v1alpha1.GetTransformerUsageRequest
+	11,  // 116: mgmt.v1alpha1.TransformersService.GetSystemTransformers:output_type -> mgmt.v1alpha1.GetSystemTransformersResponse
+	13,  // 117: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:output_type -> mgmt.v1alpha1.GetSystemTransformerBySourceResponse
+	15,  // 118: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:output_type -> mgmt.v1alpha1.GetUserDefinedTransformersResponse
+	17,  // 119: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:output_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
+	19,  // 120: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:output_type -> mgmt.v1alpha1.CreateUserDefinedTransformerResponse
+	21,  // 121: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:output_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
+	23,  // 122: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:output_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
+	25,  // 123: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:output_type -> mgmt.v1alpha1.IsTransformerNameAvailableResponse
+	85,  // 124: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:output_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
+	88,  // 125: mgmt.v1alpha1.TransformersService.TryJavascriptRules:output_type -> mgmt.v1alpha1.TryJavascriptRulesResponse
+	94,  // 126: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:output_type -> mgmt.v1alpha1.ValidateUserRegexCodeResponse
+	97,  // 127: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:output_type -> mgmt.v1alpha1.GetTransformPiiEntitiesResponse
+	30,  // 128: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:output_type -> mgmt.v1alpha1.GetTransformerSuggestionsResponse
+	35,  // 129: mgmt.v1alpha1.TransformersService.GetTransformerUsage:output_type -> mgmt.v1alpha1.GetTransformerUsageResponse
+	116, // [116:130] is the sub-list for method output_type
+	102, // [102:116] is the sub-list for method input_type
+	102, // [102:102] is the sub-list for extension type_name
+	102, // [102:102] is the sub-list for extension extendee
+	0,   // [0:102] is the sub-list for field type_name
 }
 
 func init() { file_mgmt_v1alpha1_transformer_proto_init() }
@@ -6179,7 +7402,13 @@ func file_mgmt_v1alpha1_transformer_proto_init() {
 		return
 	}
 	file_mgmt_v1alpha1_permission_proto_init()
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[17].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[18].OneofWrappers = []any{
+		(*TransformerRef_SystemSource)(nil),
+		(*TransformerRef_UserDefinedTransformerId)(nil),
+	}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[19].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[30].OneofWrappers = []any{
 		(*TransformerConfig_GenerateEmailConfig)(nil),
 		(*TransformerConfig_TransformEmailConfig)(nil),
 		(*TransformerConfig_GenerateBoolConfig)(nil),
@@ -6229,48 +7458,48 @@ func file_mgmt_v1alpha1_transformer_proto_init() {
 		(*TransformerConfig_TransformUuidConfig)(nil),
 		(*TransformerConfig_TransformScrambleIdentityConfig)(nil),
 	}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[20].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[22].OneofWrappers = []any{
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[32].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[34].OneofWrappers = []any{
 		(*PiiAnonymizer_Replace_)(nil),
 		(*PiiAnonymizer_Redact_)(nil),
 		(*PiiAnonymizer_Mask_)(nil),
 		(*PiiAnonymizer_Hash_)(nil),
 		(*PiiAnonymizer_Transform_)(nil),
 	}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[23].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[24].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[26].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[29].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[31].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[34].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[35].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[36].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[40].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[42].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[38].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[41].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[43].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[47].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[49].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[50].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[51].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[46].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[48].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[52].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[53].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[54].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[55].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[56].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[57].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[59].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[61].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[62].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[63].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[64].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[65].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[66].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[67].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[68].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[69].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[73].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[77].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[80].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[82].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[83].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[81].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[85].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[89].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[92].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[94].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[95].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mgmt_v1alpha1_transformer_proto_rawDesc), len(file_mgmt_v1alpha1_transformer_proto_rawDesc)),
-			NumEnums:      7,
-			NumMessages:   85,
+			NumEnums:      10,
+			NumMessages:   97,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

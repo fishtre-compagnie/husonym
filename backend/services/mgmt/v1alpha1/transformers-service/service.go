@@ -13,6 +13,8 @@ type Service struct {
 	entityclient   presidio.EntityLister
 	userdataclient userdata.Interface
 	license        license.EEInterface
+	// schemas reads the schemas of tables for the suggestions; nil until UseSchemaSource.
+	schemas SchemaSource
 }
 
 type Config struct {

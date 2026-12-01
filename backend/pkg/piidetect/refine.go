@@ -53,15 +53,12 @@ func RefinePersonCategory(values []string) (string, mgmtv1alpha1.TransformerSour
 	}
 	// Majorité de valeurs en plusieurs mots : nom complet.
 	if multi > single {
-		return "person_full_name",
-			mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME
+		return "person_full_name", suggestionFor("", "person_full_name")
 	}
 	if single == 0 {
-		return "person_full_name",
-			mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME
+		return "person_full_name", suggestionFor("", "person_full_name")
 	}
-	return "person_first_name",
-		mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FIRST_NAME
+	return "person_first_name", suggestionFor("", "person_first_name")
 }
 
 // RefineLocationCategory distingue une adresse postale d'un nom de ville.
@@ -84,10 +81,9 @@ func RefineLocationCategory(values []string) (string, mgmtv1alpha1.TransformerSo
 		}
 	}
 	if total > 0 && addressLike*2 > total {
-		return "street_address",
-			mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_ADDRESS
+		return "street_address", suggestionFor("", "street_address")
 	}
-	return "city", mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CITY
+	return "city", suggestionFor("", "city")
 }
 
 // RefineByValues applique l'affinage adapté à la catégorie, s'il en existe un.
@@ -106,10 +102,10 @@ func RefineByValues(
 	switch category {
 	case "person_full_name", "person_first_name", "person_last_name":
 		refined, transformer = RefinePersonCategory(values)
-		ofEntity = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_FULL_NAME
+		ofEntity = suggestionFor("", "person_full_name")
 	case "city":
 		refined, transformer = RefineLocationCategory(values)
-		ofEntity = mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CITY
+		ofEntity = suggestionFor("", "city")
 	default:
 		return category, suggested
 	}

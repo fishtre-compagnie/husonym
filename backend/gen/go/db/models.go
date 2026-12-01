@@ -275,6 +275,10 @@ type HusonymApiTransformer struct {
 	CreatedByID       pgtype.UUID
 	UpdatedByID       pgtype.UUID
 	Source            int32
+	Labels            []string
+	SuggestCategories []string
+	SuggestLocale     pgtype.Text
+	SuggestGuarantees []string
 }
 
 // Stores the usage report of each day, as prepared

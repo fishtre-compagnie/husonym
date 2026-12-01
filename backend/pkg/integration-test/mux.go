@@ -413,6 +413,7 @@ func (s *HusonymApiTestClient) setupMux(
 		},
 		v1alpha1_connectiondataservice.NewScanResults(husonymDb),
 	)
+	transformerService.UseSchemaSource(connectionDataService)
 
 	accountHookService := v1alpha1_accounthookservice.New(
 		hooks.NewAccountService(husonymDb, userclient, userdata.WorkerOnly{IsAuthEnabled: isAuthEnabled}),

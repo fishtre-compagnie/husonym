@@ -9,9 +9,12 @@ SELECT * from husonym_api.transformers WHERE id = $1;
 
 -- name: CreateUserDefinedTransformer :one
 INSERT INTO husonym_api.transformers (
-  name, description, source, account_id, transformer_config, created_by_id, updated_by_id
+  name, description, source, account_id, transformer_config, created_by_id, updated_by_id,
+  labels, suggest_categories, suggest_locale, suggest_guarantees
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7
+  $1, $2, $3, $4, $5, $6, $7,
+  COALESCE(sqlc.arg('labels')::text[], '{}'), COALESCE(sqlc.arg('suggestCategories')::text[], '{}'), sqlc.narg('suggestLocale'),
+  COALESCE(sqlc.arg('suggestGuarantees')::text[], '{}')
 )
 RETURNING *;
 
@@ -25,7 +28,11 @@ SET
   name = $1,
   description = $2,
   transformer_config = $3,
-  updated_by_id = $4
+  updated_by_id = $4,
+  labels = COALESCE(sqlc.arg('labels')::text[], '{}'),
+  suggest_categories = COALESCE(sqlc.arg('suggestCategories')::text[], '{}'),
+  suggest_locale = sqlc.narg('suggestLocale'),
+  suggest_guarantees = COALESCE(sqlc.arg('suggestGuarantees')::text[], '{}')
 WHERE id = $5
 RETURNING *;
 
