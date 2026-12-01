@@ -211,7 +211,7 @@ func (s *Service) modelCheck(
 			Detail: fmt.Sprintf("The model %q answers with this key.", model),
 		}
 	}
-	listed := len(models) == 0 || slices.Contains(models, model)
+	listed := len(models) == 0 || slices.Contains(models, model) || slices.Contains(models, "models/"+model)
 	var status *aiprovider.StatusError
 	if errors.As(err, &status) {
 		switch {
@@ -227,6 +227,11 @@ func (s *Service) modelCheck(
 			if !listed {
 				remedy = "Check the spelling of the model, as the provider names it."
 			}
+			// A provider may list a model it no longer runs for this key: the others are named
+			// either way.
+			remedy += modelsHint(slices.DeleteFunc(slices.Clone(models), func(m string) bool {
+				return m == model || m == "models/"+model
+			}), model)
 			return &mgmtv1alpha1.SettingCheck{
 				Check:  checkAiModel,
 				Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
@@ -240,6 +245,32 @@ func (s *Service) modelCheck(
 		Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_WARNING,
 		Detail: fmt.Sprintf("The model %q could not be tried: %s", model, err),
 	}
+}
+
+// modelsHint names models the key may call, the ones closest to the name typed first, so
+// that a wrong name can be fixed without leaving the page.
+func modelsHint(models []string, typed string) string {
+	if len(models) == 0 {
+		return ""
+	}
+	stem := strings.ToLower(typed)
+	if i := strings.IndexAny(stem, "-_:./"); i > 0 {
+		stem = stem[:i]
+	}
+	near, others := []string{}, []string{}
+	for _, m := range models {
+		if strings.Contains(strings.ToLower(m), stem) {
+			near = append(near, m)
+		} else {
+			others = append(others, m)
+		}
+	}
+	const shown = 8
+	names := append(near, others...)
+	if len(names) > shown {
+		names = names[:shown]
+	}
+	return fmt.Sprintf(" Models this key may call include: %s.", strings.Join(names, ", "))
 }
 
 func hasBlocking(checks []*mgmtv1alpha1.SettingCheck) bool {
