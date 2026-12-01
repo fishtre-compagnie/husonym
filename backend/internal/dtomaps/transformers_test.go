@@ -30,6 +30,13 @@ func Test_ToUserDefinedTransformerDto_LabelsAndSuggestFor(t *testing.T) {
 	require.Equal(t, []mgmtv1alpha1.TransformerGuarantee{
 		mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_DETERMINISTIC,
 	}, dto.GetSuggestFor().GetGuarantees())
+	// Its capabilities are the ones the suggestions rank it with: what it declares in place of
+	// the American first names of its system transformer.
+	require.Equal(t, []string{"person_first_name"}, dto.GetCapabilities().GetCategories())
+	require.Equal(t, "fr", dto.GetCapabilities().GetLocale())
+	require.Equal(t, []mgmtv1alpha1.TransformerGuarantee{
+		mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_DETERMINISTIC,
+	}, dto.GetCapabilities().GetGuarantees())
 
 	// A transformer that names no category declares nothing.
 	row.SuggestCategories = []string{}
@@ -37,4 +44,8 @@ func Test_ToUserDefinedTransformerDto_LabelsAndSuggestFor(t *testing.T) {
 	require.NoError(t, err)
 	require.Nil(t, dto.GetSuggestFor())
 	require.NotNil(t, dto.GetLabels())
+	// It has the capabilities of its system transformer.
+	require.Equal(t, []string{"person_first_name"}, dto.GetCapabilities().GetCategories())
+	require.Equal(t, "en-US", dto.GetCapabilities().GetLocale())
+	require.Empty(t, dto.GetCapabilities().GetGuarantees())
 }

@@ -5,6 +5,7 @@ import (
 
 	db_queries "github.com/fishtre-compagnie/husonym/backend/gen/go/db"
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
+	"github.com/fishtre-compagnie/husonym/backend/pkg/transformercaps"
 	"github.com/fishtre-compagnie/husonym/internal/husonymdb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -28,7 +29,7 @@ func ToUserDefinedTransformerDto(
 	if err != nil {
 		return nil, err
 	}
-	return &mgmtv1alpha1.UserDefinedTransformer{
+	out := &mgmtv1alpha1.UserDefinedTransformer{
 		Id:          husonymdb.UUIDString(input.ID),
 		Name:        input.Name,
 		Description: input.Description,
@@ -40,7 +41,9 @@ func ToUserDefinedTransformerDto(
 		AccountId:   husonymdb.UUIDString(input.AccountID),
 		Labels:      append([]string{}, input.Labels...),
 		SuggestFor:  toSuggestForDto(input),
-	}, nil
+	}
+	out.Capabilities = transformercaps.UserDefinedCapabilities(out)
+	return out, nil
 }
 
 // toSuggestForDto reads what a user-defined transformer declares it is made for; nil when it

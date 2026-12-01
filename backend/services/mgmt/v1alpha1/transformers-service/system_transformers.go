@@ -5,6 +5,7 @@ import (
 
 	"connectrpc.com/connect"
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
+	"github.com/fishtre-compagnie/husonym/backend/pkg/transformercaps"
 	husonymerrors "github.com/fishtre-compagnie/husonym/internal/errors"
 	"github.com/fishtre-compagnie/husonym/internal/license"
 	"github.com/fishtre-compagnie/husonym/internal/transformers/catalog"
@@ -14,9 +15,8 @@ func (s *Service) GetSystemTransformers(
 	ctx context.Context,
 	req *connect.Request[mgmtv1alpha1.GetSystemTransformersRequest],
 ) (*connect.Response[mgmtv1alpha1.GetSystemTransformersResponse], error) {
-	systemTransformers := s.getSystemTransformers()
 	return connect.NewResponse(&mgmtv1alpha1.GetSystemTransformersResponse{
-		Transformers: systemTransformers,
+		Transformers: transformercaps.WithCapabilities(s.getSystemTransformers()),
 	}), nil
 }
 
@@ -33,7 +33,7 @@ func (s *Service) GetSystemTransformerBySource(
 		)
 	}
 	return connect.NewResponse(&mgmtv1alpha1.GetSystemTransformerBySourceResponse{
-		Transformer: transformer,
+		Transformer: transformercaps.SystemWithCapabilities(transformer),
 	}), nil
 }
 

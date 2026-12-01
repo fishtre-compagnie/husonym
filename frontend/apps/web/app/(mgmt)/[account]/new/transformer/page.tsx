@@ -49,6 +49,15 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { CreateUserDefinedTransformerFormValues } from '../../../../../yup-validations/transformer-validations';
 import { constructDocsLink } from '../../transformers/EditTransformerOptions';
+import {
+  EMPTY_SUGGEST_FOR,
+  isJavascriptSource,
+  toLabelsRequest,
+  toSuggestForForm,
+  toSuggestForRequest,
+} from './TransformerForms/declaration';
+import LabelsInput from './TransformerForms/LabelsInput';
+import SuggestForFields from './TransformerForms/SuggestForFields';
 import TransformerForm from './TransformerForms/TransformerForm';
 
 function getTransformerSource(sourceStr: string): TransformerSource {
@@ -61,6 +70,7 @@ function getTransformerSource(sourceStr: string): TransformerSource {
 
 export default function NewTransformer(): ReactElement {
   const tNew = useTranslations('connections.newTransformer');
+  const tLabels = useTranslations('connections.transformers.labelsField');
   const { account } = useAccount();
   const { allowed } = useLicenseFeature('custom_transformers');
 
@@ -69,7 +79,27 @@ export default function NewTransformer(): ReactElement {
   );
   const transformers = data?.transformers ?? [];
 
-  const sourceIdToCloneQueryParam = useSearchParams().get('transformer');
+  const searchParams = useSearchParams();
+  const sourceIdToCloneQueryParam = searchParams.get('transformer');
+  // A user-defined transformer to clone: the new one starts as a copy of it.
+  const udtIdToClone = searchParams.get('from') ?? '';
+  const { data: udtToCloneData, isLoading: isUdtToCloneLoading } = useQuery(
+    TransformersService.method.getUserDefinedTransformerById,
+    { transformerId: udtIdToClone },
+    { enabled: !!udtIdToClone }
+  );
+  const { data: udtsData } = useQuery(
+    TransformersService.method.getUserDefinedTransformers,
+    { accountId: account?.id ?? '' },
+    { enabled: !!account?.id }
+  );
+  const existingLabels = useMemo(
+    () =>
+      [
+        ...new Set((udtsData?.transformers ?? []).flatMap((t) => t.labels)),
+      ].sort(),
+    [udtsData]
+  );
   const transformerSource = getTransformerSource(
     sourceIdToCloneQueryParam ?? TransformerSource.GENERATE_BOOL.toString()
   );
@@ -97,6 +127,8 @@ export default function NewTransformer(): ReactElement {
         })
       ),
       description: '',
+      labels: [],
+      suggestFor: EMPTY_SUGGEST_FOR,
     },
     context: {
       accountId: account?.id ?? '',
@@ -125,6 +157,12 @@ export default function NewTransformer(): ReactElement {
         transformerConfig: convertTransformerConfigSchemaToTransformerConfig(
           values.config
         ),
+        labels: toLabelsRequest(values.labels),
+        // Only a JavaScript transformer says when to suggest it; another is suggested as
+        // the system transformer it is made from.
+        suggestFor: isJavascriptSource(values.source)
+          ? toSuggestForRequest(values.suggestFor)
+          : undefined,
       });
       toast.success(tNew('created'));
       if (transformer.transformer?.id) {
@@ -171,6 +209,33 @@ export default function NewTransformer(): ReactElement {
       shouldValidate: false,
     });
   }, [isLoading, sourceIdToCloneQueryParam]);
+
+  // Cloning a user-defined transformer copies everything of it but its name, which has to
+  // be new.
+  useEffect(() => {
+    const from = udtToCloneData?.transformer;
+    if (isUdtToCloneLoading || !from) {
+      return;
+    }
+    const options = {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: false,
+    };
+    form.setValue('source', from.source, options);
+    form.setValue(
+      'config',
+      convertTransformerConfigToForm(from.config),
+      options
+    );
+    form.setValue('description', from.description, options);
+    form.setValue('labels', [...from.labels], options);
+    form.setValue('suggestFor', toSuggestForForm(from.suggestFor), options);
+    form.setValue('name', `${from.name}-copy`.slice(0, 100), {
+      ...options,
+      shouldValidate: true,
+    });
+  }, [isUdtToCloneLoading, udtToCloneData, form]);
 
   return (
     <PageBody className="max-w-[1320px]">
@@ -286,6 +351,40 @@ export default function NewTransformer(): ReactElement {
                   )}
                 />
               </div>
+              <FormField
+                control={form.control}
+                name="labels"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{tLabels('label')}</FormLabel>
+                    <FormDescription>{tLabels('description')}</FormDescription>
+                    <FormControl>
+                      <LabelsInput
+                        value={field.value ?? []}
+                        onChange={field.onChange}
+                        suggestions={existingLabels}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {isJavascriptSource(formSource) && (
+                <FormField
+                  control={form.control}
+                  name="suggestFor"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <SuggestForFields
+                          value={field.value ?? EMPTY_SUGGEST_FOR}
+                          onChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
           )}
           <div>

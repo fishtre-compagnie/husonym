@@ -963,6 +963,13 @@ components:
           items:
             $ref: '#/components/schemas/mgmt.v1alpha1.SupportedJobType'
           title: supported_job_types
+        capabilities:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerCapabilities'
+          title: capabilities
+          description: |-
+            What the transformer is capable of under the config it starts with. Unset for a
+             transformer the suggestions do not know.
       title: SystemTransformer
       additionalProperties: false
       description: |-
@@ -1214,6 +1221,32 @@ components:
       type: object
       title: TransformUuid
       additionalProperties: false
+    mgmt.v1alpha1.TransformerCapabilities:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+          title: categories
+          description: |-
+            The data categories it writes a realistic value for, as the PII detection names them:
+             email, phone_number, person_first_name... Empty, it writes any value of its data types.
+        locale:
+          type: string
+          title: locale
+          description: |-
+            The locale of the values it writes, as a BCP 47 tag: en-US, fr. Empty when its values
+             carry no language.
+        guarantees:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.TransformerGuarantee'
+          title: guarantees
+          description: What it guarantees of the values it writes.
+      title: TransformerCapabilities
+      additionalProperties: false
+      description: What a transformer is capable of, as the suggestions rank it.
     mgmt.v1alpha1.TransformerColumnRef:
       type: object
       properties:
@@ -2276,6 +2309,15 @@ components:
           description: |-
             What the transformer is made for, for the suggestions. Unset, it is suggested as the
              system transformer it is made from.
+        capabilities:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerCapabilities'
+          title: capabilities
+          description: |-
+            What the transformer does, as the suggestions see it: the capabilities of the system
+             transformer it is made from under its config, with what it declares it is made for in
+             place of the categories and the locale, and the guarantees it declares on top. Unset when
+             its system transformer has none.
       title: UserDefinedTransformer
       additionalProperties: false
     mgmt.v1alpha1.UserDefinedTransformerConfig:

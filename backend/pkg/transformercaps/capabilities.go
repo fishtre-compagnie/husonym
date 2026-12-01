@@ -13,6 +13,7 @@ package transformercaps
 
 import (
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
+	"google.golang.org/protobuf/proto"
 )
 
 // Capability is what a transformer does with the column it is mapped on, under a config.
@@ -310,4 +311,66 @@ var categoriesWithCheckDigit = map[string]bool{
 // HasCheckDigit says whether the values of a category carry a check digit.
 func HasCheckDigit(category string) bool {
 	return categoriesWithCheckDigit[category]
+}
+
+// Guarantees lists what the capability guarantees of the values it writes, in the order of
+// the TransformerGuarantee enum.
+func (c *Capability) Guarantees() []mgmtv1alpha1.TransformerGuarantee {
+	var out []mgmtv1alpha1.TransformerGuarantee
+	if c.KeepsFormat {
+		out = append(out, mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_KEEPS_FORMAT)
+	}
+	if c.KeepsLength {
+		out = append(out, mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_KEEPS_LENGTH)
+	}
+	if c.Unique {
+		out = append(out, mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_UNIQUE)
+	}
+	if c.Deterministic {
+		out = append(out, mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_DETERMINISTIC)
+	}
+	if c.ValidCheckDigit {
+		out = append(out, mgmtv1alpha1.TransformerGuarantee_TRANSFORMER_GUARANTEE_VALID_CHECK_DIGIT)
+	}
+	return out
+}
+
+// ToDto is the capability as the API shows it.
+func (c *Capability) ToDto() *mgmtv1alpha1.TransformerCapabilities {
+	return &mgmtv1alpha1.TransformerCapabilities{
+		Categories: append([]string{}, c.Categories...),
+		Locale:     c.Locale,
+		Guarantees: c.Guarantees(),
+	}
+}
+
+// WithCapabilities returns copies of the system transformers, each with its capabilities
+// under the config it carries. The transformers given are left as they are: the catalogue
+// shares them.
+func WithCapabilities(transformers []*mgmtv1alpha1.SystemTransformer) []*mgmtv1alpha1.SystemTransformer {
+	out := make([]*mgmtv1alpha1.SystemTransformer, 0, len(transformers))
+	for _, transformer := range transformers {
+		out = append(out, SystemWithCapabilities(transformer))
+	}
+	return out
+}
+
+// SystemWithCapabilities returns a copy of a system transformer with its capabilities under
+// the config it carries; unset for a transformer that has none.
+func SystemWithCapabilities(transformer *mgmtv1alpha1.SystemTransformer) *mgmtv1alpha1.SystemTransformer {
+	clone := proto.Clone(transformer).(*mgmtv1alpha1.SystemTransformer)
+	if capability, ok := ForConfig(transformer.GetSource(), transformer.GetConfig()); ok {
+		clone.Capabilities = capability.ToDto()
+	}
+	return clone
+}
+
+// UserDefinedCapabilities is what a user-defined transformer is capable of, as the ranking
+// sees it (see UserDefinedCandidate); nil when its system transformer has no capability.
+func UserDefinedCapabilities(transformer *mgmtv1alpha1.UserDefinedTransformer) *mgmtv1alpha1.TransformerCapabilities {
+	candidate, ok := UserDefinedCandidate(transformer)
+	if !ok {
+		return nil
+	}
+	return candidate.Capability.ToDto()
 }

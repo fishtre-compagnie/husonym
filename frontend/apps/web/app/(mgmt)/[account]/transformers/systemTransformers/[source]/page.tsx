@@ -160,7 +160,7 @@ export default function ViewSystemTransformers(props: PageProps): ReactElement {
             />
           </div>
           <div className="flex flex-row justify-start pt-10">
-            <NextLink href={`/${account?.name}/transformers?tab=system`}>
+            <NextLink href={`/${account?.name}/transformers`}>
               <Button type="button">{t('back')}</Button>
             </NextLink>
           </div>

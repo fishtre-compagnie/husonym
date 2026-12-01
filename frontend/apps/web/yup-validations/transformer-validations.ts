@@ -540,11 +540,30 @@ const transformerNameSchema = Yup.string()
     }
   );
 
+// The labels of a user-defined transformer, as the API takes them: trimmed, at most 50
+// characters each, at most 20, each once (the input keeps them so).
+const transformerLabelsSchema = Yup.array()
+  .of(Yup.string().trim().min(1).max(50).required())
+  .max(20)
+  .required()
+  .default([]);
+
+// What a user-defined transformer declares it is made for. With no category it declares
+// nothing, and the language and the guarantees are not sent.
+const transformerSuggestForSchema = Yup.object({
+  categories: Yup.array().of(Yup.string().required()).required().default([]),
+  // A BCP 47 locale; empty for every language.
+  locale: Yup.string().default(''),
+  guarantees: Yup.array().of(Yup.number().required()).required().default([]),
+});
+
 export const CreateUserDefinedTransformerFormValues = Yup.object({
   name: transformerNameSchema,
   source: Yup.number(),
   description: Yup.string().required('Description is a required field.'),
   config: TransformerConfigFormValue,
+  labels: transformerLabelsSchema,
+  suggestFor: transformerSuggestForSchema,
 });
 
 export type CreateUserDefinedTransformerFormValues = Yup.InferType<
@@ -573,6 +592,8 @@ export const UpdateUserDefinedTransformerFormValues = Yup.object({
   id: Yup.string(),
   description: Yup.string().required('The Description is required.'),
   config: TransformerConfigFormValue,
+  labels: transformerLabelsSchema,
+  suggestFor: transformerSuggestForSchema,
 });
 
 export type UpdateUserDefinedTransformerFormValues = Yup.InferType<
