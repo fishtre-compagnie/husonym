@@ -34,6 +34,10 @@ serviceAccount:
 husonymEnv:
 
 # Currently does not do anything but will eventaully allow emitting otel metrics and traces
+aiProvider:
+  # -- Let an account's AI provider be reached over plain http or at a private address, for a model served on the deployment's own network (Ollama, vLLM). By default it must be https, at an address on the internet.
+  allowPrivate: false
+
 otel:
   # -- whether or not to enable open telemetry settings
   enabled: false
