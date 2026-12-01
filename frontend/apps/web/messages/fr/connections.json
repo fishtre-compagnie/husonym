@@ -325,6 +325,10 @@
       "form": {
         "updated": "Transformer mis à jour.",
         "updateError": "Impossible de mettre à jour le transformer",
+        "changeInUse": {
+          "title": "{count, plural, one {Utilisé dans # job} other {Utilisé dans # jobs}} : ses valeurs vont changer",
+          "body": "Modifier le code ou les paramètres change ce que ce transformer écrit. Les prochaines exécutions de {jobs} ne retrouveront pas les mêmes valeurs qu'avant : les données déjà anonymisées ne correspondront plus."
+        },
         "sourceLabel": "Transformer source",
         "sourceDescription": "Le transformer système d'origine.",
         "nameLabel": "Nom",
@@ -512,6 +516,7 @@
           "verified": "✓ Vérifié : le code fait ce qu'il annonce.",
           "notVerified": "✕ Le code ne fait pas ce qu'il annonce.",
           "checks": {
+            "noRandomness": "Le code utilise l'horloge ou du hasard : une même valeur ne ressortirait pas pareille d'une exécution à l'autre.",
             "runs": "Le code échoue sur certaines valeurs.",
             "changesValue": "Une valeur ressort inchangée : elle resterait en clair.",
             "keepsNull": "Une valeur nulle ne ressort pas comme la colonne l'attend.",
@@ -520,6 +525,7 @@
             "keepsLength": "La longueur de la valeur n'est pas gardée.",
             "unique": "Deux valeurs différentes donnent le même résultat.",
             "maxLength": "Un résultat dépasse la longueur de la colonne.",
+            "spread": "Les résultats se concentrent sur trop peu de valeurs : une grande table se retrouverait dans une poignée d'entre elles.",
             "other": "Le code ne fait pas ce qu'il annonce."
           },
           "showCode": "Voir le code",

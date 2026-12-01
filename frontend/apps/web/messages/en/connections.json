@@ -325,6 +325,10 @@
       "form": {
         "updated": "Successfully updated transformer!",
         "updateError": "Unable to update transformer",
+        "changeInUse": {
+          "title": "{count, plural, one {Used in # job} other {Used in # jobs}}: its values will change",
+          "body": "Changing the code or the options changes what this transformer writes. The next runs of {jobs} will not find the values they wrote before: data already anonymized will no longer match."
+        },
         "sourceLabel": "Source Transformer",
         "sourceDescription": "The system transformer source.",
         "nameLabel": "Name",
@@ -512,6 +516,7 @@
           "verified": "✓ Verified: the code does what it declares.",
           "notVerified": "✕ The code does not do what it declares.",
           "checks": {
+            "noRandomness": "The code uses the clock or randomness: a value would not come out the same from one run to the next.",
             "runs": "The code fails on some values.",
             "changesValue": "A value comes out unchanged: it would be left in clear.",
             "keepsNull": "A null value does not come out the way the column expects.",
@@ -520,6 +525,7 @@
             "keepsLength": "The length of the value is not kept.",
             "unique": "Two different values give the same result.",
             "maxLength": "A result is longer than the column holds.",
+            "spread": "The results gather on too few values: a large table would end up in a handful of them.",
             "other": "The code does not do what it declares."
           },
           "showCode": "Show the code",

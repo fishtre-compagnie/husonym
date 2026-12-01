@@ -12,6 +12,7 @@ import TransformerForm from '@/app/(mgmt)/[account]/new/transformer/TransformerF
 import LicenseFeatureNotice from '@/components/LicenseFeatureNotice';
 import LearnMoreLink from '@/components/labels/LearnMoreLink';
 import { useAccount } from '@/components/providers/account-provider';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -36,7 +37,7 @@ import { yupResolver } from '@/util/yup-form-resolver';
 import { TransformersService, UserDefinedTransformer } from '@husonym/sdk';
 import NextLink from 'next/link';
 import { ReactElement, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { constructDocsLink } from '../../EditTransformerOptions';
@@ -87,6 +88,29 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
     { accountId: account?.id ?? '' },
     { enabled: !!account?.id }
   );
+  // The jobs using this transformer: changing what it does changes what they write.
+  const { data: usageData } = useQuery(
+    TransformersService.method.getTransformerUsage,
+    { accountId: account?.id ?? '' },
+    { enabled: !!account?.id }
+  );
+  const usedBy = useMemo(
+    () =>
+      (usageData?.usages ?? []).find(
+        (u) =>
+          u.transformer?.transformer.case === 'userDefinedTransformerId' &&
+          u.transformer.transformer.value === currentTransformer.id
+      )?.jobs ?? [],
+    [usageData, currentTransformer.id]
+  );
+  const initialConfig = useMemo(
+    () =>
+      JSON.stringify(convertTransformerConfigToForm(currentTransformer.config)),
+    [currentTransformer.config]
+  );
+  const watchedConfig = useWatch({ control: form.control, name: 'config' });
+  const configChanged = JSON.stringify(watchedConfig) !== initialConfig;
+
   const existingLabels = useMemo(
     () =>
       [
@@ -251,6 +275,18 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
             )}
           />
         </div>
+        {configChanged && usedBy.length > 0 && (
+          <Alert variant="warning" className="mt-4">
+            <AlertTitle>
+              {t('changeInUse.title', { count: usedBy.length })}
+            </AlertTitle>
+            <AlertDescription>
+              {t('changeInUse.body', {
+                jobs: usedBy.map((j) => j.jobName).join(', '),
+              })}
+            </AlertDescription>
+          </Alert>
+        )}
         <div className="flex flex-row justify-between py-4">
           <NextLink href={`/${account?.name}/transformers`}>
             <Button type="button">{t('back')}</Button>

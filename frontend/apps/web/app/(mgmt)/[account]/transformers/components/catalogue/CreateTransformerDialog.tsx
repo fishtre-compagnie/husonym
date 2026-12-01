@@ -659,6 +659,7 @@ function PreviewStep(props: PreviewProps): ReactElement {
 // The checks the API reports, by the key of their translation; an unknown one reads as
 // the code not doing what it declares.
 const CHECK_KEYS = {
+  no_randomness: 'noRandomness',
   runs: 'runs',
   changes_value: 'changesValue',
   keeps_null: 'keepsNull',
@@ -667,6 +668,7 @@ const CHECK_KEYS = {
   keeps_length: 'keepsLength',
   unique: 'unique',
   max_length: 'maxLength',
+  spread: 'spread',
 } as const;
 
 function checkKey(
