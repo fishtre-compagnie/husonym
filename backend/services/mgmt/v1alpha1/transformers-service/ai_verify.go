@@ -94,8 +94,12 @@ const (
 // verifyInput is what the code is checked against: what it declares, and what the schema
 // says when the transformer is made for a column.
 type verifyInput struct {
-	code       string
-	samples    []any
+	code    string
+	samples []any
+	// category is the data category the samples are of, when known.
+	category string
+	// spread asks for the spread of the outputs to be measured.
+	spread     bool
 	guarantees map[javascript_draft.Guarantee]bool
 	nullable   bool
 	maxLength  *int32
@@ -181,6 +185,11 @@ func verifyTransformer(
 	}
 	if in.maxLength != nil {
 		verification.Checks = append(verification.Checks, checkBound(first, *in.maxLength))
+	}
+	if in.spread {
+		if check := checkSpreadOf(ctx, rules, in); check != nil {
+			verification.Checks = append(verification.Checks, check)
+		}
 	}
 
 	verification.Ok = true

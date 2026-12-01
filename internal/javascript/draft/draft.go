@@ -273,7 +273,7 @@ func writeFunctions(b *strings.Builder, facts *ColumnFacts) {
 	)
 	fmt.Fprintf(
 		b,
-		"- `pseudo.<kind>(value)` takes exactly one argument and returns a fake of that kind, for: %s. Its fakes are English (United States): for another language or country, use `pseudo.pick` on a list of realistic values of that language, thirty or more.\n",
+		"- `pseudo.<kind>(value)` takes exactly one argument and returns a fake of that kind, for: %s. Its fakes are English (United States): for another language or country, use `pseudo.pick` on a list of real values of that language: two hundred or more, so that a large table does not end up in a handful of them (the spread of the outputs is measured on a thousand values).\n",
 		strings.Join(pseudo_functions.Kinds, ", "),
 	)
 	b.WriteString("- `pseudo.hash(value, domain)` returns a hexadecimal digest of the value.\n")

@@ -89,6 +89,8 @@ func (s *Service) GenerateJavascriptTransformer(
 		return verifyTransformer(ctx, &verifyInput{
 			code:       ans.Code,
 			samples:    samplesFor(ans.Categories, facts.GetDataCategory()),
+			category:   firstCategory(ans.Categories, facts.GetDataCategory()),
+			spread:     true,
 			guarantees: ans.guaranteeSet(),
 			nullable:   facts.GetIsNullable() || facts == nil || facts.IsNullable == nil,
 			maxLength:  maxLengthOf(facts),
@@ -339,6 +341,16 @@ func parseAnswer(raw string, categories []string) (*answer, error) {
 	parsed.Labels = labels
 
 	return parsed, nil
+}
+
+// firstCategory is the category the samples are taken for, as samplesFor chooses it.
+func firstCategory(categories []string, requested string) string {
+	for _, category := range categories {
+		if _, ok := fakeSamples[category]; ok {
+			return category
+		}
+	}
+	return requested
 }
 
 // fixedLayout are the categories whose values have a layout of their own: digits and

@@ -3,6 +3,7 @@ package v1alpha1_transformersservice
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -224,7 +225,7 @@ func TestGenerateJavascriptTransformerSendsOnlyTheRequestAndVerifiesTheAnswer(t 
 		answer, err := json.Marshal(map[string]any{
 			"name":        "prenom-italien",
 			"description": "Un prénom italien.",
-			"code":        "if (value === null) return null; return pseudo.pick(['Giulia','Marco','Luca','Sofia','Chiara'], value, 'prenom');",
+			"code":        "if (value === null) return null; return pseudo.pick(" + jsList("Giulia", 200) + ", value, 'prenom');",
 			"categories":  []string{"person_first_name"},
 			"locale":      "it",
 			"guarantees":  []string{"deterministic"},
@@ -296,7 +297,7 @@ func TestGenerateJavascriptTransformerSendsAFailingCodeBackOnce(t *testing.T) {
 	codes := []string{
 		// The mistake a model made: a domain given to a function that takes the value alone.
 		"return pseudo.firstName(value, 'prenom');",
-		"if (value === null) return null; return pseudo.pick(['Lucía','Javier','Carmen','Diego','Elena'], value, 'prenom');",
+		"if (value === null) return null; return pseudo.pick(" + jsList("Lucía", 200) + ", value, 'prenom');",
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
@@ -361,4 +362,45 @@ func TestParseAnswerDeclaresDeterminismAlways(t *testing.T) {
 "categories":["postal_code"],"guarantees":["keeps_format"]}`, []string{"city", "postal_code"})
 	require.NoError(t, err)
 	require.Equal(t, []string{"deterministic", "keeps_format"}, got.Guarantees, "a postal code keeps its format")
+}
+
+// jsList writes a JavaScript array of n distinct names.
+func jsList(stem string, n int) string {
+	names := make([]string, 0, n)
+	for i := range n {
+		names = append(names, fmt.Sprintf("'%s%d'", stem, i))
+	}
+	return "[" + strings.Join(names, ",") + "]"
+}
+
+func TestVerifySpreadCatchesAShortList(t *testing.T) {
+	code := `if (value === null) return null; return pseudo.pick(['Nîmes','Alès','Uzès','Vauvert'], value, 'ville');`
+	v, err := verifyTransformer(context.Background(), &verifyInput{
+		code: code, samples: fakeSamples["city"], category: "city", spread: true, nullable: true,
+		guarantees: map[javascript_draft.Guarantee]bool{},
+	})
+	require.NoError(t, err)
+	require.False(t, v.GetOk())
+	spread := checkOf(t, v, checkSpread)
+	require.False(t, spread.GetPassed())
+	require.Contains(t, spread.GetDetail(), "4 distinct results")
+
+	code = "if (value === null) return null; return pseudo.pick(" + jsList("Ville", 400) + ", value, 'ville');"
+	v, err = verifyTransformer(context.Background(), &verifyInput{
+		code: code, samples: fakeSamples["city"], category: "city", spread: true, nullable: true,
+		guarantees: map[javascript_draft.Guarantee]bool{},
+	})
+	require.NoError(t, err)
+	require.True(t, checkOf(t, v, checkSpread).GetPassed(), checkOf(t, v, checkSpread).GetDetail())
+}
+
+func TestVerifySpreadLeavesFewValuedCategoriesAlone(t *testing.T) {
+	v, err := verifyTransformer(context.Background(), &verifyInput{
+		code: `if (value === null) return null; return value === 'F' ? 'M' : 'F';`, samples: fakeSamples["gender"],
+		category: "gender", spread: true, nullable: true, guarantees: map[javascript_draft.Guarantee]bool{},
+	})
+	require.NoError(t, err)
+	for _, check := range v.GetChecks() {
+		require.NotEqual(t, checkSpread, check.GetCheck())
+	}
 }
