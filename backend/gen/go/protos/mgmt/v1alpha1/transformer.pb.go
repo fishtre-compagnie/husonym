@@ -5953,6 +5953,452 @@ func (x *JavascriptRuleFailure) GetMessage() string {
 	return ""
 }
 
+// A transformer described in words, for an AI model to write.
+//
+// This message is everything that leaves for the account's model provider, and it is
+// shaped so that a value of a database cannot ride along: two sentences the user typed,
+// and facts of a schema -- never a connection, a table to read, a sample or a row. A
+// field added here is a field sent to a third party; a test holds the list of them.
+type GenerateJavascriptTransformerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The account whose provider is called.
+	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// What the column holds, in the user's words: "un prénom".
+	Have string `protobuf:"bytes,2,opt,name=have,proto3" json:"have,omitempty"`
+	// What the transformer must write instead, in the user's words: "un autre prénom, en italien".
+	Want string `protobuf:"bytes,3,opt,name=want,proto3" json:"want,omitempty"`
+	// What the schema says of the column the transformer is for, when it is made for one.
+	SchemaFacts   *TransformerSchemaFacts `protobuf:"bytes,4,opt,name=schema_facts,json=schemaFacts,proto3" json:"schema_facts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateJavascriptTransformerRequest) Reset() {
+	*x = GenerateJavascriptTransformerRequest{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateJavascriptTransformerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateJavascriptTransformerRequest) ProtoMessage() {}
+
+func (x *GenerateJavascriptTransformerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateJavascriptTransformerRequest.ProtoReflect.Descriptor instead.
+func (*GenerateJavascriptTransformerRequest) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *GenerateJavascriptTransformerRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerRequest) GetHave() string {
+	if x != nil {
+		return x.Have
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerRequest) GetWant() string {
+	if x != nil {
+		return x.Want
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerRequest) GetSchemaFacts() *TransformerSchemaFacts {
+	if x != nil {
+		return x.SchemaFacts
+	}
+	return nil
+}
+
+// What a schema says of a column: its kind and its constraints, never one of its values.
+type TransformerSchemaFacts struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The data category the detection gave the column: email, person_first_name...
+	DataCategory *string `protobuf:"bytes,1,opt,name=data_category,json=dataCategory,proto3,oneof" json:"data_category,omitempty"`
+	// The SQL type of the column: varchar(20), integer, text... A type name and its bounds,
+	// nothing that could spell a value.
+	SqlType *string `protobuf:"bytes,2,opt,name=sql_type,json=sqlType,proto3,oneof" json:"sql_type,omitempty"`
+	// Whether a unique index covers the column alone.
+	IsUnique *bool `protobuf:"varint,3,opt,name=is_unique,json=isUnique,proto3,oneof" json:"is_unique,omitempty"`
+	// Whether the column accepts null.
+	IsNullable *bool `protobuf:"varint,4,opt,name=is_nullable,json=isNullable,proto3,oneof" json:"is_nullable,omitempty"`
+	// The most characters the column holds.
+	MaxLength     *int32 `protobuf:"varint,5,opt,name=max_length,json=maxLength,proto3,oneof" json:"max_length,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransformerSchemaFacts) Reset() {
+	*x = TransformerSchemaFacts{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransformerSchemaFacts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransformerSchemaFacts) ProtoMessage() {}
+
+func (x *TransformerSchemaFacts) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransformerSchemaFacts.ProtoReflect.Descriptor instead.
+func (*TransformerSchemaFacts) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *TransformerSchemaFacts) GetDataCategory() string {
+	if x != nil && x.DataCategory != nil {
+		return *x.DataCategory
+	}
+	return ""
+}
+
+func (x *TransformerSchemaFacts) GetSqlType() string {
+	if x != nil && x.SqlType != nil {
+		return *x.SqlType
+	}
+	return ""
+}
+
+func (x *TransformerSchemaFacts) GetIsUnique() bool {
+	if x != nil && x.IsUnique != nil {
+		return *x.IsUnique
+	}
+	return false
+}
+
+func (x *TransformerSchemaFacts) GetIsNullable() bool {
+	if x != nil && x.IsNullable != nil {
+		return *x.IsNullable
+	}
+	return false
+}
+
+func (x *TransformerSchemaFacts) GetMaxLength() int32 {
+	if x != nil && x.MaxLength != nil {
+		return *x.MaxLength
+	}
+	return 0
+}
+
+type GenerateJavascriptTransformerResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A name for the transformer, as CreateUserDefinedTransformer takes it.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// What the transformer does, in one or two sentences.
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// The body of the TransformJavascript transformer.
+	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	// What the model declares the transformer is made for. Unset when it named no category
+	// the detection reports.
+	SuggestFor *TransformerSuggestFor `protobuf:"bytes,4,opt,name=suggest_for,json=suggestFor,proto3" json:"suggest_for,omitempty"`
+	// Labels to sort the transformer by.
+	Labels []string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty"`
+	// What running the code on invented values showed.
+	Verification  *JavascriptTransformerVerification `protobuf:"bytes,6,opt,name=verification,proto3" json:"verification,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateJavascriptTransformerResponse) Reset() {
+	*x = GenerateJavascriptTransformerResponse{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateJavascriptTransformerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateJavascriptTransformerResponse) ProtoMessage() {}
+
+func (x *GenerateJavascriptTransformerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateJavascriptTransformerResponse.ProtoReflect.Descriptor instead.
+func (*GenerateJavascriptTransformerResponse) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{83}
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetSuggestFor() *TransformerSuggestFor {
+	if x != nil {
+		return x.SuggestFor
+	}
+	return nil
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetLabels() []string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *GenerateJavascriptTransformerResponse) GetVerification() *JavascriptTransformerVerification {
+	if x != nil {
+		return x.Verification
+	}
+	return nil
+}
+
+// What running a written transformer on invented values showed: whether it does what it
+// declares. The values come from a table of fakes per category, never from a database.
+type JavascriptTransformerVerification struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether every check passed.
+	Ok bool `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	// Each invented value, and what the code made of it.
+	Samples []*JavascriptTransformerSample `protobuf:"bytes,2,rep,name=samples,proto3" json:"samples,omitempty"`
+	// What was checked, in order.
+	Checks        []*JavascriptTransformerCheck `protobuf:"bytes,3,rep,name=checks,proto3" json:"checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JavascriptTransformerVerification) Reset() {
+	*x = JavascriptTransformerVerification{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JavascriptTransformerVerification) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JavascriptTransformerVerification) ProtoMessage() {}
+
+func (x *JavascriptTransformerVerification) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JavascriptTransformerVerification.ProtoReflect.Descriptor instead.
+func (*JavascriptTransformerVerification) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *JavascriptTransformerVerification) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *JavascriptTransformerVerification) GetSamples() []*JavascriptTransformerSample {
+	if x != nil {
+		return x.Samples
+	}
+	return nil
+}
+
+func (x *JavascriptTransformerVerification) GetChecks() []*JavascriptTransformerCheck {
+	if x != nil {
+		return x.Checks
+	}
+	return nil
+}
+
+// One invented value and what the code made of it.
+type JavascriptTransformerSample struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The invented value. Unset for the null input.
+	Input *string `protobuf:"bytes,1,opt,name=input,proto3,oneof" json:"input,omitempty"`
+	// What the code returned. Unset when it returned null, or failed.
+	Output *string `protobuf:"bytes,2,opt,name=output,proto3,oneof" json:"output,omitempty"`
+	// Why the code failed on this value, when it did.
+	Error         *string `protobuf:"bytes,3,opt,name=error,proto3,oneof" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JavascriptTransformerSample) Reset() {
+	*x = JavascriptTransformerSample{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JavascriptTransformerSample) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JavascriptTransformerSample) ProtoMessage() {}
+
+func (x *JavascriptTransformerSample) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JavascriptTransformerSample.ProtoReflect.Descriptor instead.
+func (*JavascriptTransformerSample) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{85}
+}
+
+func (x *JavascriptTransformerSample) GetInput() string {
+	if x != nil && x.Input != nil {
+		return *x.Input
+	}
+	return ""
+}
+
+func (x *JavascriptTransformerSample) GetOutput() string {
+	if x != nil && x.Output != nil {
+		return *x.Output
+	}
+	return ""
+}
+
+func (x *JavascriptTransformerSample) GetError() string {
+	if x != nil && x.Error != nil {
+		return *x.Error
+	}
+	return ""
+}
+
+// One check of a written transformer.
+type JavascriptTransformerCheck struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What was checked, as a stable identifier a screen can translate: runs, changes_value,
+	// keeps_null, deterministic, keeps_format, keeps_length, unique, max_length.
+	Check string `protobuf:"bytes,1,opt,name=check,proto3" json:"check,omitempty"`
+	// Whether it passed.
+	Passed bool `protobuf:"varint,2,opt,name=passed,proto3" json:"passed,omitempty"`
+	// What failed, on which value, when it did.
+	Detail        string `protobuf:"bytes,3,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JavascriptTransformerCheck) Reset() {
+	*x = JavascriptTransformerCheck{}
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JavascriptTransformerCheck) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JavascriptTransformerCheck) ProtoMessage() {}
+
+func (x *JavascriptTransformerCheck) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JavascriptTransformerCheck.ProtoReflect.Descriptor instead.
+func (*JavascriptTransformerCheck) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *JavascriptTransformerCheck) GetCheck() string {
+	if x != nil {
+		return x.Check
+	}
+	return ""
+}
+
+func (x *JavascriptTransformerCheck) GetPassed() bool {
+	if x != nil {
+		return x.Passed
+	}
+	return false
+}
+
+func (x *JavascriptTransformerCheck) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
 type GenerateCategorical struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A comma separated list of categories that will be used to generate a random value from.
@@ -5963,7 +6409,7 @@ type GenerateCategorical struct {
 
 func (x *GenerateCategorical) Reset() {
 	*x = GenerateCategorical{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5975,7 +6421,7 @@ func (x *GenerateCategorical) String() string {
 func (*GenerateCategorical) ProtoMessage() {}
 
 func (x *GenerateCategorical) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[81]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5988,7 +6434,7 @@ func (x *GenerateCategorical) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCategorical.ProtoReflect.Descriptor instead.
 func (*GenerateCategorical) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{81}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *GenerateCategorical) GetCategories() string {
@@ -6008,7 +6454,7 @@ type TransformCharacterScramble struct {
 
 func (x *TransformCharacterScramble) Reset() {
 	*x = TransformCharacterScramble{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6020,7 +6466,7 @@ func (x *TransformCharacterScramble) String() string {
 func (*TransformCharacterScramble) ProtoMessage() {}
 
 func (x *TransformCharacterScramble) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[82]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6033,7 +6479,7 @@ func (x *TransformCharacterScramble) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformCharacterScramble.ProtoReflect.Descriptor instead.
 func (*TransformCharacterScramble) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{82}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *TransformCharacterScramble) GetUserProvidedRegex() string {
@@ -6053,7 +6499,7 @@ type GenerateJavascript struct {
 
 func (x *GenerateJavascript) Reset() {
 	*x = GenerateJavascript{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6065,7 +6511,7 @@ func (x *GenerateJavascript) String() string {
 func (*GenerateJavascript) ProtoMessage() {}
 
 func (x *GenerateJavascript) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[83]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6078,7 +6524,7 @@ func (x *GenerateJavascript) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateJavascript.ProtoReflect.Descriptor instead.
 func (*GenerateJavascript) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{83}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GenerateJavascript) GetCode() string {
@@ -6098,7 +6544,7 @@ type ValidateUserRegexCodeRequest struct {
 
 func (x *ValidateUserRegexCodeRequest) Reset() {
 	*x = ValidateUserRegexCodeRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6110,7 +6556,7 @@ func (x *ValidateUserRegexCodeRequest) String() string {
 func (*ValidateUserRegexCodeRequest) ProtoMessage() {}
 
 func (x *ValidateUserRegexCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[84]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6123,7 +6569,7 @@ func (x *ValidateUserRegexCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateUserRegexCodeRequest.ProtoReflect.Descriptor instead.
 func (*ValidateUserRegexCodeRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{84}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *ValidateUserRegexCodeRequest) GetUserProvidedRegex() string {
@@ -6143,7 +6589,7 @@ type ValidateUserRegexCodeResponse struct {
 
 func (x *ValidateUserRegexCodeResponse) Reset() {
 	*x = ValidateUserRegexCodeResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6155,7 +6601,7 @@ func (x *ValidateUserRegexCodeResponse) String() string {
 func (*ValidateUserRegexCodeResponse) ProtoMessage() {}
 
 func (x *ValidateUserRegexCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[85]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6168,7 +6614,7 @@ func (x *ValidateUserRegexCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateUserRegexCodeResponse.ProtoReflect.Descriptor instead.
 func (*ValidateUserRegexCodeResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{85}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ValidateUserRegexCodeResponse) GetValid() bool {
@@ -6188,7 +6634,7 @@ type GenerateCountry struct {
 
 func (x *GenerateCountry) Reset() {
 	*x = GenerateCountry{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6200,7 +6646,7 @@ func (x *GenerateCountry) String() string {
 func (*GenerateCountry) ProtoMessage() {}
 
 func (x *GenerateCountry) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[86]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6213,7 +6659,7 @@ func (x *GenerateCountry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateCountry.ProtoReflect.Descriptor instead.
 func (*GenerateCountry) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{86}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GenerateCountry) GetGenerateFullName() bool {
@@ -6233,7 +6679,7 @@ type GetTransformPiiEntitiesRequest struct {
 
 func (x *GetTransformPiiEntitiesRequest) Reset() {
 	*x = GetTransformPiiEntitiesRequest{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6245,7 +6691,7 @@ func (x *GetTransformPiiEntitiesRequest) String() string {
 func (*GetTransformPiiEntitiesRequest) ProtoMessage() {}
 
 func (x *GetTransformPiiEntitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[87]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6258,7 +6704,7 @@ func (x *GetTransformPiiEntitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformPiiEntitiesRequest.ProtoReflect.Descriptor instead.
 func (*GetTransformPiiEntitiesRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{87}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetTransformPiiEntitiesRequest) GetAccountId() string {
@@ -6278,7 +6724,7 @@ type GetTransformPiiEntitiesResponse struct {
 
 func (x *GetTransformPiiEntitiesResponse) Reset() {
 	*x = GetTransformPiiEntitiesResponse{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6290,7 +6736,7 @@ func (x *GetTransformPiiEntitiesResponse) String() string {
 func (*GetTransformPiiEntitiesResponse) ProtoMessage() {}
 
 func (x *GetTransformPiiEntitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[88]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6303,7 +6749,7 @@ func (x *GetTransformPiiEntitiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTransformPiiEntitiesResponse.ProtoReflect.Descriptor instead.
 func (*GetTransformPiiEntitiesResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{88}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetTransformPiiEntitiesResponse) GetEntities() []string {
@@ -6321,7 +6767,7 @@ type GenerateBusinessName struct {
 
 func (x *GenerateBusinessName) Reset() {
 	*x = GenerateBusinessName{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6333,7 +6779,7 @@ func (x *GenerateBusinessName) String() string {
 func (*GenerateBusinessName) ProtoMessage() {}
 
 func (x *GenerateBusinessName) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[89]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6346,7 +6792,7 @@ func (x *GenerateBusinessName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateBusinessName.ProtoReflect.Descriptor instead.
 func (*GenerateBusinessName) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{89}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{95}
 }
 
 type GenerateIpAddress struct {
@@ -6359,7 +6805,7 @@ type GenerateIpAddress struct {
 
 func (x *GenerateIpAddress) Reset() {
 	*x = GenerateIpAddress{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6371,7 +6817,7 @@ func (x *GenerateIpAddress) String() string {
 func (*GenerateIpAddress) ProtoMessage() {}
 
 func (x *GenerateIpAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[90]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6384,7 +6830,7 @@ func (x *GenerateIpAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateIpAddress.ProtoReflect.Descriptor instead.
 func (*GenerateIpAddress) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{90}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GenerateIpAddress) GetIpType() GenerateIpAddressType {
@@ -6402,7 +6848,7 @@ type TransformUuid struct {
 
 func (x *TransformUuid) Reset() {
 	*x = TransformUuid{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[91]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6414,7 +6860,7 @@ func (x *TransformUuid) String() string {
 func (*TransformUuid) ProtoMessage() {}
 
 func (x *TransformUuid) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[91]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6427,7 +6873,7 @@ func (x *TransformUuid) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransformUuid.ProtoReflect.Descriptor instead.
 func (*TransformUuid) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{91}
+	return file_mgmt_v1alpha1_transformer_proto_rawDescGZIP(), []int{97}
 }
 
 type PiiAnonymizer_Replace struct {
@@ -6440,7 +6886,7 @@ type PiiAnonymizer_Replace struct {
 
 func (x *PiiAnonymizer_Replace) Reset() {
 	*x = PiiAnonymizer_Replace{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6452,7 +6898,7 @@ func (x *PiiAnonymizer_Replace) String() string {
 func (*PiiAnonymizer_Replace) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Replace) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[93]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6483,7 +6929,7 @@ type PiiAnonymizer_Redact struct {
 
 func (x *PiiAnonymizer_Redact) Reset() {
 	*x = PiiAnonymizer_Redact{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6495,7 +6941,7 @@ func (x *PiiAnonymizer_Redact) String() string {
 func (*PiiAnonymizer_Redact) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Redact) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[94]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6525,7 +6971,7 @@ type PiiAnonymizer_Mask struct {
 
 func (x *PiiAnonymizer_Mask) Reset() {
 	*x = PiiAnonymizer_Mask{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6537,7 +6983,7 @@ func (x *PiiAnonymizer_Mask) String() string {
 func (*PiiAnonymizer_Mask) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Mask) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[95]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6584,7 +7030,7 @@ type PiiAnonymizer_Hash struct {
 
 func (x *PiiAnonymizer_Hash) Reset() {
 	*x = PiiAnonymizer_Hash{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6596,7 +7042,7 @@ func (x *PiiAnonymizer_Hash) String() string {
 func (*PiiAnonymizer_Hash) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Hash) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[96]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6629,7 +7075,7 @@ type PiiAnonymizer_Transform struct {
 
 func (x *PiiAnonymizer_Transform) Reset() {
 	*x = PiiAnonymizer_Transform{}
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[97]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6641,7 +7087,7 @@ func (x *PiiAnonymizer_Transform) String() string {
 func (*PiiAnonymizer_Transform) ProtoMessage() {}
 
 func (x *PiiAnonymizer_Transform) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[97]
+	mi := &file_mgmt_v1alpha1_transformer_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7049,7 +7495,52 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"\x15JavascriptRuleFailure\x12\x10\n" +
 	"\x03row\x18\x01 \x01(\rR\x03row\x12\x16\n" +
 	"\x06column\x18\x02 \x01(\tR\x06column\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\"I\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"\xd9\x01\n" +
+	"$GenerateJavascriptTransformerRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12\x1e\n" +
+	"\x04have\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xac\x02R\x04have\x12\x1e\n" +
+	"\x04want\x18\x03 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xf4\x03R\x04want\x12H\n" +
+	"\fschema_facts\x18\x04 \x01(\v2%.mgmt.v1alpha1.TransformerSchemaFactsR\vschemaFacts\"\xfc\x02\n" +
+	"\x16TransformerSchemaFacts\x12D\n" +
+	"\rdata_category\x18\x01 \x01(\tB\x1a\xbaH\x17r\x15\x18@2\x11^[a-z][a-z0-9_]*$H\x00R\fdataCategory\x88\x01\x01\x12W\n" +
+	"\bsql_type\x18\x02 \x01(\tB7\xbaH4r2\x18@2.^[A-Za-z][A-Za-z0-9_ ]*(\\([0-9, ]*\\))?(\\[\\])?$H\x01R\asqlType\x88\x01\x01\x12 \n" +
+	"\tis_unique\x18\x03 \x01(\bH\x02R\bisUnique\x88\x01\x01\x12$\n" +
+	"\vis_nullable\x18\x04 \x01(\bH\x03R\n" +
+	"isNullable\x88\x01\x01\x12/\n" +
+	"\n" +
+	"max_length\x18\x05 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xc0\x84= \x00H\x04R\tmaxLength\x88\x01\x01B\x10\n" +
+	"\x0e_data_categoryB\v\n" +
+	"\t_sql_typeB\f\n" +
+	"\n" +
+	"_is_uniqueB\x0e\n" +
+	"\f_is_nullableB\r\n" +
+	"\v_max_length\"\xa6\x02\n" +
+	"%GenerateJavascriptTransformerResponse\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12E\n" +
+	"\vsuggest_for\x18\x04 \x01(\v2$.mgmt.v1alpha1.TransformerSuggestForR\n" +
+	"suggestFor\x12\x16\n" +
+	"\x06labels\x18\x05 \x03(\tR\x06labels\x12T\n" +
+	"\fverification\x18\x06 \x01(\v20.mgmt.v1alpha1.JavascriptTransformerVerificationR\fverification\"\xbc\x01\n" +
+	"!JavascriptTransformerVerification\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12D\n" +
+	"\asamples\x18\x02 \x03(\v2*.mgmt.v1alpha1.JavascriptTransformerSampleR\asamples\x12A\n" +
+	"\x06checks\x18\x03 \x03(\v2).mgmt.v1alpha1.JavascriptTransformerCheckR\x06checks\"\x8f\x01\n" +
+	"\x1bJavascriptTransformerSample\x12\x19\n" +
+	"\x05input\x18\x01 \x01(\tH\x00R\x05input\x88\x01\x01\x12\x1b\n" +
+	"\x06output\x18\x02 \x01(\tH\x01R\x06output\x88\x01\x01\x12\x19\n" +
+	"\x05error\x18\x03 \x01(\tH\x02R\x05error\x88\x01\x01B\b\n" +
+	"\x06_inputB\t\n" +
+	"\a_outputB\b\n" +
+	"\x06_error\"b\n" +
+	"\x1aJavascriptTransformerCheck\x12\x14\n" +
+	"\x05check\x18\x01 \x01(\tR\x05check\x12\x16\n" +
+	"\x06passed\x18\x02 \x01(\bR\x06passed\x12\x16\n" +
+	"\x06detail\x18\x03 \x01(\tR\x06detail\"I\n" +
 	"\x13GenerateCategorical\x12#\n" +
 	"\n" +
 	"categories\x18\x01 \x01(\tH\x00R\n" +
@@ -7194,7 +7685,7 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"&GENERATE_IP_ADDRESS_TYPE_V4_LINK_LOCAL\x10\x05\x12)\n" +
 	"%GENERATE_IP_ADDRESS_TYPE_V4_MULTICAST\x10\x06\x12(\n" +
 	"$GENERATE_IP_ADDRESS_TYPE_V4_LOOPBACK\x10\a\x12\x1f\n" +
-	"\x1bGENERATE_IP_ADDRESS_TYPE_V6\x10\b2\xa4\x0f\n" +
+	"\x1bGENERATE_IP_ADDRESS_TYPE_V6\x10\b2\xba\x10\n" +
 	"\x13TransformersService\x12}\n" +
 	"\x15GetSystemTransformers\x12+.mgmt.v1alpha1.GetSystemTransformersRequest\x1a,.mgmt.v1alpha1.GetSystemTransformersResponse\"\t\x92\xb5\x18\x02\x10\x01\x90\x02\x01\x12\x92\x01\n" +
 	"\x1cGetSystemTransformerBySource\x122.mgmt.v1alpha1.GetSystemTransformerBySourceRequest\x1a3.mgmt.v1alpha1.GetSystemTransformerBySourceResponse\"\t\x92\xb5\x18\x02\x10\x01\x90\x02\x01\x12\x8d\x01\n" +
@@ -7217,6 +7708,8 @@ const file_mgmt_v1alpha1_transformer_proto_rawDesc = "" +
 	"\x12\x89\x01\n" +
 	"\x1aValidateUserJavascriptCode\x120.mgmt.v1alpha1.ValidateUserJavascriptCodeRequest\x1a1.mgmt.v1alpha1.ValidateUserJavascriptCodeResponse\"\x06\x92\xb5\x18\x02\x10\x01\x12r\n" +
 	"\x12TryJavascriptRules\x12(.mgmt.v1alpha1.TryJavascriptRulesRequest\x1a).mgmt.v1alpha1.TryJavascriptRulesResponse\"\a\x92\xb5\x18\x03\n" +
+	"\x01\f\x12\x93\x01\n" +
+	"\x1dGenerateJavascriptTransformer\x123.mgmt.v1alpha1.GenerateJavascriptTransformerRequest\x1a4.mgmt.v1alpha1.GenerateJavascriptTransformerResponse\"\a\x92\xb5\x18\x03\n" +
 	"\x01\f\x12z\n" +
 	"\x15ValidateUserRegexCode\x12+.mgmt.v1alpha1.ValidateUserRegexCodeRequest\x1a,.mgmt.v1alpha1.ValidateUserRegexCodeResponse\"\x06\x92\xb5\x18\x02\x10\x01\x12\x84\x01\n" +
 	"\x17GetTransformPiiEntities\x12-.mgmt.v1alpha1.GetTransformPiiEntitiesRequest\x1a..mgmt.v1alpha1.GetTransformPiiEntitiesResponse\"\n" +
@@ -7245,7 +7738,7 @@ func file_mgmt_v1alpha1_transformer_proto_rawDescGZIP() []byte {
 }
 
 var file_mgmt_v1alpha1_transformer_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_mgmt_v1alpha1_transformer_proto_msgTypes = make([]protoimpl.MessageInfo, 98)
+var file_mgmt_v1alpha1_transformer_proto_msgTypes = make([]protoimpl.MessageInfo, 104)
 var file_mgmt_v1alpha1_transformer_proto_goTypes = []any{
 	(TransformerGuarantee)(0),                     // 0: mgmt.v1alpha1.TransformerGuarantee
 	(TransformerSuggestionReason)(0),              // 1: mgmt.v1alpha1.TransformerSuggestionReason
@@ -7338,24 +7831,30 @@ var file_mgmt_v1alpha1_transformer_proto_goTypes = []any{
 	(*JavascriptRule)(nil),                        // 88: mgmt.v1alpha1.JavascriptRule
 	(*TryJavascriptRulesResponse)(nil),            // 89: mgmt.v1alpha1.TryJavascriptRulesResponse
 	(*JavascriptRuleFailure)(nil),                 // 90: mgmt.v1alpha1.JavascriptRuleFailure
-	(*GenerateCategorical)(nil),                   // 91: mgmt.v1alpha1.GenerateCategorical
-	(*TransformCharacterScramble)(nil),            // 92: mgmt.v1alpha1.TransformCharacterScramble
-	(*GenerateJavascript)(nil),                    // 93: mgmt.v1alpha1.GenerateJavascript
-	(*ValidateUserRegexCodeRequest)(nil),          // 94: mgmt.v1alpha1.ValidateUserRegexCodeRequest
-	(*ValidateUserRegexCodeResponse)(nil),         // 95: mgmt.v1alpha1.ValidateUserRegexCodeResponse
-	(*GenerateCountry)(nil),                       // 96: mgmt.v1alpha1.GenerateCountry
-	(*GetTransformPiiEntitiesRequest)(nil),        // 97: mgmt.v1alpha1.GetTransformPiiEntitiesRequest
-	(*GetTransformPiiEntitiesResponse)(nil),       // 98: mgmt.v1alpha1.GetTransformPiiEntitiesResponse
-	(*GenerateBusinessName)(nil),                  // 99: mgmt.v1alpha1.GenerateBusinessName
-	(*GenerateIpAddress)(nil),                     // 100: mgmt.v1alpha1.GenerateIpAddress
-	(*TransformUuid)(nil),                         // 101: mgmt.v1alpha1.TransformUuid
-	nil,                                           // 102: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
-	(*PiiAnonymizer_Replace)(nil),                 // 103: mgmt.v1alpha1.PiiAnonymizer.Replace
-	(*PiiAnonymizer_Redact)(nil),                  // 104: mgmt.v1alpha1.PiiAnonymizer.Redact
-	(*PiiAnonymizer_Mask)(nil),                    // 105: mgmt.v1alpha1.PiiAnonymizer.Mask
-	(*PiiAnonymizer_Hash)(nil),                    // 106: mgmt.v1alpha1.PiiAnonymizer.Hash
-	(*PiiAnonymizer_Transform)(nil),               // 107: mgmt.v1alpha1.PiiAnonymizer.Transform
-	(*timestamppb.Timestamp)(nil),                 // 108: google.protobuf.Timestamp
+	(*GenerateJavascriptTransformerRequest)(nil),  // 91: mgmt.v1alpha1.GenerateJavascriptTransformerRequest
+	(*TransformerSchemaFacts)(nil),                // 92: mgmt.v1alpha1.TransformerSchemaFacts
+	(*GenerateJavascriptTransformerResponse)(nil), // 93: mgmt.v1alpha1.GenerateJavascriptTransformerResponse
+	(*JavascriptTransformerVerification)(nil),     // 94: mgmt.v1alpha1.JavascriptTransformerVerification
+	(*JavascriptTransformerSample)(nil),           // 95: mgmt.v1alpha1.JavascriptTransformerSample
+	(*JavascriptTransformerCheck)(nil),            // 96: mgmt.v1alpha1.JavascriptTransformerCheck
+	(*GenerateCategorical)(nil),                   // 97: mgmt.v1alpha1.GenerateCategorical
+	(*TransformCharacterScramble)(nil),            // 98: mgmt.v1alpha1.TransformCharacterScramble
+	(*GenerateJavascript)(nil),                    // 99: mgmt.v1alpha1.GenerateJavascript
+	(*ValidateUserRegexCodeRequest)(nil),          // 100: mgmt.v1alpha1.ValidateUserRegexCodeRequest
+	(*ValidateUserRegexCodeResponse)(nil),         // 101: mgmt.v1alpha1.ValidateUserRegexCodeResponse
+	(*GenerateCountry)(nil),                       // 102: mgmt.v1alpha1.GenerateCountry
+	(*GetTransformPiiEntitiesRequest)(nil),        // 103: mgmt.v1alpha1.GetTransformPiiEntitiesRequest
+	(*GetTransformPiiEntitiesResponse)(nil),       // 104: mgmt.v1alpha1.GetTransformPiiEntitiesResponse
+	(*GenerateBusinessName)(nil),                  // 105: mgmt.v1alpha1.GenerateBusinessName
+	(*GenerateIpAddress)(nil),                     // 106: mgmt.v1alpha1.GenerateIpAddress
+	(*TransformUuid)(nil),                         // 107: mgmt.v1alpha1.TransformUuid
+	nil,                                           // 108: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
+	(*PiiAnonymizer_Replace)(nil),                 // 109: mgmt.v1alpha1.PiiAnonymizer.Replace
+	(*PiiAnonymizer_Redact)(nil),                  // 110: mgmt.v1alpha1.PiiAnonymizer.Redact
+	(*PiiAnonymizer_Mask)(nil),                    // 111: mgmt.v1alpha1.PiiAnonymizer.Mask
+	(*PiiAnonymizer_Hash)(nil),                    // 112: mgmt.v1alpha1.PiiAnonymizer.Hash
+	(*PiiAnonymizer_Transform)(nil),               // 113: mgmt.v1alpha1.PiiAnonymizer.Transform
+	(*timestamppb.Timestamp)(nil),                 // 114: google.protobuf.Timestamp
 }
 var file_mgmt_v1alpha1_transformer_proto_depIdxs = []int32{
 	40,  // 0: mgmt.v1alpha1.GetSystemTransformersResponse.transformers:type_name -> mgmt.v1alpha1.SystemTransformer
@@ -7372,8 +7871,8 @@ var file_mgmt_v1alpha1_transformer_proto_depIdxs = []int32{
 	26,  // 11: mgmt.v1alpha1.UpdateUserDefinedTransformerResponse.transformer:type_name -> mgmt.v1alpha1.UserDefinedTransformer
 	3,   // 12: mgmt.v1alpha1.UserDefinedTransformer.source:type_name -> mgmt.v1alpha1.TransformerSource
 	41,  // 13: mgmt.v1alpha1.UserDefinedTransformer.config:type_name -> mgmt.v1alpha1.TransformerConfig
-	108, // 14: mgmt.v1alpha1.UserDefinedTransformer.created_at:type_name -> google.protobuf.Timestamp
-	108, // 15: mgmt.v1alpha1.UserDefinedTransformer.updated_at:type_name -> google.protobuf.Timestamp
+	114, // 14: mgmt.v1alpha1.UserDefinedTransformer.created_at:type_name -> google.protobuf.Timestamp
+	114, // 15: mgmt.v1alpha1.UserDefinedTransformer.updated_at:type_name -> google.protobuf.Timestamp
 	4,   // 16: mgmt.v1alpha1.UserDefinedTransformer.data_types:type_name -> mgmt.v1alpha1.TransformerDataType
 	28,  // 17: mgmt.v1alpha1.UserDefinedTransformer.suggest_for:type_name -> mgmt.v1alpha1.TransformerSuggestFor
 	27,  // 18: mgmt.v1alpha1.UserDefinedTransformer.capabilities:type_name -> mgmt.v1alpha1.TransformerCapabilities
@@ -7436,66 +7935,73 @@ var file_mgmt_v1alpha1_transformer_proto_depIdxs = []int32{
 	84,  // 75: mgmt.v1alpha1.TransformerConfig.user_defined_transformer_config:type_name -> mgmt.v1alpha1.UserDefinedTransformerConfig
 	51,  // 76: mgmt.v1alpha1.TransformerConfig.generate_default_config:type_name -> mgmt.v1alpha1.GenerateDefault
 	83,  // 77: mgmt.v1alpha1.TransformerConfig.transform_javascript_config:type_name -> mgmt.v1alpha1.TransformJavascript
-	91,  // 78: mgmt.v1alpha1.TransformerConfig.generate_categorical_config:type_name -> mgmt.v1alpha1.GenerateCategorical
-	92,  // 79: mgmt.v1alpha1.TransformerConfig.transform_character_scramble_config:type_name -> mgmt.v1alpha1.TransformCharacterScramble
-	93,  // 80: mgmt.v1alpha1.TransformerConfig.generate_javascript_config:type_name -> mgmt.v1alpha1.GenerateJavascript
-	96,  // 81: mgmt.v1alpha1.TransformerConfig.generate_country_config:type_name -> mgmt.v1alpha1.GenerateCountry
+	97,  // 78: mgmt.v1alpha1.TransformerConfig.generate_categorical_config:type_name -> mgmt.v1alpha1.GenerateCategorical
+	98,  // 79: mgmt.v1alpha1.TransformerConfig.transform_character_scramble_config:type_name -> mgmt.v1alpha1.TransformCharacterScramble
+	99,  // 80: mgmt.v1alpha1.TransformerConfig.generate_javascript_config:type_name -> mgmt.v1alpha1.GenerateJavascript
+	102, // 81: mgmt.v1alpha1.TransformerConfig.generate_country_config:type_name -> mgmt.v1alpha1.GenerateCountry
 	43,  // 82: mgmt.v1alpha1.TransformerConfig.transform_pii_text_config:type_name -> mgmt.v1alpha1.TransformPiiText
-	99,  // 83: mgmt.v1alpha1.TransformerConfig.generate_business_name_config:type_name -> mgmt.v1alpha1.GenerateBusinessName
-	100, // 84: mgmt.v1alpha1.TransformerConfig.generate_ip_address_config:type_name -> mgmt.v1alpha1.GenerateIpAddress
-	101, // 85: mgmt.v1alpha1.TransformerConfig.transform_uuid_config:type_name -> mgmt.v1alpha1.TransformUuid
+	105, // 83: mgmt.v1alpha1.TransformerConfig.generate_business_name_config:type_name -> mgmt.v1alpha1.GenerateBusinessName
+	106, // 84: mgmt.v1alpha1.TransformerConfig.generate_ip_address_config:type_name -> mgmt.v1alpha1.GenerateIpAddress
+	107, // 85: mgmt.v1alpha1.TransformerConfig.transform_uuid_config:type_name -> mgmt.v1alpha1.TransformUuid
 	42,  // 86: mgmt.v1alpha1.TransformerConfig.transform_scramble_identity_config:type_name -> mgmt.v1alpha1.TransformScrambleIdentity
 	45,  // 87: mgmt.v1alpha1.TransformPiiText.default_anonymizer:type_name -> mgmt.v1alpha1.PiiAnonymizer
 	44,  // 88: mgmt.v1alpha1.TransformPiiText.deny_recognizers:type_name -> mgmt.v1alpha1.PiiDenyRecognizer
-	102, // 89: mgmt.v1alpha1.TransformPiiText.entity_anonymizers:type_name -> mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
-	103, // 90: mgmt.v1alpha1.PiiAnonymizer.replace:type_name -> mgmt.v1alpha1.PiiAnonymizer.Replace
-	104, // 91: mgmt.v1alpha1.PiiAnonymizer.redact:type_name -> mgmt.v1alpha1.PiiAnonymizer.Redact
-	105, // 92: mgmt.v1alpha1.PiiAnonymizer.mask:type_name -> mgmt.v1alpha1.PiiAnonymizer.Mask
-	106, // 93: mgmt.v1alpha1.PiiAnonymizer.hash:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash
-	107, // 94: mgmt.v1alpha1.PiiAnonymizer.transform:type_name -> mgmt.v1alpha1.PiiAnonymizer.Transform
+	108, // 89: mgmt.v1alpha1.TransformPiiText.entity_anonymizers:type_name -> mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry
+	109, // 90: mgmt.v1alpha1.PiiAnonymizer.replace:type_name -> mgmt.v1alpha1.PiiAnonymizer.Replace
+	110, // 91: mgmt.v1alpha1.PiiAnonymizer.redact:type_name -> mgmt.v1alpha1.PiiAnonymizer.Redact
+	111, // 92: mgmt.v1alpha1.PiiAnonymizer.mask:type_name -> mgmt.v1alpha1.PiiAnonymizer.Mask
+	112, // 93: mgmt.v1alpha1.PiiAnonymizer.hash:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash
+	113, // 94: mgmt.v1alpha1.PiiAnonymizer.transform:type_name -> mgmt.v1alpha1.PiiAnonymizer.Transform
 	6,   // 95: mgmt.v1alpha1.GenerateEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
 	6,   // 96: mgmt.v1alpha1.TransformEmail.email_type:type_name -> mgmt.v1alpha1.GenerateEmailType
 	7,   // 97: mgmt.v1alpha1.TransformEmail.invalid_email_action:type_name -> mgmt.v1alpha1.InvalidEmailAction
 	88,  // 98: mgmt.v1alpha1.TryJavascriptRulesRequest.rules:type_name -> mgmt.v1alpha1.JavascriptRule
 	41,  // 99: mgmt.v1alpha1.JavascriptRule.transformer:type_name -> mgmt.v1alpha1.TransformerConfig
 	90,  // 100: mgmt.v1alpha1.TryJavascriptRulesResponse.failure:type_name -> mgmt.v1alpha1.JavascriptRuleFailure
-	8,   // 101: mgmt.v1alpha1.GenerateIpAddress.ip_type:type_name -> mgmt.v1alpha1.GenerateIpAddressType
-	45,  // 102: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry.value:type_name -> mgmt.v1alpha1.PiiAnonymizer
-	9,   // 103: mgmt.v1alpha1.PiiAnonymizer.Hash.algo:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
-	41,  // 104: mgmt.v1alpha1.PiiAnonymizer.Transform.config:type_name -> mgmt.v1alpha1.TransformerConfig
-	10,  // 105: mgmt.v1alpha1.TransformersService.GetSystemTransformers:input_type -> mgmt.v1alpha1.GetSystemTransformersRequest
-	12,  // 106: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:input_type -> mgmt.v1alpha1.GetSystemTransformerBySourceRequest
-	14,  // 107: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:input_type -> mgmt.v1alpha1.GetUserDefinedTransformersRequest
-	16,  // 108: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:input_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
-	18,  // 109: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:input_type -> mgmt.v1alpha1.CreateUserDefinedTransformerRequest
-	20,  // 110: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:input_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
-	22,  // 111: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:input_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
-	24,  // 112: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:input_type -> mgmt.v1alpha1.IsTransformerNameAvailableRequest
-	85,  // 113: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:input_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
-	87,  // 114: mgmt.v1alpha1.TransformersService.TryJavascriptRules:input_type -> mgmt.v1alpha1.TryJavascriptRulesRequest
-	94,  // 115: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:input_type -> mgmt.v1alpha1.ValidateUserRegexCodeRequest
-	97,  // 116: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:input_type -> mgmt.v1alpha1.GetTransformPiiEntitiesRequest
-	30,  // 117: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:input_type -> mgmt.v1alpha1.GetTransformerSuggestionsRequest
-	35,  // 118: mgmt.v1alpha1.TransformersService.GetTransformerUsage:input_type -> mgmt.v1alpha1.GetTransformerUsageRequest
-	11,  // 119: mgmt.v1alpha1.TransformersService.GetSystemTransformers:output_type -> mgmt.v1alpha1.GetSystemTransformersResponse
-	13,  // 120: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:output_type -> mgmt.v1alpha1.GetSystemTransformerBySourceResponse
-	15,  // 121: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:output_type -> mgmt.v1alpha1.GetUserDefinedTransformersResponse
-	17,  // 122: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:output_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
-	19,  // 123: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:output_type -> mgmt.v1alpha1.CreateUserDefinedTransformerResponse
-	21,  // 124: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:output_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
-	23,  // 125: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:output_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
-	25,  // 126: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:output_type -> mgmt.v1alpha1.IsTransformerNameAvailableResponse
-	86,  // 127: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:output_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
-	89,  // 128: mgmt.v1alpha1.TransformersService.TryJavascriptRules:output_type -> mgmt.v1alpha1.TryJavascriptRulesResponse
-	95,  // 129: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:output_type -> mgmt.v1alpha1.ValidateUserRegexCodeResponse
-	98,  // 130: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:output_type -> mgmt.v1alpha1.GetTransformPiiEntitiesResponse
-	31,  // 131: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:output_type -> mgmt.v1alpha1.GetTransformerSuggestionsResponse
-	36,  // 132: mgmt.v1alpha1.TransformersService.GetTransformerUsage:output_type -> mgmt.v1alpha1.GetTransformerUsageResponse
-	119, // [119:133] is the sub-list for method output_type
-	105, // [105:119] is the sub-list for method input_type
-	105, // [105:105] is the sub-list for extension type_name
-	105, // [105:105] is the sub-list for extension extendee
-	0,   // [0:105] is the sub-list for field type_name
+	92,  // 101: mgmt.v1alpha1.GenerateJavascriptTransformerRequest.schema_facts:type_name -> mgmt.v1alpha1.TransformerSchemaFacts
+	28,  // 102: mgmt.v1alpha1.GenerateJavascriptTransformerResponse.suggest_for:type_name -> mgmt.v1alpha1.TransformerSuggestFor
+	94,  // 103: mgmt.v1alpha1.GenerateJavascriptTransformerResponse.verification:type_name -> mgmt.v1alpha1.JavascriptTransformerVerification
+	95,  // 104: mgmt.v1alpha1.JavascriptTransformerVerification.samples:type_name -> mgmt.v1alpha1.JavascriptTransformerSample
+	96,  // 105: mgmt.v1alpha1.JavascriptTransformerVerification.checks:type_name -> mgmt.v1alpha1.JavascriptTransformerCheck
+	8,   // 106: mgmt.v1alpha1.GenerateIpAddress.ip_type:type_name -> mgmt.v1alpha1.GenerateIpAddressType
+	45,  // 107: mgmt.v1alpha1.TransformPiiText.EntityAnonymizersEntry.value:type_name -> mgmt.v1alpha1.PiiAnonymizer
+	9,   // 108: mgmt.v1alpha1.PiiAnonymizer.Hash.algo:type_name -> mgmt.v1alpha1.PiiAnonymizer.Hash.HashType
+	41,  // 109: mgmt.v1alpha1.PiiAnonymizer.Transform.config:type_name -> mgmt.v1alpha1.TransformerConfig
+	10,  // 110: mgmt.v1alpha1.TransformersService.GetSystemTransformers:input_type -> mgmt.v1alpha1.GetSystemTransformersRequest
+	12,  // 111: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:input_type -> mgmt.v1alpha1.GetSystemTransformerBySourceRequest
+	14,  // 112: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:input_type -> mgmt.v1alpha1.GetUserDefinedTransformersRequest
+	16,  // 113: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:input_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdRequest
+	18,  // 114: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:input_type -> mgmt.v1alpha1.CreateUserDefinedTransformerRequest
+	20,  // 115: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:input_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerRequest
+	22,  // 116: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:input_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerRequest
+	24,  // 117: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:input_type -> mgmt.v1alpha1.IsTransformerNameAvailableRequest
+	85,  // 118: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:input_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeRequest
+	87,  // 119: mgmt.v1alpha1.TransformersService.TryJavascriptRules:input_type -> mgmt.v1alpha1.TryJavascriptRulesRequest
+	91,  // 120: mgmt.v1alpha1.TransformersService.GenerateJavascriptTransformer:input_type -> mgmt.v1alpha1.GenerateJavascriptTransformerRequest
+	100, // 121: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:input_type -> mgmt.v1alpha1.ValidateUserRegexCodeRequest
+	103, // 122: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:input_type -> mgmt.v1alpha1.GetTransformPiiEntitiesRequest
+	30,  // 123: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:input_type -> mgmt.v1alpha1.GetTransformerSuggestionsRequest
+	35,  // 124: mgmt.v1alpha1.TransformersService.GetTransformerUsage:input_type -> mgmt.v1alpha1.GetTransformerUsageRequest
+	11,  // 125: mgmt.v1alpha1.TransformersService.GetSystemTransformers:output_type -> mgmt.v1alpha1.GetSystemTransformersResponse
+	13,  // 126: mgmt.v1alpha1.TransformersService.GetSystemTransformerBySource:output_type -> mgmt.v1alpha1.GetSystemTransformerBySourceResponse
+	15,  // 127: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformers:output_type -> mgmt.v1alpha1.GetUserDefinedTransformersResponse
+	17,  // 128: mgmt.v1alpha1.TransformersService.GetUserDefinedTransformerById:output_type -> mgmt.v1alpha1.GetUserDefinedTransformerByIdResponse
+	19,  // 129: mgmt.v1alpha1.TransformersService.CreateUserDefinedTransformer:output_type -> mgmt.v1alpha1.CreateUserDefinedTransformerResponse
+	21,  // 130: mgmt.v1alpha1.TransformersService.DeleteUserDefinedTransformer:output_type -> mgmt.v1alpha1.DeleteUserDefinedTransformerResponse
+	23,  // 131: mgmt.v1alpha1.TransformersService.UpdateUserDefinedTransformer:output_type -> mgmt.v1alpha1.UpdateUserDefinedTransformerResponse
+	25,  // 132: mgmt.v1alpha1.TransformersService.IsTransformerNameAvailable:output_type -> mgmt.v1alpha1.IsTransformerNameAvailableResponse
+	86,  // 133: mgmt.v1alpha1.TransformersService.ValidateUserJavascriptCode:output_type -> mgmt.v1alpha1.ValidateUserJavascriptCodeResponse
+	89,  // 134: mgmt.v1alpha1.TransformersService.TryJavascriptRules:output_type -> mgmt.v1alpha1.TryJavascriptRulesResponse
+	93,  // 135: mgmt.v1alpha1.TransformersService.GenerateJavascriptTransformer:output_type -> mgmt.v1alpha1.GenerateJavascriptTransformerResponse
+	101, // 136: mgmt.v1alpha1.TransformersService.ValidateUserRegexCode:output_type -> mgmt.v1alpha1.ValidateUserRegexCodeResponse
+	104, // 137: mgmt.v1alpha1.TransformersService.GetTransformPiiEntities:output_type -> mgmt.v1alpha1.GetTransformPiiEntitiesResponse
+	31,  // 138: mgmt.v1alpha1.TransformersService.GetTransformerSuggestions:output_type -> mgmt.v1alpha1.GetTransformerSuggestionsResponse
+	36,  // 139: mgmt.v1alpha1.TransformersService.GetTransformerUsage:output_type -> mgmt.v1alpha1.GetTransformerUsageResponse
+	125, // [125:140] is the sub-list for method output_type
+	110, // [110:125] is the sub-list for method input_type
+	110, // [110:110] is the sub-list for extension type_name
+	110, // [110:110] is the sub-list for extension extendee
+	0,   // [0:110] is the sub-list for field type_name
 }
 
 func init() { file_mgmt_v1alpha1_transformer_proto_init() }
@@ -7588,20 +8094,22 @@ func file_mgmt_v1alpha1_transformer_proto_init() {
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[68].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[69].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[70].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[81].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[82].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[86].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[90].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[93].OneofWrappers = []any{}
-	file_mgmt_v1alpha1_transformer_proto_msgTypes[95].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[85].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[87].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[88].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[92].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_transformer_proto_msgTypes[96].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[99].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[101].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_transformer_proto_msgTypes[102].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mgmt_v1alpha1_transformer_proto_rawDesc), len(file_mgmt_v1alpha1_transformer_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   98,
+			NumMessages:   104,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

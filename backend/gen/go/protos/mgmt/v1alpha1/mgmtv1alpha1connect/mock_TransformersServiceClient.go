@@ -184,6 +184,74 @@ func (_c *MockTransformersServiceClient_DeleteUserDefinedTransformer_Call) RunAn
 	return _c
 }
 
+// GenerateJavascriptTransformer provides a mock function for the type MockTransformersServiceClient
+func (_mock *MockTransformersServiceClient) GenerateJavascriptTransformer(context1 context.Context, request *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse], error) {
+	ret := _mock.Called(context1, request)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GenerateJavascriptTransformer")
+	}
+
+	var r0 *connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse], error)); ok {
+		return returnFunc(context1, request)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]) *connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse]); ok {
+		r0 = returnFunc(context1, request)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]) error); ok {
+		r1 = returnFunc(context1, request)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockTransformersServiceClient_GenerateJavascriptTransformer_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GenerateJavascriptTransformer'
+type MockTransformersServiceClient_GenerateJavascriptTransformer_Call struct {
+	*mock.Call
+}
+
+// GenerateJavascriptTransformer is a helper method to define mock.On call
+//   - context1 context.Context
+//   - request *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]
+func (_e *MockTransformersServiceClient_Expecter) GenerateJavascriptTransformer(context1 any, request any) *MockTransformersServiceClient_GenerateJavascriptTransformer_Call {
+	return &MockTransformersServiceClient_GenerateJavascriptTransformer_Call{Call: _e.mock.On("GenerateJavascriptTransformer", context1, request)}
+}
+
+func (_c *MockTransformersServiceClient_GenerateJavascriptTransformer_Call) Run(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest])) *MockTransformersServiceClient_GenerateJavascriptTransformer_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]
+		if args[1] != nil {
+			arg1 = args[1].(*connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest])
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GenerateJavascriptTransformer_Call) Return(response *connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse], err error) *MockTransformersServiceClient_GenerateJavascriptTransformer_Call {
+	_c.Call.Return(response, err)
+	return _c
+}
+
+func (_c *MockTransformersServiceClient_GenerateJavascriptTransformer_Call) RunAndReturn(run func(context1 context.Context, request *connect.Request[mgmtv1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[mgmtv1alpha1.GenerateJavascriptTransformerResponse], error)) *MockTransformersServiceClient_GenerateJavascriptTransformer_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetSystemTransformerBySource provides a mock function for the type MockTransformersServiceClient
 func (_mock *MockTransformersServiceClient) GetSystemTransformerBySource(context1 context.Context, request *connect.Request[mgmtv1alpha1.GetSystemTransformerBySourceRequest]) (*connect.Response[mgmtv1alpha1.GetSystemTransformerBySourceResponse], error) {
 	ret := _mock.Called(context1, request)

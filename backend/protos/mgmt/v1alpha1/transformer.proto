@@ -878,6 +878,101 @@ message JavascriptRuleFailure {
   string message = 3;
 }
 
+// A transformer described in words, for an AI model to write.
+//
+// This message is everything that leaves for the account's model provider, and it is
+// shaped so that a value of a database cannot ride along: two sentences the user typed,
+// and facts of a schema -- never a connection, a table to read, a sample or a row. A
+// field added here is a field sent to a third party; a test holds the list of them.
+message GenerateJavascriptTransformerRequest {
+  // The account whose provider is called.
+  string account_id = 1 [(buf.validate.field).string.uuid = true];
+  // What the column holds, in the user's words: "un prénom".
+  string have = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 300
+  ];
+  // What the transformer must write instead, in the user's words: "un autre prénom, en italien".
+  string want = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 500
+  ];
+  // What the schema says of the column the transformer is for, when it is made for one.
+  TransformerSchemaFacts schema_facts = 4;
+}
+
+// What a schema says of a column: its kind and its constraints, never one of its values.
+message TransformerSchemaFacts {
+  // The data category the detection gave the column: email, person_first_name...
+  optional string data_category = 1 [(buf.validate.field).string = {
+    max_len: 64
+    pattern: "^[a-z][a-z0-9_]*$"
+  }];
+  // The SQL type of the column: varchar(20), integer, text... A type name and its bounds,
+  // nothing that could spell a value.
+  optional string sql_type = 2 [(buf.validate.field).string = {
+    max_len: 64
+    pattern: "^[A-Za-z][A-Za-z0-9_ ]*(\\([0-9, ]*\\))?(\\[\\])?$"
+  }];
+  // Whether a unique index covers the column alone.
+  optional bool is_unique = 3;
+  // Whether the column accepts null.
+  optional bool is_nullable = 4;
+  // The most characters the column holds.
+  optional int32 max_length = 5 [(buf.validate.field).int32 = {
+    gt: 0
+    lte: 1000000
+  }];
+}
+
+message GenerateJavascriptTransformerResponse {
+  // A name for the transformer, as CreateUserDefinedTransformer takes it.
+  string name = 1;
+  // What the transformer does, in one or two sentences.
+  string description = 2;
+  // The body of the TransformJavascript transformer.
+  string code = 3;
+  // What the model declares the transformer is made for. Unset when it named no category
+  // the detection reports.
+  TransformerSuggestFor suggest_for = 4;
+  // Labels to sort the transformer by.
+  repeated string labels = 5;
+  // What running the code on invented values showed.
+  JavascriptTransformerVerification verification = 6;
+}
+
+// What running a written transformer on invented values showed: whether it does what it
+// declares. The values come from a table of fakes per category, never from a database.
+message JavascriptTransformerVerification {
+  // Whether every check passed.
+  bool ok = 1;
+  // Each invented value, and what the code made of it.
+  repeated JavascriptTransformerSample samples = 2;
+  // What was checked, in order.
+  repeated JavascriptTransformerCheck checks = 3;
+}
+
+// One invented value and what the code made of it.
+message JavascriptTransformerSample {
+  // The invented value. Unset for the null input.
+  optional string input = 1;
+  // What the code returned. Unset when it returned null, or failed.
+  optional string output = 2;
+  // Why the code failed on this value, when it did.
+  optional string error = 3;
+}
+
+// One check of a written transformer.
+message JavascriptTransformerCheck {
+  // What was checked, as a stable identifier a screen can translate: runs, changes_value,
+  // keeps_null, deterministic, keeps_format, keeps_length, unique, max_length.
+  string check = 1;
+  // Whether it passed.
+  bool passed = 2;
+  // What failed, on which value, when it did.
+  string detail = 3;
+}
+
 message GenerateCategorical {
   // A comma separated list of categories that will be used to generate a random value from.
   optional string categories = 1;
@@ -1006,6 +1101,15 @@ service TransformersService {
   // deterministic functions (pseudo.*) derive from a key drawn for the call: their outputs
   // have the shape of a run's, never its values.
   rpc TryJavascriptRules(TryJavascriptRulesRequest) returns (TryJavascriptRulesResponse) {
+    option (mgmt.v1alpha1.requires) = {
+      all_of: [PERMISSION_JOB_EDIT]
+    };
+  }
+  // Write a TransformJavascript transformer from a description, with the account's AI
+  // provider, then run it on invented values to show whether it does what it declares.
+  // Nothing is created: the caller creates the transformer once the user has read it. What
+  // is sent to the provider is the request and nothing else -- no value of any database.
+  rpc GenerateJavascriptTransformer(GenerateJavascriptTransformerRequest) returns (GenerateJavascriptTransformerResponse) {
     option (mgmt.v1alpha1.requires) = {
       all_of: [PERMISSION_JOB_EDIT]
     };

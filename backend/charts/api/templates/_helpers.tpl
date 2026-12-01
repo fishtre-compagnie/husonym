@@ -94,6 +94,9 @@ AUTH_BASEURL: {{ .Values.auth.baseUrl }}
 {{- if and .Values.auth .Values.auth.expectedIss }}
 AUTH_EXPECTED_ISS: {{ .Values.auth.expectedIss }}
 {{- end }}
+{{- if and .Values.aiProvider .Values.aiProvider.allowPrivate }}
+AI_PROVIDER_ALLOW_PRIVATE: "true"
+{{- end }}
 {{- if and .Values.auth .Values.auth.accountIssuerAllowPrivate }}
 AUTH_ACCOUNT_ISSUER_ALLOW_PRIVATE: "true"
 {{- end }}

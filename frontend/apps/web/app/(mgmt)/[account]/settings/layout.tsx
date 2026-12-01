@@ -21,6 +21,7 @@ type NavKey =
   | 'usage'
   | 'hooks'
   | 'anonymization'
+  | 'ai'
   | 'license';
 
 interface Item {
@@ -178,6 +179,11 @@ function getAllNavSettings(accountName: string): Item[] {
       href: `/${accountName}/settings/anonymization`,
       ref: 'anonymization',
       titleKey: 'anonymization',
+    },
+    {
+      href: `/${accountName}/settings/ai`,
+      ref: 'ai',
+      titleKey: 'ai',
     },
     {
       href: `/${accountName}/settings/license`,

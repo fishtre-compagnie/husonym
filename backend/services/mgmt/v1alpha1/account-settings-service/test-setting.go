@@ -44,6 +44,18 @@ func (s *Service) TestAccountSetting(
 			Checks: toCheckDtos(checks),
 			Ok:     !oidcprobe.HasBlocking(checks),
 		}), nil
+	case *mgmtv1alpha1.AccountSettingConfig_AiProvider:
+		// The key left empty is the one the account holds, as when it is saved: trying
+		// the setting on screen after saving it does not take retyping the key.
+		completed, err := s.completeAiProvider(ctx, accountUuid, req.Msg.GetConfig())
+		if err != nil {
+			return nil, err
+		}
+		checks := s.probeAiProvider(ctx, completed.GetAiProvider())
+		return connect.NewResponse(&mgmtv1alpha1.TestAccountSettingResponse{
+			Checks: checks,
+			Ok:     !hasBlocking(checks),
+		}), nil
 	default:
 		// Not an error for the caller to have to handle: a setting with nothing to try is
 		// a setting that passes.

@@ -19,6 +19,7 @@ type Service struct {
 	db             *husonymdb.HusonymDb
 	userdataclient userdata.Interface
 	encryptor      sym_encrypt.Interface
+	aiClient       AiModelLister
 }
 
 type Config struct {
@@ -34,6 +35,14 @@ type Config struct {
 	// unless the deployment allows otherwise. Checked when a provider is tried and when it
 	// is saved.
 	IssuerPolicy safehttp.Policy
+
+	// AiProviderPolicy says where an account's AI provider may be: https, on the public
+	// internet, unless the deployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE).
+	AiProviderPolicy safehttp.Policy
+
+	// AiClient is what trying an AI provider calls it with. Nil, trying one says the
+	// deployment cannot.
+	AiClient AiModelLister
 }
 
 var _ mgmtv1alpha1connect.AccountSettingServiceHandler = (*Service)(nil)
@@ -49,5 +58,6 @@ func New(
 		db:             db,
 		userdataclient: userdataclient,
 		encryptor:      encryptor,
+		aiClient:       cfg.AiClient,
 	}
 }

@@ -432,6 +432,75 @@ components:
           description: The user provided javascript code that will be executed in the transformer
       title: GenerateJavascript
       additionalProperties: false
+    mgmt.v1alpha1.GenerateJavascriptTransformerRequest:
+      type: object
+      properties:
+        accountId:
+          type: string
+          title: account_id
+          format: uuid
+          description: The account whose provider is called.
+        have:
+          type: string
+          title: have
+          maxLength: 300
+          minLength: 1
+          description: 'What the column holds, in the user''s words: "un prénom".'
+        want:
+          type: string
+          title: want
+          maxLength: 500
+          minLength: 1
+          description: 'What the transformer must write instead, in the user''s words: "un autre prénom, en italien".'
+        schemaFacts:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSchemaFacts'
+          title: schema_facts
+          description: What the schema says of the column the transformer is for, when it is made for one.
+      title: GenerateJavascriptTransformerRequest
+      additionalProperties: false
+      description: |-
+        A transformer described in words, for an AI model to write.
+
+         This message is everything that leaves for the account's model provider, and it is
+         shaped so that a value of a database cannot ride along: two sentences the user typed,
+         and facts of a schema -- never a connection, a table to read, a sample or a row. A
+         field added here is a field sent to a third party; a test holds the list of them.
+    mgmt.v1alpha1.GenerateJavascriptTransformerResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          description: A name for the transformer, as CreateUserDefinedTransformer takes it.
+        description:
+          type: string
+          title: description
+          description: What the transformer does, in one or two sentences.
+        code:
+          type: string
+          title: code
+          description: The body of the TransformJavascript transformer.
+        suggestFor:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.TransformerSuggestFor'
+          title: suggest_for
+          description: |-
+            What the model declares the transformer is made for. Unset when it named no category
+             the detection reports.
+        labels:
+          type: array
+          items:
+            type: string
+          title: labels
+          description: Labels to sort the transformer by.
+        verification:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.JavascriptTransformerVerification'
+          title: verification
+          description: What running the code on invented values showed.
+      title: GenerateJavascriptTransformerResponse
+      additionalProperties: false
     mgmt.v1alpha1.GenerateLastName:
       type: object
       title: GenerateLastName
@@ -761,6 +830,74 @@ components:
           title: message
       title: JavascriptRuleFailure
       additionalProperties: false
+    mgmt.v1alpha1.JavascriptTransformerCheck:
+      type: object
+      properties:
+        check:
+          type: string
+          title: check
+          description: |-
+            What was checked, as a stable identifier a screen can translate: runs, changes_value,
+             keeps_null, deterministic, keeps_format, keeps_length, unique, max_length.
+        passed:
+          type: boolean
+          title: passed
+          description: Whether it passed.
+        detail:
+          type: string
+          title: detail
+          description: What failed, on which value, when it did.
+      title: JavascriptTransformerCheck
+      additionalProperties: false
+      description: One check of a written transformer.
+    mgmt.v1alpha1.JavascriptTransformerSample:
+      type: object
+      properties:
+        input:
+          type:
+            - string
+            - "null"
+          title: input
+          description: The invented value. Unset for the null input.
+        output:
+          type:
+            - string
+            - "null"
+          title: output
+          description: What the code returned. Unset when it returned null, or failed.
+        error:
+          type:
+            - string
+            - "null"
+          title: error
+          description: Why the code failed on this value, when it did.
+      title: JavascriptTransformerSample
+      additionalProperties: false
+      description: One invented value and what the code made of it.
+    mgmt.v1alpha1.JavascriptTransformerVerification:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          title: ok
+          description: Whether every check passed.
+        samples:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.JavascriptTransformerSample'
+          title: samples
+          description: Each invented value, and what the code made of it.
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.JavascriptTransformerCheck'
+          title: checks
+          description: What was checked, in order.
+      title: JavascriptTransformerVerification
+      additionalProperties: false
+      description: |-
+        What running a written transformer on invented values showed: whether it does what it
+         declares. The values come from a table of fakes per category, never from a database.
     mgmt.v1alpha1.Null:
       type: object
       title: "Null"
@@ -1980,6 +2117,51 @@ components:
                     - userDefinedTransformerId
       title: TransformerRef
       description: 'A transformer a suggestion or a usage names: a system transformer, or a user-defined one.'
+    mgmt.v1alpha1.TransformerSchemaFacts:
+      type: object
+      properties:
+        dataCategory:
+          type:
+            - string
+            - "null"
+          title: data_category
+          maxLength: 64
+          pattern: ^[a-z][a-z0-9_]*$
+          description: 'The data category the detection gave the column: email, person_first_name...'
+        sqlType:
+          type:
+            - string
+            - "null"
+          title: sql_type
+          maxLength: 64
+          pattern: ^[A-Za-z][A-Za-z0-9_ ]*(\([0-9, ]*\))?(\[\])?$
+          description: |-
+            The SQL type of the column: varchar(20), integer, text... A type name and its bounds,
+             nothing that could spell a value.
+        isUnique:
+          type:
+            - boolean
+            - "null"
+          title: is_unique
+          description: Whether a unique index covers the column alone.
+        isNullable:
+          type:
+            - boolean
+            - "null"
+          title: is_nullable
+          description: Whether the column accepts null.
+        maxLength:
+          exclusiveMinimum: 0
+          type:
+            - integer
+            - "null"
+          title: max_length
+          maximum: 1000000
+          format: int32
+          description: The most characters the column holds.
+      title: TransformerSchemaFacts
+      additionalProperties: false
+      description: 'What a schema says of a column: its kind and its constraints, never one of its values.'
     mgmt.v1alpha1.TransformerSource:
       type: string
       title: TransformerSource
@@ -2458,6 +2640,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/mgmt.v1alpha1.DeleteUserDefinedTransformerResponse'
+  /mgmt.v1alpha1.TransformersService/GenerateJavascriptTransformer:
+    post:
+      tags:
+        - mgmt.v1alpha1.TransformersService
+      summary: GenerateJavascriptTransformer
+      description: |-
+        Write a TransformJavascript transformer from a description, with the account's AI
+         provider, then run it on invented values to show whether it does what it declares.
+         Nothing is created: the caller creates the transformer once the user has read it. What
+         is sent to the provider is the request and nothing else -- no value of any database.
+      operationId: mgmt.v1alpha1.TransformersService.GenerateJavascriptTransformer
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/mgmt.v1alpha1.GenerateJavascriptTransformerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mgmt.v1alpha1.GenerateJavascriptTransformerResponse'
   /mgmt.v1alpha1.TransformersService/GetSystemTransformerBySource:
     post:
       tags:

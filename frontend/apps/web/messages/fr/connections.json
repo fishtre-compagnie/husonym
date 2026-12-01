@@ -325,6 +325,10 @@
       "form": {
         "updated": "Transformer mis à jour.",
         "updateError": "Impossible de mettre à jour le transformer",
+        "changeInUse": {
+          "title": "{count, plural, one {Utilisé dans # job} other {Utilisé dans # jobs}} : ses valeurs vont changer",
+          "body": "Modifier le code ou les paramètres change ce que ce transformer écrit. Les prochaines exécutions de {jobs} ne retrouveront pas les mêmes valeurs qu'avant : les données déjà anonymisées ne correspondront plus."
+        },
         "sourceLabel": "Transformer source",
         "sourceDescription": "Le transformer système d'origine.",
         "nameLabel": "Nom",
@@ -453,13 +457,85 @@
       "create": {
         "button": "Créer un transformer",
         "title": "Créer un transformer",
-        "step": "Comment créer",
         "aiTitle": "Décrire ce que je veux",
         "aiDescription": "Dites ce que vous avez et ce que vous voulez obtenir. L'IA construit le transformer ; vous validez l'aperçu avant qu'il soit créé.",
         "aiNotConfigured": "Pas de clé API définie dans les paramètres",
         "manualTitle": "Partir d'un transformer existant",
         "manualDescription": "Choisissez un transformer de Husonym et réglez ses paramètres, ou écrivez votre propre code JavaScript.",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "aiConfigure": "Configurer l'IA du compte",
+        "aiAskAdmin": "Demandez à un administrateur du compte de configurer l'IA.",
+        "steps": {
+          "choose": "Comment créer",
+          "describe": "Décrire",
+          "preview": "Aperçu"
+        },
+        "describe": {
+          "title": "Décrivez le transformer",
+          "have": "J'ai",
+          "havePlaceholder": "un prénom",
+          "want": "Je veux",
+          "wantPlaceholder": "un autre prénom, en italien",
+          "haveExamples": {
+            "firstName": "un prénom",
+            "lastName": "un nom de famille",
+            "city": "une ville",
+            "email": "une adresse email",
+            "nir": "un numéro de sécurité sociale",
+            "customerCode": "un code client"
+          },
+          "wantExamples": {
+            "italianFirstName": "un autre prénom, en italien",
+            "spanishCity": "une ville espagnole",
+            "maskedEnd": "la même valeur avec les derniers caractères masqués",
+            "validCheckDigit": "un faux numéro avec une clé valide",
+            "sameFormat": "une valeur brouillée qui garde le même format"
+          },
+          "sentTitle": "Envoyé à l'IA :",
+          "sentSummary": "ces deux phrases seulement, aucune valeur de vos bases.",
+          "haveRequired": "Dites ce que vous avez en entrée, par exemple « un prénom ».",
+          "wantRequired": "Dites ce que vous voulez obtenir, par exemple « un autre prénom, en italien ».",
+          "building": "Construction du transformer…",
+          "buildingDetail": "Lecture de la demande, écriture du code, essai sur des valeurs inventées.",
+          "back": "‹ Retour",
+          "cancel": "Annuler",
+          "build": "Construire le transformer"
+        },
+        "preview": {
+          "title": "Vérifiez avant de créer",
+          "asked": "Vous avez demandé :",
+          "name": "Nom",
+          "nameInvalid": "Le nom tient en 3 à 100 caractères : lettres minuscules sans accent, chiffres et tirets.",
+          "nameTaken": "Un transformer du compte porte déjà ce nom.",
+          "description": "Description",
+          "samplesTitle": "Aperçu, sur des valeurs inventées",
+          "suggestedFor": "Suggéré pour",
+          "neverSuggested": "jamais suggéré : à choisir à la main",
+          "guarantees": "Garantit",
+          "labels": "Labels",
+          "verified": "✓ Vérifié : le code fait ce qu'il annonce.",
+          "notVerified": "✕ Le code ne fait pas ce qu'il annonce.",
+          "checks": {
+            "noRandomness": "Le code utilise l'horloge ou du hasard : une même valeur ne ressortirait pas pareille d'une exécution à l'autre.",
+            "runs": "Le code échoue sur certaines valeurs.",
+            "changesValue": "Une valeur ressort inchangée : elle resterait en clair.",
+            "keepsNull": "Une valeur nulle ne ressort pas comme la colonne l'attend.",
+            "deterministic": "Une même valeur ne donne pas toujours le même résultat.",
+            "keepsFormat": "Le format de la valeur n'est pas gardé.",
+            "keepsLength": "La longueur de la valeur n'est pas gardée.",
+            "unique": "Deux valeurs différentes donnent le même résultat.",
+            "maxLength": "Un résultat dépasse la longueur de la colonne.",
+            "spread": "Les résultats se concentrent sur trop peu de valeurs : une grande table se retrouverait dans une poignée d'entre elles.",
+            "other": "Le code ne fait pas ce qu'il annonce."
+          },
+          "showCode": "Voir le code",
+          "edit": "‹ Modifier la demande",
+          "cancel": "Annuler",
+          "confirm": "Confirmer et créer",
+          "created": "« {name} » créé.",
+          "createdSuggested": "« {name} » créé. Il sera suggéré pour : {categories}.",
+          "createError": "Impossible de créer le transformer"
+        }
       },
       "labelsField": {
         "label": "Labels",

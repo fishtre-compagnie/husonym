@@ -158,7 +158,17 @@ components:
                 - anonymizationConsistency
             - required:
                 - oidcProvider
+            - required:
+                - aiProvider
       anyOf:
+        - type: object
+          properties:
+            aiProvider:
+              allOf:
+                - $ref: '#/components/schemas/mgmt.v1alpha1.AiProvider'
+              title: ai_provider
+              description: The model provider the account's AI features call.
+          title: ai_provider
         - type: object
           properties:
             anonymizationConsistency:
@@ -180,11 +190,15 @@ components:
         allOf:
           - anyOf:
               - required:
+                  - aiProvider
+              - required:
                   - anonymizationConsistency
               - required:
                   - oidcProvider
           - not:
               oneOf:
+                - required:
+                    - aiProvider
                 - required:
                     - anonymizationConsistency
                 - required:
@@ -195,6 +209,46 @@ components:
 
          Adding a setting is adding a variant: neither the table, nor the RPCs, nor the access
          rules move.
+    mgmt.v1alpha1.AiProvider:
+      type: object
+      properties:
+        baseUrl:
+          type: string
+          title: base_url
+          maxLength: 512
+          description: |
+            The base URL of the API, up to its version: https://api.openai.com/v1. Empty, it is
+             that one.
+            ai_provider.base_url // the base URL must be an absolute URL
+        apiKey:
+          type: string
+          title: api_key
+          maxLength: 1024
+          description: |-
+            The API key, sent as a bearer token.
+
+             Empty in a write, it keeps the key the account already holds: changing the model does
+             not take retyping a key nobody can read back. Empty with no key held, it is refused.
+        model:
+          type: string
+          title: model
+          maxLength: 200
+          minLength: 1
+          description: 'The model to call, as the provider names it: gpt-4o-mini, mistral-small-latest...'
+      title: AiProvider
+      additionalProperties: false
+      description: |-
+        The model provider an account's AI features call: an endpoint that speaks the OpenAI
+         chat completions API, which OpenAI, Mistral, Azure OpenAI, vLLM or Ollama all do.
+
+         What leaves for it is fixed by the RPCs that call it, never by this setting: describing a
+         transformer sends the user's own words and facts of a schema, and no value of a database
+         (GenerateJavascriptTransformerRequest). The key is used by the API alone; it reaches
+         neither the browser nor the worker.
+
+         The base URL must be reached over https, at an address on the internet, unless the
+         deployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE), for a model served on its own
+         network.
     mgmt.v1alpha1.AnonymizationConsistency:
       type: object
       properties:

@@ -118,6 +118,8 @@ func (s *Service) TryJavascriptRules(
 
 // runTrial runs the rules alone, within tryTimeLimit, and stops them when the heap grows
 // by more than memoryLimit.
+//
+//nolint:unparam // the limit is a parameter for the tests, which try a smaller one
 func runTrial(
 	ctx context.Context,
 	rules []runner.JavascriptRule,

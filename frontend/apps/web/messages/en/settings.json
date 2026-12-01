@@ -13,6 +13,7 @@
         "usage": "Usage",
         "hooks": "Hooks",
         "anonymization": "Anonymization",
+        "ai": "AI",
         "license": "License"
       }
     },
@@ -698,6 +699,31 @@
         "connected": "Successfully connected to: {name}!",
         "notConnected": "Not currently connected."
       }
+    },
+    "ai": {
+      "title": "AI",
+      "description": "The AI provider the account calls to write transformers from a description.",
+      "cardTitle": "AI provider",
+      "cardDescription": "An OpenAI-compatible API (OpenAI, Mistral, Azure OpenAI, Ollama…). Only the description of a transformer is sent to it, never a value of your databases. The key stays on the Husonym server: it never comes back to the browser.",
+      "baseUrl": "Base URL",
+      "baseUrlHelp": "Up to the version of the API, for example https://api.openai.com/v1.",
+      "apiKey": "API key",
+      "apiKeyHelp": "Encrypted at rest; only its fingerprint is shown.",
+      "keySet": "Set — fingerprint",
+      "replaceKey": "Replace",
+      "keepKey": "Keep the current key",
+      "model": "Model",
+      "test": "Test",
+      "testing": "Testing…",
+      "testError": "Unable to test the provider",
+      "save": "Save",
+      "saved": "AI provider saved.",
+      "saveError": "Unable to save the AI provider",
+      "readOnly": "Only an administrator of the account can change the AI provider.",
+      "readOnlyNone": "No AI provider is set up. Ask an administrator of the account to set one up.",
+      "readError": "Unable to read the settings of the account",
+      "unavailableTitle": "Account settings unavailable",
+      "unavailableDescription": "This deployment cannot keep a secret (HUSONYM_SYM_ENCRYPTION_PASSWORD is not set): an account cannot declare an AI provider here."
     }
   }
 }

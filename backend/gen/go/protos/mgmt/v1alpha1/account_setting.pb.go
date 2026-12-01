@@ -199,6 +199,7 @@ type AccountSettingConfig struct {
 	//
 	//	*AccountSettingConfig_AnonymizationConsistency
 	//	*AccountSettingConfig_OidcProvider
+	//	*AccountSettingConfig_AiProvider
 	Config        isAccountSettingConfig_Config `protobuf_oneof:"config"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -259,6 +260,15 @@ func (x *AccountSettingConfig) GetOidcProvider() *OidcProvider {
 	return nil
 }
 
+func (x *AccountSettingConfig) GetAiProvider() *AiProvider {
+	if x != nil {
+		if x, ok := x.Config.(*AccountSettingConfig_AiProvider); ok {
+			return x.AiProvider
+		}
+	}
+	return nil
+}
+
 type isAccountSettingConfig_Config interface {
 	isAccountSettingConfig_Config()
 }
@@ -273,9 +283,16 @@ type AccountSettingConfig_OidcProvider struct {
 	OidcProvider *OidcProvider `protobuf:"bytes,2,opt,name=oidc_provider,json=oidcProvider,proto3,oneof"`
 }
 
+type AccountSettingConfig_AiProvider struct {
+	// The model provider the account's AI features call.
+	AiProvider *AiProvider `protobuf:"bytes,3,opt,name=ai_provider,json=aiProvider,proto3,oneof"`
+}
+
 func (*AccountSettingConfig_AnonymizationConsistency) isAccountSettingConfig_Config() {}
 
 func (*AccountSettingConfig_OidcProvider) isAccountSettingConfig_Config() {}
+
+func (*AccountSettingConfig_AiProvider) isAccountSettingConfig_Config() {}
 
 // What an account's deterministic anonymization derives from.
 type AnonymizationConsistency struct {
@@ -395,6 +412,84 @@ func (x *OidcProvider) GetClientId() string {
 	return ""
 }
 
+// The model provider an account's AI features call: an endpoint that speaks the OpenAI
+// chat completions API, which OpenAI, Mistral, Azure OpenAI, vLLM or Ollama all do.
+//
+// What leaves for it is fixed by the RPCs that call it, never by this setting: describing a
+// transformer sends the user's own words and facts of a schema, and no value of a database
+// (GenerateJavascriptTransformerRequest). The key is used by the API alone; it reaches
+// neither the browser nor the worker.
+//
+// The base URL must be reached over https, at an address on the internet, unless the
+// deployment allows otherwise (AI_PROVIDER_ALLOW_PRIVATE), for a model served on its own
+// network.
+type AiProvider struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The base URL of the API, up to its version: https://api.openai.com/v1. Empty, it is
+	// that one.
+	BaseUrl string `protobuf:"bytes,1,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
+	// The API key, sent as a bearer token.
+	//
+	// Empty in a write, it keeps the key the account already holds: changing the model does
+	// not take retyping a key nobody can read back. Empty with no key held, it is refused.
+	ApiKey string `protobuf:"bytes,2,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// The model to call, as the provider names it: gpt-4o-mini, mistral-small-latest...
+	Model         string `protobuf:"bytes,3,opt,name=model,proto3" json:"model,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AiProvider) Reset() {
+	*x = AiProvider{}
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AiProvider) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AiProvider) ProtoMessage() {}
+
+func (x *AiProvider) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AiProvider.ProtoReflect.Descriptor instead.
+func (*AiProvider) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AiProvider) GetBaseUrl() string {
+	if x != nil {
+		return x.BaseUrl
+	}
+	return ""
+}
+
+func (x *AiProvider) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *AiProvider) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
 // One finding of a setting test.
 //
 // A finding, not a sentence: what was checked, how much it weighs, what is missing and
@@ -416,7 +511,7 @@ type SettingCheck struct {
 
 func (x *SettingCheck) Reset() {
 	*x = SettingCheck{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[4]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -428,7 +523,7 @@ func (x *SettingCheck) String() string {
 func (*SettingCheck) ProtoMessage() {}
 
 func (x *SettingCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[4]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -441,7 +536,7 @@ func (x *SettingCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettingCheck.ProtoReflect.Descriptor instead.
 func (*SettingCheck) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{4}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SettingCheck) GetCheck() string {
@@ -484,7 +579,7 @@ type TestAccountSettingRequest struct {
 
 func (x *TestAccountSettingRequest) Reset() {
 	*x = TestAccountSettingRequest{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[5]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -496,7 +591,7 @@ func (x *TestAccountSettingRequest) String() string {
 func (*TestAccountSettingRequest) ProtoMessage() {}
 
 func (x *TestAccountSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[5]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -509,7 +604,7 @@ func (x *TestAccountSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestAccountSettingRequest.ProtoReflect.Descriptor instead.
 func (*TestAccountSettingRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{5}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *TestAccountSettingRequest) GetAccountId() string {
@@ -538,7 +633,7 @@ type TestAccountSettingResponse struct {
 
 func (x *TestAccountSettingResponse) Reset() {
 	*x = TestAccountSettingResponse{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[6]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -550,7 +645,7 @@ func (x *TestAccountSettingResponse) String() string {
 func (*TestAccountSettingResponse) ProtoMessage() {}
 
 func (x *TestAccountSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[6]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -563,7 +658,7 @@ func (x *TestAccountSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestAccountSettingResponse.ProtoReflect.Descriptor instead.
 func (*TestAccountSettingResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{6}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *TestAccountSettingResponse) GetChecks() []*SettingCheck {
@@ -590,7 +685,7 @@ type GetAccountSettingsRequest struct {
 
 func (x *GetAccountSettingsRequest) Reset() {
 	*x = GetAccountSettingsRequest{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[7]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -602,7 +697,7 @@ func (x *GetAccountSettingsRequest) String() string {
 func (*GetAccountSettingsRequest) ProtoMessage() {}
 
 func (x *GetAccountSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[7]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -615,7 +710,7 @@ func (x *GetAccountSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetAccountSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{7}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetAccountSettingsRequest) GetAccountId() string {
@@ -635,7 +730,7 @@ type GetAccountSettingsResponse struct {
 
 func (x *GetAccountSettingsResponse) Reset() {
 	*x = GetAccountSettingsResponse{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[8]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -647,7 +742,7 @@ func (x *GetAccountSettingsResponse) String() string {
 func (*GetAccountSettingsResponse) ProtoMessage() {}
 
 func (x *GetAccountSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[8]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -660,7 +755,7 @@ func (x *GetAccountSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountSettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetAccountSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{8}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetAccountSettingsResponse) GetSettings() []*AccountSetting {
@@ -682,7 +777,7 @@ type SetAccountSettingRequest struct {
 
 func (x *SetAccountSettingRequest) Reset() {
 	*x = SetAccountSettingRequest{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[9]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -694,7 +789,7 @@ func (x *SetAccountSettingRequest) String() string {
 func (*SetAccountSettingRequest) ProtoMessage() {}
 
 func (x *SetAccountSettingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[9]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -707,7 +802,7 @@ func (x *SetAccountSettingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAccountSettingRequest.ProtoReflect.Descriptor instead.
 func (*SetAccountSettingRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{9}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetAccountSettingRequest) GetAccountId() string {
@@ -734,7 +829,7 @@ type SetAccountSettingResponse struct {
 
 func (x *SetAccountSettingResponse) Reset() {
 	*x = SetAccountSettingResponse{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[10]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -746,7 +841,7 @@ func (x *SetAccountSettingResponse) String() string {
 func (*SetAccountSettingResponse) ProtoMessage() {}
 
 func (x *SetAccountSettingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[10]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -759,7 +854,7 @@ func (x *SetAccountSettingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAccountSettingResponse.ProtoReflect.Descriptor instead.
 func (*SetAccountSettingResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{10}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SetAccountSettingResponse) GetSetting() *AccountSetting {
@@ -786,7 +881,7 @@ type GetAccountConsistencyKeyRequest struct {
 
 func (x *GetAccountConsistencyKeyRequest) Reset() {
 	*x = GetAccountConsistencyKeyRequest{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[11]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -798,7 +893,7 @@ func (x *GetAccountConsistencyKeyRequest) String() string {
 func (*GetAccountConsistencyKeyRequest) ProtoMessage() {}
 
 func (x *GetAccountConsistencyKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[11]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -811,7 +906,7 @@ func (x *GetAccountConsistencyKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountConsistencyKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetAccountConsistencyKeyRequest) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{11}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetAccountConsistencyKeyRequest) GetAccountId() string {
@@ -839,7 +934,7 @@ type GetAccountConsistencyKeyResponse struct {
 
 func (x *GetAccountConsistencyKeyResponse) Reset() {
 	*x = GetAccountConsistencyKeyResponse{}
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[12]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -851,7 +946,7 @@ func (x *GetAccountConsistencyKeyResponse) String() string {
 func (*GetAccountConsistencyKeyResponse) ProtoMessage() {}
 
 func (x *GetAccountConsistencyKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[12]
+	mi := &file_mgmt_v1alpha1_account_setting_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -864,7 +959,7 @@ func (x *GetAccountConsistencyKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountConsistencyKeyResponse.ProtoReflect.Descriptor instead.
 func (*GetAccountConsistencyKeyResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{12}
+	return file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetAccountConsistencyKeyResponse) GetKey() string {
@@ -892,17 +987,26 @@ const file_mgmt_v1alpha1_account_setting_proto_rawDesc = "" +
 	"\x12updated_by_user_id\x18\a \x01(\tR\x0fupdatedByUserId\x1aE\n" +
 	"\x17SecretFingerprintsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x91\x02\n" +
 	"\x14AccountSettingConfig\x12f\n" +
 	"\x19anonymization_consistency\x18\x01 \x01(\v2'.mgmt.v1alpha1.AnonymizationConsistencyH\x00R\x18anonymizationConsistency\x12B\n" +
-	"\roidc_provider\x18\x02 \x01(\v2\x1b.mgmt.v1alpha1.OidcProviderH\x00R\foidcProviderB\x0f\n" +
+	"\roidc_provider\x18\x02 \x01(\v2\x1b.mgmt.v1alpha1.OidcProviderH\x00R\foidcProvider\x12<\n" +
+	"\vai_provider\x18\x03 \x01(\v2\x19.mgmt.v1alpha1.AiProviderH\x00R\n" +
+	"aiProviderB\x0f\n" +
 	"\x06config\x12\x05\xbaH\x02\b\x01\"N\n" +
 	"\x18AnonymizationConsistency\x122\n" +
 	"\x0ederivation_key\x18\x01 \x01(\tB\v\xbaH\x04r\x02\x10\x01\x88\xb5\x18\x01R\rderivationKey\"p\n" +
 	"\fOidcProvider\x12%\n" +
 	"\x06issuer\x18\x01 \x01(\tB\r\xbaH\n" +
 	"r\b\x10\x01\x18\x80\x04\x88\x01\x01R\x06issuer\x12$\n" +
-	"\tclient_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bclientIdJ\x04\b\x03\x10\x04R\rclient_secret\"\x8c\x01\n" +
+	"\tclient_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bclientIdJ\x04\b\x03\x10\x04R\rclient_secret\"\xd5\x01\n" +
+	"\n" +
+	"AiProvider\x12~\n" +
+	"\bbase_url\x18\x01 \x01(\tBc\xbaH`\xba\x01X\n" +
+	"\x14ai_provider.base_url\x12$the base URL must be an absolute URL\x1a\x1athis == '' || this.isUri()r\x03\x18\x80\x04R\abaseUrl\x12%\n" +
+	"\aapi_key\x18\x02 \x01(\tB\f\xbaH\x05r\x03\x18\x80\b\x88\xb5\x18\x01R\x06apiKey\x12 \n" +
+	"\x05model\x18\x03 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05model\"\x8c\x01\n" +
 	"\fSettingCheck\x12\x14\n" +
 	"\x05check\x18\x01 \x01(\tR\x05check\x126\n" +
 	"\x05level\x18\x02 \x01(\x0e2 .mgmt.v1alpha1.SettingCheckLevelR\x05level\x12\x16\n" +
@@ -964,51 +1068,53 @@ func file_mgmt_v1alpha1_account_setting_proto_rawDescGZIP() []byte {
 }
 
 var file_mgmt_v1alpha1_account_setting_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_mgmt_v1alpha1_account_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_mgmt_v1alpha1_account_setting_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_mgmt_v1alpha1_account_setting_proto_goTypes = []any{
 	(SettingCheckLevel)(0),                   // 0: mgmt.v1alpha1.SettingCheckLevel
 	(*AccountSetting)(nil),                   // 1: mgmt.v1alpha1.AccountSetting
 	(*AccountSettingConfig)(nil),             // 2: mgmt.v1alpha1.AccountSettingConfig
 	(*AnonymizationConsistency)(nil),         // 3: mgmt.v1alpha1.AnonymizationConsistency
 	(*OidcProvider)(nil),                     // 4: mgmt.v1alpha1.OidcProvider
-	(*SettingCheck)(nil),                     // 5: mgmt.v1alpha1.SettingCheck
-	(*TestAccountSettingRequest)(nil),        // 6: mgmt.v1alpha1.TestAccountSettingRequest
-	(*TestAccountSettingResponse)(nil),       // 7: mgmt.v1alpha1.TestAccountSettingResponse
-	(*GetAccountSettingsRequest)(nil),        // 8: mgmt.v1alpha1.GetAccountSettingsRequest
-	(*GetAccountSettingsResponse)(nil),       // 9: mgmt.v1alpha1.GetAccountSettingsResponse
-	(*SetAccountSettingRequest)(nil),         // 10: mgmt.v1alpha1.SetAccountSettingRequest
-	(*SetAccountSettingResponse)(nil),        // 11: mgmt.v1alpha1.SetAccountSettingResponse
-	(*GetAccountConsistencyKeyRequest)(nil),  // 12: mgmt.v1alpha1.GetAccountConsistencyKeyRequest
-	(*GetAccountConsistencyKeyResponse)(nil), // 13: mgmt.v1alpha1.GetAccountConsistencyKeyResponse
-	nil,                                      // 14: mgmt.v1alpha1.AccountSetting.SecretFingerprintsEntry
-	(*timestamppb.Timestamp)(nil),            // 15: google.protobuf.Timestamp
+	(*AiProvider)(nil),                       // 5: mgmt.v1alpha1.AiProvider
+	(*SettingCheck)(nil),                     // 6: mgmt.v1alpha1.SettingCheck
+	(*TestAccountSettingRequest)(nil),        // 7: mgmt.v1alpha1.TestAccountSettingRequest
+	(*TestAccountSettingResponse)(nil),       // 8: mgmt.v1alpha1.TestAccountSettingResponse
+	(*GetAccountSettingsRequest)(nil),        // 9: mgmt.v1alpha1.GetAccountSettingsRequest
+	(*GetAccountSettingsResponse)(nil),       // 10: mgmt.v1alpha1.GetAccountSettingsResponse
+	(*SetAccountSettingRequest)(nil),         // 11: mgmt.v1alpha1.SetAccountSettingRequest
+	(*SetAccountSettingResponse)(nil),        // 12: mgmt.v1alpha1.SetAccountSettingResponse
+	(*GetAccountConsistencyKeyRequest)(nil),  // 13: mgmt.v1alpha1.GetAccountConsistencyKeyRequest
+	(*GetAccountConsistencyKeyResponse)(nil), // 14: mgmt.v1alpha1.GetAccountConsistencyKeyResponse
+	nil,                                      // 15: mgmt.v1alpha1.AccountSetting.SecretFingerprintsEntry
+	(*timestamppb.Timestamp)(nil),            // 16: google.protobuf.Timestamp
 }
 var file_mgmt_v1alpha1_account_setting_proto_depIdxs = []int32{
 	2,  // 0: mgmt.v1alpha1.AccountSetting.config:type_name -> mgmt.v1alpha1.AccountSettingConfig
-	14, // 1: mgmt.v1alpha1.AccountSetting.secret_fingerprints:type_name -> mgmt.v1alpha1.AccountSetting.SecretFingerprintsEntry
-	15, // 2: mgmt.v1alpha1.AccountSetting.created_at:type_name -> google.protobuf.Timestamp
-	15, // 3: mgmt.v1alpha1.AccountSetting.updated_at:type_name -> google.protobuf.Timestamp
+	15, // 1: mgmt.v1alpha1.AccountSetting.secret_fingerprints:type_name -> mgmt.v1alpha1.AccountSetting.SecretFingerprintsEntry
+	16, // 2: mgmt.v1alpha1.AccountSetting.created_at:type_name -> google.protobuf.Timestamp
+	16, // 3: mgmt.v1alpha1.AccountSetting.updated_at:type_name -> google.protobuf.Timestamp
 	3,  // 4: mgmt.v1alpha1.AccountSettingConfig.anonymization_consistency:type_name -> mgmt.v1alpha1.AnonymizationConsistency
 	4,  // 5: mgmt.v1alpha1.AccountSettingConfig.oidc_provider:type_name -> mgmt.v1alpha1.OidcProvider
-	0,  // 6: mgmt.v1alpha1.SettingCheck.level:type_name -> mgmt.v1alpha1.SettingCheckLevel
-	2,  // 7: mgmt.v1alpha1.TestAccountSettingRequest.config:type_name -> mgmt.v1alpha1.AccountSettingConfig
-	5,  // 8: mgmt.v1alpha1.TestAccountSettingResponse.checks:type_name -> mgmt.v1alpha1.SettingCheck
-	1,  // 9: mgmt.v1alpha1.GetAccountSettingsResponse.settings:type_name -> mgmt.v1alpha1.AccountSetting
-	2,  // 10: mgmt.v1alpha1.SetAccountSettingRequest.config:type_name -> mgmt.v1alpha1.AccountSettingConfig
-	1,  // 11: mgmt.v1alpha1.SetAccountSettingResponse.setting:type_name -> mgmt.v1alpha1.AccountSetting
-	8,  // 12: mgmt.v1alpha1.AccountSettingService.GetAccountSettings:input_type -> mgmt.v1alpha1.GetAccountSettingsRequest
-	10, // 13: mgmt.v1alpha1.AccountSettingService.SetAccountSetting:input_type -> mgmt.v1alpha1.SetAccountSettingRequest
-	6,  // 14: mgmt.v1alpha1.AccountSettingService.TestAccountSetting:input_type -> mgmt.v1alpha1.TestAccountSettingRequest
-	12, // 15: mgmt.v1alpha1.AccountSettingService.GetAccountConsistencyKey:input_type -> mgmt.v1alpha1.GetAccountConsistencyKeyRequest
-	9,  // 16: mgmt.v1alpha1.AccountSettingService.GetAccountSettings:output_type -> mgmt.v1alpha1.GetAccountSettingsResponse
-	11, // 17: mgmt.v1alpha1.AccountSettingService.SetAccountSetting:output_type -> mgmt.v1alpha1.SetAccountSettingResponse
-	7,  // 18: mgmt.v1alpha1.AccountSettingService.TestAccountSetting:output_type -> mgmt.v1alpha1.TestAccountSettingResponse
-	13, // 19: mgmt.v1alpha1.AccountSettingService.GetAccountConsistencyKey:output_type -> mgmt.v1alpha1.GetAccountConsistencyKeyResponse
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	5,  // 6: mgmt.v1alpha1.AccountSettingConfig.ai_provider:type_name -> mgmt.v1alpha1.AiProvider
+	0,  // 7: mgmt.v1alpha1.SettingCheck.level:type_name -> mgmt.v1alpha1.SettingCheckLevel
+	2,  // 8: mgmt.v1alpha1.TestAccountSettingRequest.config:type_name -> mgmt.v1alpha1.AccountSettingConfig
+	6,  // 9: mgmt.v1alpha1.TestAccountSettingResponse.checks:type_name -> mgmt.v1alpha1.SettingCheck
+	1,  // 10: mgmt.v1alpha1.GetAccountSettingsResponse.settings:type_name -> mgmt.v1alpha1.AccountSetting
+	2,  // 11: mgmt.v1alpha1.SetAccountSettingRequest.config:type_name -> mgmt.v1alpha1.AccountSettingConfig
+	1,  // 12: mgmt.v1alpha1.SetAccountSettingResponse.setting:type_name -> mgmt.v1alpha1.AccountSetting
+	9,  // 13: mgmt.v1alpha1.AccountSettingService.GetAccountSettings:input_type -> mgmt.v1alpha1.GetAccountSettingsRequest
+	11, // 14: mgmt.v1alpha1.AccountSettingService.SetAccountSetting:input_type -> mgmt.v1alpha1.SetAccountSettingRequest
+	7,  // 15: mgmt.v1alpha1.AccountSettingService.TestAccountSetting:input_type -> mgmt.v1alpha1.TestAccountSettingRequest
+	13, // 16: mgmt.v1alpha1.AccountSettingService.GetAccountConsistencyKey:input_type -> mgmt.v1alpha1.GetAccountConsistencyKeyRequest
+	10, // 17: mgmt.v1alpha1.AccountSettingService.GetAccountSettings:output_type -> mgmt.v1alpha1.GetAccountSettingsResponse
+	12, // 18: mgmt.v1alpha1.AccountSettingService.SetAccountSetting:output_type -> mgmt.v1alpha1.SetAccountSettingResponse
+	8,  // 19: mgmt.v1alpha1.AccountSettingService.TestAccountSetting:output_type -> mgmt.v1alpha1.TestAccountSettingResponse
+	14, // 20: mgmt.v1alpha1.AccountSettingService.GetAccountConsistencyKey:output_type -> mgmt.v1alpha1.GetAccountConsistencyKeyResponse
+	17, // [17:21] is the sub-list for method output_type
+	13, // [13:17] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_mgmt_v1alpha1_account_setting_proto_init() }
@@ -1021,15 +1127,16 @@ func file_mgmt_v1alpha1_account_setting_proto_init() {
 	file_mgmt_v1alpha1_account_setting_proto_msgTypes[1].OneofWrappers = []any{
 		(*AccountSettingConfig_AnonymizationConsistency)(nil),
 		(*AccountSettingConfig_OidcProvider)(nil),
+		(*AccountSettingConfig_AiProvider)(nil),
 	}
-	file_mgmt_v1alpha1_account_setting_proto_msgTypes[12].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_account_setting_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mgmt_v1alpha1_account_setting_proto_rawDesc), len(file_mgmt_v1alpha1_account_setting_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

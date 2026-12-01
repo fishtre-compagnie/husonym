@@ -63,6 +63,9 @@ const (
 	// TransformersServiceTryJavascriptRulesProcedure is the fully-qualified name of the
 	// TransformersService's TryJavascriptRules RPC.
 	TransformersServiceTryJavascriptRulesProcedure = "/mgmt.v1alpha1.TransformersService/TryJavascriptRules"
+	// TransformersServiceGenerateJavascriptTransformerProcedure is the fully-qualified name of the
+	// TransformersService's GenerateJavascriptTransformer RPC.
+	TransformersServiceGenerateJavascriptTransformerProcedure = "/mgmt.v1alpha1.TransformersService/GenerateJavascriptTransformer"
 	// TransformersServiceValidateUserRegexCodeProcedure is the fully-qualified name of the
 	// TransformersService's ValidateUserRegexCode RPC.
 	TransformersServiceValidateUserRegexCodeProcedure = "/mgmt.v1alpha1.TransformersService/ValidateUserRegexCode"
@@ -101,6 +104,11 @@ type TransformersServiceClient interface {
 	// deterministic functions (pseudo.*) derive from a key drawn for the call: their outputs
 	// have the shape of a run's, never its values.
 	TryJavascriptRules(context.Context, *connect.Request[v1alpha1.TryJavascriptRulesRequest]) (*connect.Response[v1alpha1.TryJavascriptRulesResponse], error)
+	// Write a TransformJavascript transformer from a description, with the account's AI
+	// provider, then run it on invented values to show whether it does what it declares.
+	// Nothing is created: the caller creates the transformer once the user has read it. What
+	// is sent to the provider is the request and nothing else -- no value of any database.
+	GenerateJavascriptTransformer(context.Context, *connect.Request[v1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[v1alpha1.GenerateJavascriptTransformerResponse], error)
 	// Validate user provided regex code before saving it to a user defined transformer
 	ValidateUserRegexCode(context.Context, *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error)
 	// Retrieve a list of available Pii entities for use with the TransformPiiText transformer
@@ -187,6 +195,12 @@ func NewTransformersServiceClient(httpClient connect.HTTPClient, baseURL string,
 			connect.WithSchema(transformersServiceMethods.ByName("TryJavascriptRules")),
 			connect.WithClientOptions(opts...),
 		),
+		generateJavascriptTransformer: connect.NewClient[v1alpha1.GenerateJavascriptTransformerRequest, v1alpha1.GenerateJavascriptTransformerResponse](
+			httpClient,
+			baseURL+TransformersServiceGenerateJavascriptTransformerProcedure,
+			connect.WithSchema(transformersServiceMethods.ByName("GenerateJavascriptTransformer")),
+			connect.WithClientOptions(opts...),
+		),
 		validateUserRegexCode: connect.NewClient[v1alpha1.ValidateUserRegexCodeRequest, v1alpha1.ValidateUserRegexCodeResponse](
 			httpClient,
 			baseURL+TransformersServiceValidateUserRegexCodeProcedure,
@@ -229,6 +243,7 @@ type transformersServiceClient struct {
 	isTransformerNameAvailable    *connect.Client[v1alpha1.IsTransformerNameAvailableRequest, v1alpha1.IsTransformerNameAvailableResponse]
 	validateUserJavascriptCode    *connect.Client[v1alpha1.ValidateUserJavascriptCodeRequest, v1alpha1.ValidateUserJavascriptCodeResponse]
 	tryJavascriptRules            *connect.Client[v1alpha1.TryJavascriptRulesRequest, v1alpha1.TryJavascriptRulesResponse]
+	generateJavascriptTransformer *connect.Client[v1alpha1.GenerateJavascriptTransformerRequest, v1alpha1.GenerateJavascriptTransformerResponse]
 	validateUserRegexCode         *connect.Client[v1alpha1.ValidateUserRegexCodeRequest, v1alpha1.ValidateUserRegexCodeResponse]
 	getTransformPiiEntities       *connect.Client[v1alpha1.GetTransformPiiEntitiesRequest, v1alpha1.GetTransformPiiEntitiesResponse]
 	getTransformerSuggestions     *connect.Client[v1alpha1.GetTransformerSuggestionsRequest, v1alpha1.GetTransformerSuggestionsResponse]
@@ -290,6 +305,12 @@ func (c *transformersServiceClient) TryJavascriptRules(ctx context.Context, req 
 	return c.tryJavascriptRules.CallUnary(ctx, req)
 }
 
+// GenerateJavascriptTransformer calls
+// mgmt.v1alpha1.TransformersService.GenerateJavascriptTransformer.
+func (c *transformersServiceClient) GenerateJavascriptTransformer(ctx context.Context, req *connect.Request[v1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[v1alpha1.GenerateJavascriptTransformerResponse], error) {
+	return c.generateJavascriptTransformer.CallUnary(ctx, req)
+}
+
 // ValidateUserRegexCode calls mgmt.v1alpha1.TransformersService.ValidateUserRegexCode.
 func (c *transformersServiceClient) ValidateUserRegexCode(ctx context.Context, req *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error) {
 	return c.validateUserRegexCode.CallUnary(ctx, req)
@@ -334,6 +355,11 @@ type TransformersServiceHandler interface {
 	// deterministic functions (pseudo.*) derive from a key drawn for the call: their outputs
 	// have the shape of a run's, never its values.
 	TryJavascriptRules(context.Context, *connect.Request[v1alpha1.TryJavascriptRulesRequest]) (*connect.Response[v1alpha1.TryJavascriptRulesResponse], error)
+	// Write a TransformJavascript transformer from a description, with the account's AI
+	// provider, then run it on invented values to show whether it does what it declares.
+	// Nothing is created: the caller creates the transformer once the user has read it. What
+	// is sent to the provider is the request and nothing else -- no value of any database.
+	GenerateJavascriptTransformer(context.Context, *connect.Request[v1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[v1alpha1.GenerateJavascriptTransformerResponse], error)
 	// Validate user provided regex code before saving it to a user defined transformer
 	ValidateUserRegexCode(context.Context, *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error)
 	// Retrieve a list of available Pii entities for use with the TransformPiiText transformer
@@ -416,6 +442,12 @@ func NewTransformersServiceHandler(svc TransformersServiceHandler, opts ...conne
 		connect.WithSchema(transformersServiceMethods.ByName("TryJavascriptRules")),
 		connect.WithHandlerOptions(opts...),
 	)
+	transformersServiceGenerateJavascriptTransformerHandler := connect.NewUnaryHandler(
+		TransformersServiceGenerateJavascriptTransformerProcedure,
+		svc.GenerateJavascriptTransformer,
+		connect.WithSchema(transformersServiceMethods.ByName("GenerateJavascriptTransformer")),
+		connect.WithHandlerOptions(opts...),
+	)
 	transformersServiceValidateUserRegexCodeHandler := connect.NewUnaryHandler(
 		TransformersServiceValidateUserRegexCodeProcedure,
 		svc.ValidateUserRegexCode,
@@ -465,6 +497,8 @@ func NewTransformersServiceHandler(svc TransformersServiceHandler, opts ...conne
 			transformersServiceValidateUserJavascriptCodeHandler.ServeHTTP(w, r)
 		case TransformersServiceTryJavascriptRulesProcedure:
 			transformersServiceTryJavascriptRulesHandler.ServeHTTP(w, r)
+		case TransformersServiceGenerateJavascriptTransformerProcedure:
+			transformersServiceGenerateJavascriptTransformerHandler.ServeHTTP(w, r)
 		case TransformersServiceValidateUserRegexCodeProcedure:
 			transformersServiceValidateUserRegexCodeHandler.ServeHTTP(w, r)
 		case TransformersServiceGetTransformPiiEntitiesProcedure:
@@ -520,6 +554,10 @@ func (UnimplementedTransformersServiceHandler) ValidateUserJavascriptCode(contex
 
 func (UnimplementedTransformersServiceHandler) TryJavascriptRules(context.Context, *connect.Request[v1alpha1.TryJavascriptRulesRequest]) (*connect.Response[v1alpha1.TryJavascriptRulesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mgmt.v1alpha1.TransformersService.TryJavascriptRules is not implemented"))
+}
+
+func (UnimplementedTransformersServiceHandler) GenerateJavascriptTransformer(context.Context, *connect.Request[v1alpha1.GenerateJavascriptTransformerRequest]) (*connect.Response[v1alpha1.GenerateJavascriptTransformerResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("mgmt.v1alpha1.TransformersService.GenerateJavascriptTransformer is not implemented"))
 }
 
 func (UnimplementedTransformersServiceHandler) ValidateUserRegexCode(context.Context, *connect.Request[v1alpha1.ValidateUserRegexCodeRequest]) (*connect.Response[v1alpha1.ValidateUserRegexCodeResponse], error) {

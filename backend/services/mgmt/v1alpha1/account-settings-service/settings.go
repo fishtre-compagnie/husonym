@@ -79,7 +79,15 @@ func (s *Service) SetAccountSetting(
 		return nil, err
 	}
 
-	config, err := s.encryptedConfig(req.Msg.GetConfig())
+	completed, err := s.completeAiProvider(ctx, accountUuid, req.Msg.GetConfig())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.refuseAiProviderOutOfReach(ctx, completed); err != nil {
+		return nil, err
+	}
+
+	config, err := s.encryptedConfig(completed)
 	if err != nil {
 		return nil, err
 	}

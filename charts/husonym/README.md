@@ -35,6 +35,7 @@ A Helm chart for Husonym that contains the api, app, and worker
 | presidio.tolerations | list | `[]` | Tolerations of the Presidio pod |
 | presidio.workers | int | `1` | Gunicorn processes per pod: each one holds its own copy of the models |
 | worker.enabled | bool | `true` | Enable or Disable Husonym Worker |
+| api.aiProvider.allowPrivate | bool | `false` | Let an account's AI provider be reached over plain http or at a private address, for a model served on the deployment's own network (Ollama, vLLM). By default it must be https, at an address on the internet. |
 | api.auth.accountIssuerAllowPrivate | bool | `false` | Let an account declare an identity provider over plain http or at a private address. By default an account's provider must be reached over https, at an address on the internet, since this deployment fetches what it publishes. For a deployment whose providers live on its own network. Set the same on the app. |
 | api.auth.api.baseUrl | string | `nil` | The base url to the auth service's admin url |
 | api.auth.api.clientId | string | `nil` | The service account client id |

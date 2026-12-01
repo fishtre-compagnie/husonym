@@ -50,12 +50,14 @@ class AccountSetting(_message.Message):
     def __init__(self, account_id: _Optional[str] = ..., config: _Optional[_Union[AccountSettingConfig, _Mapping]] = ..., secret_fingerprints: _Optional[_Mapping[str, str]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., created_by_user_id: _Optional[str] = ..., updated_by_user_id: _Optional[str] = ...) -> None: ...
 
 class AccountSettingConfig(_message.Message):
-    __slots__ = ("anonymization_consistency", "oidc_provider")
+    __slots__ = ("anonymization_consistency", "oidc_provider", "ai_provider")
     ANONYMIZATION_CONSISTENCY_FIELD_NUMBER: _ClassVar[int]
     OIDC_PROVIDER_FIELD_NUMBER: _ClassVar[int]
+    AI_PROVIDER_FIELD_NUMBER: _ClassVar[int]
     anonymization_consistency: AnonymizationConsistency
     oidc_provider: OidcProvider
-    def __init__(self, anonymization_consistency: _Optional[_Union[AnonymizationConsistency, _Mapping]] = ..., oidc_provider: _Optional[_Union[OidcProvider, _Mapping]] = ...) -> None: ...
+    ai_provider: AiProvider
+    def __init__(self, anonymization_consistency: _Optional[_Union[AnonymizationConsistency, _Mapping]] = ..., oidc_provider: _Optional[_Union[OidcProvider, _Mapping]] = ..., ai_provider: _Optional[_Union[AiProvider, _Mapping]] = ...) -> None: ...
 
 class AnonymizationConsistency(_message.Message):
     __slots__ = ("derivation_key",)
@@ -70,6 +72,16 @@ class OidcProvider(_message.Message):
     issuer: str
     client_id: str
     def __init__(self, issuer: _Optional[str] = ..., client_id: _Optional[str] = ...) -> None: ...
+
+class AiProvider(_message.Message):
+    __slots__ = ("base_url", "api_key", "model")
+    BASE_URL_FIELD_NUMBER: _ClassVar[int]
+    API_KEY_FIELD_NUMBER: _ClassVar[int]
+    MODEL_FIELD_NUMBER: _ClassVar[int]
+    base_url: str
+    api_key: str
+    model: str
+    def __init__(self, base_url: _Optional[str] = ..., api_key: _Optional[str] = ..., model: _Optional[str] = ...) -> None: ...
 
 class SettingCheck(_message.Message):
     __slots__ = ("check", "level", "detail", "remedy")
