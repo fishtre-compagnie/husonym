@@ -22,10 +22,12 @@ import (
 // TestTheNameThisServiceQueriesIsTheVariantsOwn.
 const settingTypeAiProvider = "ai_provider"
 
-// AiModelLister is what trying a provider asks of it: the cheapest call that proves the base
-// URL answers and the key is accepted.
+// AiModelLister is what trying a provider asks of it: listing its models, which proves the
+// base URL answers and the key is accepted, then a one-token answer of the model, which
+// proves the key may run it.
 type AiModelLister interface {
 	ListModels(ctx context.Context, provider aiprovider.Provider) ([]string, error)
+	TryModel(ctx context.Context, provider aiprovider.Provider) error
 }
 
 // AccountAiProvider returns the account's AI provider with its key in clear, or nil when the
@@ -117,10 +119,10 @@ const (
 	checkAiModel     = "ai_provider_model"
 )
 
-// probeAiProvider tries a provider with the cheapest call it has: listing its models, which
-// spends no token. It proves the base URL answers and the key is accepted, and says whether
-// the model is among the ones listed -- a warning only, since some providers list fewer
-// models than they serve.
+// probeAiProvider tries a provider: listing its models, which spends no token, proves the
+// base URL answers and the key is accepted; a one-token answer of the model proves the key
+// may run it, which the list does not -- a provider lists the models of every plan and
+// refuses the others with 402 when they are called.
 func (s *Service) probeAiProvider(
 	ctx context.Context,
 	provider *mgmtv1alpha1.AiProvider,
@@ -186,21 +188,58 @@ func (s *Service) probeAiProvider(
 			Detail: "The provider accepts the key.",
 		},
 	}
-	if len(models) > 0 && !slices.Contains(models, provider.GetModel()) {
-		checks = append(checks, &mgmtv1alpha1.SettingCheck{
-			Check:  checkAiModel,
-			Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_WARNING,
-			Detail: fmt.Sprintf("The provider does not list the model %q among the ones this key may call.", provider.GetModel()),
-			Remedy: "Check the spelling of the model, as the provider names it.",
-		})
-	} else {
-		checks = append(checks, &mgmtv1alpha1.SettingCheck{
+	checks = append(checks, s.modelCheck(ctx, provider, models))
+	return checks
+}
+
+// modelCheck runs the model for one token and says what came of it.
+func (s *Service) modelCheck(
+	ctx context.Context,
+	provider *mgmtv1alpha1.AiProvider,
+	models []string,
+) *mgmtv1alpha1.SettingCheck {
+	model := provider.GetModel()
+	err := s.aiClient.TryModel(ctx, aiprovider.Provider{
+		BaseURL: provider.GetBaseUrl(),
+		APIKey:  provider.GetApiKey(),
+		Model:   model,
+	})
+	if err == nil {
+		return &mgmtv1alpha1.SettingCheck{
 			Check:  checkAiModel,
 			Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_INFO,
-			Detail: fmt.Sprintf("The model %q is available.", provider.GetModel()),
-		})
+			Detail: fmt.Sprintf("The model %q answers with this key.", model),
+		}
 	}
-	return checks
+	listed := len(models) == 0 || slices.Contains(models, model)
+	var status *aiprovider.StatusError
+	if errors.As(err, &status) {
+		switch {
+		case status.StatusCode == http.StatusTooManyRequests:
+			return &mgmtv1alpha1.SettingCheck{
+				Check:  checkAiModel,
+				Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_WARNING,
+				Detail: status.Error(),
+				Remedy: "The provider's quota for this key is reached for now: try again in a while.",
+			}
+		case status.IsClientError():
+			remedy := "Choose a model the provider's plan for this key includes, or change the plan at the provider."
+			if !listed {
+				remedy = "Check the spelling of the model, as the provider names it."
+			}
+			return &mgmtv1alpha1.SettingCheck{
+				Check:  checkAiModel,
+				Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
+				Detail: fmt.Sprintf("The provider refuses to run the model %q with this key: %s", model, status.Error()),
+				Remedy: remedy,
+			}
+		}
+	}
+	return &mgmtv1alpha1.SettingCheck{
+		Check:  checkAiModel,
+		Level:  mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_WARNING,
+		Detail: fmt.Sprintf("The model %q could not be tried: %s", model, err),
+	}
 }
 
 func hasBlocking(checks []*mgmtv1alpha1.SettingCheck) bool {

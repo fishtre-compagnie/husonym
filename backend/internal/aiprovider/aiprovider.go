@@ -101,6 +101,8 @@ type chatMessage struct {
 type chatRequest struct {
 	Model    string        `json:"model"`
 	Messages []chatMessage `json:"messages"`
+	// MaxTokens bounds the answer; zero leaves it to the provider.
+	MaxTokens int `json:"max_tokens,omitempty"`
 }
 
 type chatResponse struct {
@@ -139,6 +141,26 @@ func (c *Client) Complete(ctx context.Context, provider Provider, system, prompt
 		return "", ErrEmptyAnswer
 	}
 	return resp.Choices[0].Message.Content, nil
+}
+
+// TryModel asks the model for a one-token answer. Listing the models proves the key, not
+// that the key may run the model: a provider lists the models of every plan and refuses
+// with 402 or 403 the ones the account's plan does not include. This is the one call that
+// tells, for the price of a token.
+func (c *Client) TryModel(ctx context.Context, provider Provider) error {
+	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
+	defer cancel()
+
+	body, err := json.Marshal(chatRequest{
+		Model:     provider.Model,
+		Messages:  []chatMessage{{Role: "user", Content: "Answer with the single word: ok"}},
+		MaxTokens: 1,
+	})
+	if err != nil {
+		return fmt.Errorf("unable to build the request to the AI provider: %w", err)
+	}
+	_, err = c.do(ctx, provider, http.MethodPost, "/chat/completions", body)
+	return err
 }
 
 type modelsResponse struct {
@@ -215,8 +237,20 @@ func (c *Client) do(
 func errorMessage(raw []byte, apiKey string) string {
 	var body struct {
 		Error json.RawMessage `json:"error"`
+		// Some compatible servers (Mistral among them) put the explanation at the top level.
+		Message string          `json:"message"`
+		Detail  json.RawMessage `json:"detail"`
 	}
 	message := ""
+	if err := json.Unmarshal(raw, &body); err == nil && len(body.Error) == 0 {
+		var detail string
+		switch {
+		case body.Message != "":
+			message = body.Message
+		case len(body.Detail) > 0 && json.Unmarshal(body.Detail, &detail) == nil:
+			message = detail
+		}
+	}
 	if err := json.Unmarshal(raw, &body); err == nil && len(body.Error) > 0 {
 		var structured struct {
 			Message string `json:"message"`

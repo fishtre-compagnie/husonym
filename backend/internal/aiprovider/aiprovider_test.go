@@ -90,3 +90,11 @@ func TestResolveBaseURL(t *testing.T) {
 	require.Equal(t, DefaultBaseURL, ResolveBaseURL("  "))
 	require.Equal(t, "http://localhost:11434/v1", ResolveBaseURL("http://localhost:11434/v1/"))
 }
+
+func TestErrorMessageReadsTheTopLevelShapes(t *testing.T) {
+	require.Equal(t, "not in your plan", errorMessage([]byte(`{"object":"error","message":"not in your plan"}`), ""))
+	require.Equal(t, "payment required", errorMessage([]byte(`{"detail":"payment required"}`), ""))
+	require.Equal(t, "bad key", errorMessage([]byte(`{"error":{"message":"bad key"}}`), ""))
+	require.Equal(t, "key *** refused", errorMessage([]byte(`{"message":"key sk-secret refused"}`), "sk-secret"))
+	require.Empty(t, errorMessage([]byte(`{"detail":[{"msg":"a list"}]}`), ""))
+}

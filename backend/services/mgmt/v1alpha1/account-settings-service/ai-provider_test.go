@@ -171,46 +171,81 @@ func TestAccountAiProviderIsNilWhenNoneIsDeclared(t *testing.T) {
 	require.Nil(t, provider)
 }
 
-func fakeModels(t *testing.T, status int, body string) *httptest.Server {
+// fakeProvider answers the list of models and a completion, each with its status and body.
+func fakeProvider(t *testing.T, modelsStatus int, modelsBody string, chatStatus int, chatBody string) *httptest.Server {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		require.Equal(t, "/v1/models", r.URL.Path)
-		w.WriteHeader(status)
-		_, _ = w.Write([]byte(body))
+		switch r.URL.Path {
+		case "/v1/models":
+			w.WriteHeader(modelsStatus)
+			_, _ = w.Write([]byte(modelsBody))
+		case "/v1/chat/completions":
+			w.WriteHeader(chatStatus)
+			_, _ = w.Write([]byte(chatBody))
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
 	}))
 	t.Cleanup(server.Close)
 	return server
 }
 
 func TestTestAccountSettingTriesTheAiProvider(t *testing.T) {
+	const answer = `{"choices":[{"message":{"content":"ok"}}]}`
 	cases := []struct {
-		name      string
-		status    int
-		body      string
-		ok        bool
-		lastCheck string
-		lastLevel mgmtv1alpha1.SettingCheckLevel
+		name         string
+		modelsStatus int
+		modelsBody   string
+		chatStatus   int
+		chatBody     string
+		ok           bool
+		lastCheck    string
+		lastLevel    mgmtv1alpha1.SettingCheckLevel
+		detailHas    string
 	}{
 		{
-			name: "a model it lists", status: 200, body: `{"data":[{"id":"gpt-4o-mini"}]}`,
+			name:         "a model that answers",
+			modelsStatus: 200, modelsBody: `{"data":[{"id":"gpt-4o-mini"}]}`,
+			chatStatus: 200, chatBody: answer,
 			ok: true, lastCheck: checkAiModel, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_INFO,
 		},
 		{
-			name: "a model it does not list", status: 200, body: `{"data":[{"id":"gpt-4o"}]}`,
+			// A provider lists the models of every plan and refuses the others when called:
+			// Mistral answers 402, with its explanation at the top level of the body.
+			name:         "a model the plan does not include",
+			modelsStatus: 200, modelsBody: `{"data":[{"id":"gpt-4o-mini"}]}`,
+			chatStatus: 402, chatBody: `{"object":"error","message":"model not included in your plan"}`,
+			ok: false, lastCheck: checkAiModel, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
+			detailHas: "model not included in your plan",
+		},
+		{
+			name:         "a model it does not know",
+			modelsStatus: 200, modelsBody: `{"data":[{"id":"gpt-4o"}]}`,
+			chatStatus: 404, chatBody: `{"error":{"message":"no such model"}}`,
+			ok: false, lastCheck: checkAiModel, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
+			detailHas: "no such model",
+		},
+		{
+			name:         "a quota reached",
+			modelsStatus: 200, modelsBody: `{"data":[{"id":"gpt-4o-mini"}]}`,
+			chatStatus: 429, chatBody: `{"error":{"message":"slow down"}}`,
 			ok: true, lastCheck: checkAiModel, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_WARNING,
 		},
 		{
-			name: "a refused key", status: 401, body: `{"error":{"message":"bad key"}}`,
+			name:         "a refused key",
+			modelsStatus: 401, modelsBody: `{"error":{"message":"bad key"}}`,
 			ok: false, lastCheck: checkAiKey, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
 		},
 		{
-			name: "not a provider", status: 404, body: `not found`,
+			name:         "not a provider",
+			modelsStatus: 404, modelsBody: `not found`,
 			ok: false, lastCheck: checkAiReachable, lastLevel: mgmtv1alpha1.SettingCheckLevel_SETTING_CHECK_LEVEL_BLOCKING,
 		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			server := fakeModels(t, tc.status, tc.body)
+			server := fakeProvider(t, tc.modelsStatus, tc.modelsBody, tc.chatStatus, tc.chatBody)
 			f := newFixture(t, &Config{
 				AiProviderPolicy: safehttp.Policy{AllowPrivate: true},
 				AiClient:         aiprovider.NewWithHTTPClient(server.Client()),
@@ -230,6 +265,9 @@ func TestTestAccountSettingTriesTheAiProvider(t *testing.T) {
 			last := checks[len(checks)-1]
 			require.Equal(t, tc.lastCheck, last.GetCheck())
 			require.Equal(t, tc.lastLevel, last.GetLevel())
+			if tc.detailHas != "" {
+				require.Contains(t, last.GetDetail(), tc.detailHas)
+			}
 			for _, check := range checks {
 				require.NotContains(t, check.GetDetail(), "sk-a-key")
 			}
