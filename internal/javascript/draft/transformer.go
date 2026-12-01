@@ -92,6 +92,9 @@ func BuildTransformerPrompt(req *TransformerRequest) string {
 	b.WriteString("\n## Rules you must satisfy\n\n")
 	writeRules(&b, facts)
 	b.WriteString("- The output must differ from the input: a value left as it was is a value left in clear.\n")
+	b.WriteString(
+		"- The same input must give the same output on every run: never use `Math.random`, `Date` or anything that changes from one run to the next. Every choice goes through the `pseudo` functions, keyed on the value.\n",
+	)
 
 	b.WriteString("\n## Available functions\n\n")
 	writeFunctions(&b, facts)
@@ -164,6 +167,8 @@ func writeTransformerAnswer(b *strings.Builder, req *TransformerRequest) {
 		names = append(names, string(guarantee))
 	}
 	b.WriteString(strings.Join(names, ", "))
-	b.WriteString(". Declare only what the code does: it is run on invented values and checked.\n")
+	b.WriteString(
+		". Declare only what the code does: it is run on invented values and checked. `keeps_format` and `keeps_length` are for values with a fixed layout (a code, a number, a date), never for a name, a city, an address or free text.\n",
+	)
 	b.WriteString("- `labels`: up to five short labels, in the language of the user's request, to sort the transformer by.\n")
 }

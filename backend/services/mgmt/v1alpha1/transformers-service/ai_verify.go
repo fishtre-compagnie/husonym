@@ -3,6 +3,7 @@ package v1alpha1_transformersservice
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -80,6 +81,7 @@ func samplesFor(categories []string, requested string) []any {
 // The checks of a written transformer, as stable identifiers a screen translates.
 const (
 	checkRuns          = "runs"
+	checkNoRandomness  = "no_randomness"
 	checkChangesValue  = "changes_value"
 	checkKeepsNull     = "keeps_null"
 	checkDeterministic = "deterministic"
@@ -160,6 +162,7 @@ func verifyTransformer(
 	})
 
 	verification.Checks = append(verification.Checks,
+		checkRandomness(in.code),
 		passed(checkRuns),
 		checkChanges(in.samples, first),
 		checkNull(nullOut, in.nullable),
@@ -236,6 +239,22 @@ func checkNull(output any, nullable bool) *mgmtv1alpha1.JavascriptTransformerChe
 		return failed(checkKeepsNull, "null comes out as null, which the column rejects")
 	}
 	return passed(checkKeepsNull)
+}
+
+// randomness finds what makes a code give another output for the same input on another
+// run: the clock and the random generators. Running a value twice catches them within a
+// trial; this names them before, and catches a code that would only differ across runs.
+var randomness = regexp.MustCompile(
+	`\bMath\s*\.\s*random\b|\bnew\s+Date\b|\bDate\s*\.\s*now\b|\bDate\s*\(|\bperformance\s*\.\s*now\b|\bcrypto\s*\.`,
+)
+
+func checkRandomness(code string) *mgmtv1alpha1.JavascriptTransformerCheck {
+	if found := randomness.FindString(code); found != "" {
+		return failed(checkNoRandomness, fmt.Sprintf(
+			"the code calls %s: a value would not come out the same from one run to the next", found,
+		))
+	}
+	return passed(checkNoRandomness)
 }
 
 func checkSame(samples, first, second []any) *mgmtv1alpha1.JavascriptTransformerCheck {

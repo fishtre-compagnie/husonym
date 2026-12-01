@@ -309,6 +309,20 @@ func parseAnswer(raw string, categories []string) (*answer, error) {
 			guarantees = append(guarantees, guarantee)
 		}
 	}
+	// A transformer the AI writes is deterministic, whatever the answer declares: the same
+	// value must come out the same on every run, or the joins of the destination break. It
+	// is declared, so that the verification checks it on every answer.
+	if !slices.Contains(guarantees, string(javascript_draft.GuaranteeDeterministic)) {
+		guarantees = append([]string{string(javascript_draft.GuaranteeDeterministic)}, guarantees...)
+	}
+	// Keeping a format or a length means something for a value with a fixed layout -- a postal
+	// code, a phone number, an IBAN -- and nothing for a name or a city, whose replacement
+	// has its own length. Declared for those, it is dropped rather than failed.
+	if len(parsed.Categories) > 0 && !slices.ContainsFunc(parsed.Categories, hasFixedLayout) {
+		guarantees = slices.DeleteFunc(guarantees, func(g string) bool {
+			return g == string(javascript_draft.GuaranteeKeepsFormat) || g == string(javascript_draft.GuaranteeKeepsLength)
+		})
+	}
 	parsed.Guarantees = guarantees
 
 	labels := []string{}
@@ -325,6 +339,17 @@ func parseAnswer(raw string, categories []string) (*answer, error) {
 	parsed.Labels = labels
 
 	return parsed, nil
+}
+
+// fixedLayout are the categories whose values have a layout of their own: digits and
+// separators at their place, a length the format sets.
+var fixedLayout = []string{
+	"bank_account", "birth_date", "credit_card", "iban", "ip_address", "mac_address",
+	"national_id", "nir", "phone_number", "postal_code", "siret", "ssn",
+}
+
+func hasFixedLayout(category string) bool {
+	return slices.Contains(fixedLayout, category)
 }
 
 func (a *answer) guaranteeSet() map[javascript_draft.Guarantee]bool {

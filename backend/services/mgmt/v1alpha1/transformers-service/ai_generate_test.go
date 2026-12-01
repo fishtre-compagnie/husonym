@@ -334,3 +334,31 @@ func TestGenerateJavascriptTransformerSendsAFailingCodeBackOnce(t *testing.T) {
 	require.True(t, resp.Msg.GetVerification().GetOk(), resp.Msg.GetVerification().GetChecks())
 	require.Contains(t, resp.Msg.GetCode(), "pseudo.pick")
 }
+
+func TestVerifyRefusesAClockOrARandomGenerator(t *testing.T) {
+	for _, code := range []string{
+		`return pseudo.pick(['a','b'], value + Math.random(), 'x');`,
+		`return value + new Date().getTime();`,
+		`return value + Date.now();`,
+	} {
+		v := verify(t, code)
+		require.False(t, v.GetOk(), code)
+		require.False(t, checkOf(t, v, checkNoRandomness).GetPassed(), code)
+	}
+	v := verify(t, `// the Date of birth is shifted elsewhere
+return pseudo.pick(['Nîmes','Alès','Uzès'], value, 'ville');`)
+	require.True(t, checkOf(t, v, checkNoRandomness).GetPassed(), "a word in a comment is not a call")
+}
+
+func TestParseAnswerDeclaresDeterminismAlways(t *testing.T) {
+	got, err := parseAnswer(`{"name":"ville-gard","code":"return pseudo.pick(['Nîmes'], value, 'ville');",
+"categories":["city"],"guarantees":["keeps_format","keeps_length"]}`, []string{"city", "postal_code"})
+	require.NoError(t, err)
+	require.Equal(t, []string{"deterministic"}, got.Guarantees,
+		"deterministic is added, and a city has no format nor length to keep")
+
+	got, err = parseAnswer(`{"name":"cp-gard","code":"return pseudo.pick(['30000'], value, 'cp');",
+"categories":["postal_code"],"guarantees":["keeps_format"]}`, []string{"city", "postal_code"})
+	require.NoError(t, err)
+	require.Equal(t, []string{"deterministic", "keeps_format"}, got.Guarantees, "a postal code keeps its format")
+}
