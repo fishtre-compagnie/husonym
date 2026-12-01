@@ -1,4 +1,13 @@
 'use client';
+import {
+  EMPTY_SUGGEST_FOR,
+  isJavascriptSource,
+  toLabelsRequest,
+  toSuggestForForm,
+  toSuggestForRequest,
+} from '@/app/(mgmt)/[account]/new/transformer/TransformerForms/declaration';
+import LabelsInput from '@/app/(mgmt)/[account]/new/transformer/TransformerForms/LabelsInput';
+import SuggestForFields from '@/app/(mgmt)/[account]/new/transformer/TransformerForms/SuggestForFields';
 import TransformerForm from '@/app/(mgmt)/[account]/new/transformer/TransformerForms/TransformerForm';
 import LicenseFeatureNotice from '@/components/LicenseFeatureNotice';
 import LearnMoreLink from '@/components/labels/LearnMoreLink';
@@ -22,11 +31,11 @@ import {
   convertTransformerConfigToForm,
 } from '@/yup-validations/jobs';
 import { UpdateUserDefinedTransformerFormValues } from '@/yup-validations/transformer-validations';
-import { useMutation } from '@connectrpc/connect-query';
+import { useMutation, useQuery } from '@connectrpc/connect-query';
 import { yupResolver } from '@/util/yup-form-resolver';
 import { TransformersService, UserDefinedTransformer } from '@husonym/sdk';
 import NextLink from 'next/link';
-import { ReactElement } from 'react';
+import { ReactElement, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -40,6 +49,7 @@ interface Props {
 export default function UpdateTransformerForm(props: Props): ReactElement {
   const { currentTransformer, onUpdated } = props;
   const t = useTranslations('connections.transformers.form');
+  const tLabels = useTranslations('connections.transformers.labelsField');
   const { account } = useAccount();
   const { allowed } = useLicenseFeature('custom_transformers');
   const { mutateAsync: isTransformerNameAvailableAsync } = useMutation(
@@ -57,6 +67,10 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
       description: currentTransformer?.description ?? '',
       id: currentTransformer?.id ?? '',
       config: convertTransformerConfigToForm(currentTransformer.config),
+      // The update replaces the labels and the declaration: the form holds them to send
+      // them back, or saving would wipe them.
+      labels: [...(currentTransformer?.labels ?? [])],
+      suggestFor: toSuggestForForm(currentTransformer?.suggestFor),
     },
     context: {
       name: currentTransformer?.name,
@@ -67,6 +81,18 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
   });
   const { mutateAsync } = useMutation(
     TransformersService.method.updateUserDefinedTransformer
+  );
+  const { data: udtsData } = useQuery(
+    TransformersService.method.getUserDefinedTransformers,
+    { accountId: account?.id ?? '' },
+    { enabled: !!account?.id }
+  );
+  const existingLabels = useMemo(
+    () =>
+      [
+        ...new Set((udtsData?.transformers ?? []).flatMap((x) => x.labels)),
+      ].sort(),
+    [udtsData]
   );
 
   async function onSubmit(
@@ -83,6 +109,9 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
         transformerConfig: convertTransformerConfigSchemaToTransformerConfig(
           values.config
         ),
+        labels: toLabelsRequest(values.labels),
+        // Sent back whatever the source: a declaration made through the API stays.
+        suggestFor: toSuggestForRequest(values.suggestFor),
       });
       toast.success(t('updated'));
       if (transformer.transformer) {
@@ -165,6 +194,40 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
               )}
             />
           </div>
+          <FormField
+            control={form.control}
+            name="labels"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{tLabels('label')}</FormLabel>
+                <FormDescription>{tLabels('description')}</FormDescription>
+                <FormControl>
+                  <LabelsInput
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                    suggestions={existingLabels}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          {isJavascriptSource(currentTransformer.source) && (
+            <FormField
+              control={form.control}
+              name="suggestFor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <SuggestForFields
+                      value={field.value ?? EMPTY_SUGGEST_FOR}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          )}
         </div>
         <div>
           <FormField
@@ -189,7 +252,7 @@ export default function UpdateTransformerForm(props: Props): ReactElement {
           />
         </div>
         <div className="flex flex-row justify-between py-4">
-          <NextLink href={`/${account?.name}/transformers?tab=ud`}>
+          <NextLink href={`/${account?.name}/transformers`}>
             <Button type="button">{t('back')}</Button>
           </NextLink>
           <Button type="submit" disabled={!allowed}>

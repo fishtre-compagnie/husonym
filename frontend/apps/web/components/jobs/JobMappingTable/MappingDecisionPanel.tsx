@@ -5,6 +5,7 @@ import ColumnDecisionPanel, {
   PanelNavigation,
 } from '@/components/jobs/ColumnDecision/ColumnDecisionPanel';
 import { TransformerResult } from '@/components/jobs/SchemaTable/transformer-handler';
+import { useAccount } from '@/components/providers/account-provider';
 import { Pill } from '@/components/ds';
 import { Button } from '@/components/ui/button';
 import { Transformer } from '@/shared/transformers';
@@ -47,6 +48,7 @@ export default function MappingDecisionPanel(props: Props): ReactElement {
   } = props;
 
   const t = useTranslations('mapping.jobMappingTable.decisionPanel');
+  const { account } = useAccount();
   const [draft, setDraft] = useState<JobMappingTransformerForm>(
     target.transformer
   );
@@ -104,6 +106,21 @@ export default function MappingDecisionPanel(props: Props): ReactElement {
         getTransformers={getTransformers}
         selected={getTransformerFromFieldValue(draft)}
         onValidChange={onValidChange}
+        // Suggestions only for a column of personal data, read from the source's schema.
+        suggestionsFor={
+          sourceConnectionId && target.dataCategory
+            ? {
+                connectionId: sourceConnectionId,
+                schema: target.schema,
+                table: target.table,
+                column: target.column,
+                dataCategory: target.dataCategory,
+              }
+            : undefined
+        }
+        createTransformerHref={
+          account?.name ? `/${account.name}/new/transformer` : undefined
+        }
         preview={
           sourceConnectionId
             ? {

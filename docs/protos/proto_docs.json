@@ -4520,6 +4520,18 @@
               "isoneof": false,
               "oneofdecl": "",
               "defaultValue": ""
+            },
+            {
+              "name": "capabilities",
+              "description": "What the transformer is capable of under the config it starts with. Unset for a\ntransformer the suggestions do not know.",
+              "label": "",
+              "type": "TransformerCapabilities",
+              "longType": "TransformerCapabilities",
+              "fullType": "mgmt.v1alpha1.TransformerCapabilities",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
             }
           ]
         },
@@ -5048,6 +5060,54 @@
           "hasOneofs": false,
           "extensions": [],
           "fields": []
+        },
+        {
+          "name": "TransformerCapabilities",
+          "longName": "TransformerCapabilities",
+          "fullName": "mgmt.v1alpha1.TransformerCapabilities",
+          "description": "What a transformer is capable of, as the suggestions rank it.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "categories",
+              "description": "The data categories it writes a realistic value for, as the PII detection names them:\nemail, phone_number, person_first_name... Empty, it writes any value of its data types.",
+              "label": "repeated",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "locale",
+              "description": "The locale of the values it writes, as a BCP 47 tag: en-US, fr. Empty when its values\ncarry no language.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "guarantees",
+              "description": "What it guarantees of the values it writes.",
+              "label": "repeated",
+              "type": "TransformerGuarantee",
+              "longType": "TransformerGuarantee",
+              "fullType": "mgmt.v1alpha1.TransformerGuarantee",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
         },
         {
           "name": "TransformerColumnRef",
@@ -6242,6 +6302,18 @@
               "type": "TransformerSuggestFor",
               "longType": "TransformerSuggestFor",
               "fullType": "mgmt.v1alpha1.TransformerSuggestFor",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "capabilities",
+              "description": "What the transformer does, as the suggestions see it: the capabilities of the system\ntransformer it is made from under its config, with what it declares it is made for in\nplace of the categories and the locale, and the guarantees it declares on top. Unset when\nits system transformer has none.",
+              "label": "",
+              "type": "TransformerCapabilities",
+              "longType": "TransformerCapabilities",
+              "fullType": "mgmt.v1alpha1.TransformerCapabilities",
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",

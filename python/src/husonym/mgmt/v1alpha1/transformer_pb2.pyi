@@ -368,7 +368,7 @@ class IsTransformerNameAvailableResponse(_message.Message):
     def __init__(self, is_available: _Optional[bool] = ...) -> None: ...
 
 class UserDefinedTransformer(_message.Message):
-    __slots__ = ("id", "name", "description", "source", "config", "created_at", "updated_at", "account_id", "data_types", "labels", "suggest_for")
+    __slots__ = ("id", "name", "description", "source", "config", "created_at", "updated_at", "account_id", "data_types", "labels", "suggest_for", "capabilities")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
@@ -380,6 +380,7 @@ class UserDefinedTransformer(_message.Message):
     DATA_TYPES_FIELD_NUMBER: _ClassVar[int]
     LABELS_FIELD_NUMBER: _ClassVar[int]
     SUGGEST_FOR_FIELD_NUMBER: _ClassVar[int]
+    CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     description: str
@@ -391,7 +392,18 @@ class UserDefinedTransformer(_message.Message):
     data_types: _containers.RepeatedScalarFieldContainer[TransformerDataType]
     labels: _containers.RepeatedScalarFieldContainer[str]
     suggest_for: TransformerSuggestFor
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., account_id: _Optional[str] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., labels: _Optional[_Iterable[str]] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ...) -> None: ...
+    capabilities: TransformerCapabilities
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., account_id: _Optional[str] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., labels: _Optional[_Iterable[str]] = ..., suggest_for: _Optional[_Union[TransformerSuggestFor, _Mapping]] = ..., capabilities: _Optional[_Union[TransformerCapabilities, _Mapping]] = ...) -> None: ...
+
+class TransformerCapabilities(_message.Message):
+    __slots__ = ("categories", "locale", "guarantees")
+    CATEGORIES_FIELD_NUMBER: _ClassVar[int]
+    LOCALE_FIELD_NUMBER: _ClassVar[int]
+    GUARANTEES_FIELD_NUMBER: _ClassVar[int]
+    categories: _containers.RepeatedScalarFieldContainer[str]
+    locale: str
+    guarantees: _containers.RepeatedScalarFieldContainer[TransformerGuarantee]
+    def __init__(self, categories: _Optional[_Iterable[str]] = ..., locale: _Optional[str] = ..., guarantees: _Optional[_Iterable[_Union[TransformerGuarantee, str]]] = ...) -> None: ...
 
 class TransformerSuggestFor(_message.Message):
     __slots__ = ("categories", "locale", "guarantees")
@@ -516,20 +528,22 @@ class TransformerColumnRef(_message.Message):
     def __init__(self, schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ...) -> None: ...
 
 class SystemTransformer(_message.Message):
-    __slots__ = ("name", "description", "source", "config", "data_types", "supported_job_types")
+    __slots__ = ("name", "description", "source", "config", "data_types", "supported_job_types", "capabilities")
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
     DATA_TYPES_FIELD_NUMBER: _ClassVar[int]
     SUPPORTED_JOB_TYPES_FIELD_NUMBER: _ClassVar[int]
+    CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
     name: str
     description: str
     source: TransformerSource
     config: TransformerConfig
     data_types: _containers.RepeatedScalarFieldContainer[TransformerDataType]
     supported_job_types: _containers.RepeatedScalarFieldContainer[SupportedJobType]
-    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., supported_job_types: _Optional[_Iterable[_Union[SupportedJobType, str]]] = ...) -> None: ...
+    capabilities: TransformerCapabilities
+    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., supported_job_types: _Optional[_Iterable[_Union[SupportedJobType, str]]] = ..., capabilities: _Optional[_Union[TransformerCapabilities, _Mapping]] = ...) -> None: ...
 
 class TransformerConfig(_message.Message):
     __slots__ = ("generate_email_config", "transform_email_config", "generate_bool_config", "generate_card_number_config", "generate_city_config", "generate_e164_phone_number_config", "generate_first_name_config", "generate_float64_config", "generate_full_address_config", "generate_full_name_config", "generate_gender_config", "generate_int64_phone_number_config", "generate_int64_config", "generate_last_name_config", "generate_sha256hash_config", "generate_ssn_config", "generate_state_config", "generate_street_address_config", "generate_string_phone_number_config", "generate_string_config", "generate_unixtimestamp_config", "generate_username_config", "generate_utctimestamp_config", "generate_uuid_config", "generate_zipcode_config", "transform_e164_phone_number_config", "transform_first_name_config", "transform_float64_config", "transform_full_name_config", "transform_int64_phone_number_config", "transform_int64_config", "transform_last_name_config", "transform_phone_number_config", "transform_string_config", "passthrough_config", "nullconfig", "user_defined_transformer_config", "generate_default_config", "transform_javascript_config", "generate_categorical_config", "transform_character_scramble_config", "generate_javascript_config", "generate_country_config", "transform_pii_text_config", "generate_business_name_config", "generate_ip_address_config", "transform_uuid_config", "transform_scramble_identity_config")

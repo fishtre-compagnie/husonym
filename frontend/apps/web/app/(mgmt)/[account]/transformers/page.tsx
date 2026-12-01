@@ -1,155 +1,179 @@
 'use client';
 import ButtonText from '@/components/ButtonText';
-import EmptyState, { EmptyStateLinkButton } from '@/components/EmptyState';
-import { PageBody, PageHeader } from '@/components/ds';
+import { PageBody, PageHeader, Panel } from '@/components/ds';
 import { useAccount } from '@/components/providers/account-provider';
 import SkeletonTable from '@/components/skeleton/SkeletonTable';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuery } from '@connectrpc/connect-query';
 import { TransformersService } from '@husonym/sdk';
 import { PlusIcon } from '@radix-ui/react-icons';
-import NextLink from 'next/link';
-import { ReadonlyURLSearchParams, useSearchParams } from 'next/navigation';
-import { ReactElement, useMemo } from 'react';
-import { IoMdCode } from 'react-icons/io';
 import { useTranslations } from 'next-intl';
-import { getSystemTransformerColumns } from './components/SystemTransformersTable/columns';
-import { SystemTransformersDataTable } from './components/SystemTransformersTable/data-table';
-import { getUserDefinedTransformerColumns } from './components/UserDefinedTransformersTable/columns';
-import { UserDefinedTransformersDataTable } from './components/UserDefinedTransformersTable/data-table';
+import { ReactElement, useMemo, useState } from 'react';
+import CatalogueGrid from './components/catalogue/CatalogueGrid';
+import CatalogueList from './components/catalogue/CatalogueList';
+import CreateTransformerDialog from './components/catalogue/CreateTransformerDialog';
+import DeleteTransformerDialog from './components/catalogue/DeleteTransformerDialog';
+import FilterBar, { CatalogueView } from './components/catalogue/FilterBar';
+import { buildCatalogue, Filters, passes } from './components/catalogue/model';
+import UsagePanel from './components/catalogue/UsagePanel';
 
 export default function Transformers(): ReactElement {
-  const t = useTranslations('connections.transformers.list');
-  const searchParams = useSearchParams();
-  const defaultTab = getTableTabFromParams(searchParams);
+  const t = useTranslations('connections.transformers');
+  const { account } = useAccount();
+  const [createOpen, setCreateOpen] = useState(false);
   return (
     <PageBody className="transformer-page">
       <PageHeader
-        title={t('title')}
-        description={t('description')}
-        actions={<NewTransformerButton />}
+        title={t('list.title')}
+        description={t('list.description')}
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <ButtonText leftIcon={<PlusIcon />} text={t('create.button')} />
+          </Button>
+        }
       />
-      <TransformersTable defaultTab={defaultTab} />
+      <Catalogue />
+      <CreateTransformerDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        accountName={account?.name ?? ''}
+      />
     </PageBody>
   );
 }
 
-function getTableTabFromParams(
-  searchParams: ReadonlyURLSearchParams
-): TableTab {
-  const tab = searchParams.get('tab');
-  return tab && isTableTab(tab) ? tab : 'ud';
+// Where the choice between the grid and the list is kept, in this browser.
+const VIEW_STORAGE_KEY = 'husonym.transformers.view';
+
+function readStoredView(): CatalogueView {
+  if (typeof window === 'undefined') {
+    return 'grid';
+  }
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'list'
+      ? 'list'
+      : 'grid';
+  } catch {
+    // Storage unavailable (private window, blocked site data): the grid.
+    return 'grid';
+  }
 }
 
-function isTableTab(input: string): input is TableTab {
-  return input === 'ud' || input === 'system';
+function storeView(view: CatalogueView): void {
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+  } catch {
+    // Storage unavailable: the choice lasts as long as the page.
+  }
 }
 
-type TableTab = 'ud' | 'system';
-
-interface TransformersTableProps {
-  defaultTab: TableTab;
-}
-
-function TransformersTable(props: TransformersTableProps): ReactElement {
-  const { defaultTab } = props;
-  const t = useTranslations('connections.transformers.list');
-  const tTable = useTranslations('connections.transformers.table');
-  const tCommon = useTranslations('common');
-  const { data, isLoading: isSystemTransformersLoading } = useQuery(
+function Catalogue(): ReactElement {
+  const t = useTranslations('connections.transformers');
+  const { account } = useAccount();
+  const accountId = account?.id ?? '';
+  const { data: systemData, isLoading: systemLoading } = useQuery(
     TransformersService.method.getSystemTransformers
   );
-  const { account } = useAccount();
   const {
-    data: udTransformers,
-    isLoading: userDefinedTransformersLoading,
-    refetch: userDefinedTransformerRefetch,
+    data: udtData,
+    isLoading: udtLoading,
+    refetch: refetchUdts,
   } = useQuery(
     TransformersService.method.getUserDefinedTransformers,
-    { accountId: account?.id ?? '' },
-    { enabled: !!account?.id }
+    { accountId },
+    { enabled: !!accountId }
+  );
+  const {
+    data: usageData,
+    isLoading: usageLoading,
+    error: usageError,
+    refetch: refetchUsage,
+  } = useQuery(
+    TransformersService.method.getTransformerUsage,
+    { accountId },
+    { enabled: !!accountId }
   );
 
-  const systemTransformers = data?.transformers ?? [];
-  const userDefinedTransformers = udTransformers?.transformers ?? [];
-
-  // memoizing these columns to prevent infinite re-render when hovering over next link
-  const systemTransformerColumns = useMemo(
+  const items = useMemo(
     () =>
-      getSystemTransformerColumns({
-        accountName: account?.name ?? '',
-        t: tTable,
-        jobTypeLabels: {
-          sync: tCommon('jobTypes.sync'),
-          generate: tCommon('jobTypes.generate'),
-        },
-      }),
-    [account?.name, tTable, tCommon]
-  );
-  // memoizing these columns to prevent infinite re-render when hovering over next link
-  const userDefinedTransformerColumns = useMemo(
-    () =>
-      getUserDefinedTransformerColumns({
-        onTransformerDeleted() {
-          userDefinedTransformerRefetch();
-        },
-        accountName: account?.name ?? '',
-        t: tTable,
-      }),
-    [account?.name, tTable]
+      buildCatalogue(
+        systemData?.transformers ?? [],
+        udtData?.transformers ?? [],
+        usageData?.usages ?? []
+      ),
+    [systemData, udtData, usageData]
   );
 
-  if (isSystemTransformersLoading || userDefinedTransformersLoading) {
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>({});
+  // Read once on the client; the server renders the skeleton, which no view changes.
+  const [view, setView] = useState<CatalogueView>(readStoredView);
+  const [usageKey, setUsageKey] = useState<string>();
+  const [deleteKey, setDeleteKey] = useState<string>();
+
+  const shown = useMemo(
+    () => items.filter((item) => passes(item, query, filters)),
+    [items, query, filters]
+  );
+
+  if (systemLoading || udtLoading || usageLoading || !accountId) {
     return <SkeletonTable />;
   }
 
-  return (
-    <div>
-      <Tabs defaultValue={defaultTab}>
-        <TabsList>
-          <TabsTrigger value="ud">{t('tabUserDefined')}</TabsTrigger>
-          <TabsTrigger value="system">{t('tabSystem')}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="ud">
-          {userDefinedTransformers.length == 0 ? (
-            <EmptyState
-              title={t('emptyTitle')}
-              description={t('emptyDescription')}
-              icon={<IoMdCode className="w-8 h-8 text-primary" />}
-              extra={
-                <EmptyStateLinkButton
-                  buttonText={t('emptyCta')}
-                  href={`/${account?.name}/new/transformer`}
-                />
-              }
-            />
-          ) : (
-            <UserDefinedTransformersDataTable
-              columns={userDefinedTransformerColumns}
-              data={userDefinedTransformers}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="system">
-          <SystemTransformersDataTable
-            columns={systemTransformerColumns}
-            data={systemTransformers}
-          />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
+  const accountName = account?.name ?? '';
+  const openUsage = (item: { key: string }) => setUsageKey(item.key);
+  const askDelete = (item: { key: string }) => setDeleteKey(item.key);
 
-function NewTransformerButton(): ReactElement {
-  const t = useTranslations('connections.transformers.list');
-  const { account } = useAccount();
   return (
-    <NextLink href={`/${account?.name}/new/transformer`}>
-      <Button>
-        <ButtonText leftIcon={<PlusIcon />} text={t('newTransformer')} />
-      </Button>
-    </NextLink>
+    <div className="flex flex-col gap-4">
+      <FilterBar
+        items={items}
+        query={query}
+        onQueryChange={setQuery}
+        filters={filters}
+        onFiltersChange={setFilters}
+        resultCount={shown.length}
+        view={view}
+        onViewChange={(next) => {
+          setView(next);
+          storeView(next);
+        }}
+      />
+      {usageError && (
+        <p className="m-0 text-sm text-danger-fg">{t('usage.loadError')}</p>
+      )}
+      {shown.length === 0 ? (
+        <Panel className="px-5 py-10 text-center text-sm text-muted-foreground">
+          {t('catalogue.empty')}
+        </Panel>
+      ) : view === 'list' ? (
+        <CatalogueList
+          items={shown}
+          accountName={accountName}
+          onOpenUsage={openUsage}
+          onDelete={askDelete}
+        />
+      ) : (
+        <CatalogueGrid
+          items={shown}
+          accountName={accountName}
+          onOpenUsage={openUsage}
+          onDelete={askDelete}
+        />
+      )}
+      <UsagePanel
+        item={items.find((i) => i.key === usageKey)}
+        accountName={accountName}
+        onClose={() => setUsageKey(undefined)}
+      />
+      <DeleteTransformerDialog
+        item={items.find((i) => i.key === deleteKey)}
+        onClose={() => setDeleteKey(undefined)}
+        onDeleted={() => {
+          refetchUdts();
+          refetchUsage();
+        }}
+      />
+    </div>
   );
 }

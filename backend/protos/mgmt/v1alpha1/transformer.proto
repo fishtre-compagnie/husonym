@@ -151,6 +151,23 @@ message UserDefinedTransformer {
   // What the transformer is made for, for the suggestions. Unset, it is suggested as the
   // system transformer it is made from.
   TransformerSuggestFor suggest_for = 13;
+  // What the transformer does, as the suggestions see it: the capabilities of the system
+  // transformer it is made from under its config, with what it declares it is made for in
+  // place of the categories and the locale, and the guarantees it declares on top. Unset when
+  // its system transformer has none.
+  TransformerCapabilities capabilities = 14;
+}
+
+// What a transformer is capable of, as the suggestions rank it.
+message TransformerCapabilities {
+  // The data categories it writes a realistic value for, as the PII detection names them:
+  // email, phone_number, person_first_name... Empty, it writes any value of its data types.
+  repeated string categories = 1;
+  // The locale of the values it writes, as a BCP 47 tag: en-US, fr. Empty when its values
+  // carry no language.
+  string locale = 2;
+  // What it guarantees of the values it writes.
+  repeated TransformerGuarantee guarantees = 3;
 }
 
 // What a user-defined transformer declares it is made for. The suggestions rank it with what
@@ -439,6 +456,9 @@ message SystemTransformer {
   // The data types supported by the transformer.
   repeated TransformerDataType data_types = 6;
   repeated SupportedJobType supported_job_types = 7;
+  // What the transformer is capable of under the config it starts with. Unset for a
+  // transformer the suggestions do not know.
+  TransformerCapabilities capabilities = 8;
 }
 
 enum SupportedJobType {
