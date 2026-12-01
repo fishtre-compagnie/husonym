@@ -43,7 +43,7 @@ const CATEGORY_KEYS = {
   date: 'date',
 } as const;
 
-function categoryKey(
+export function categoryKey(
   category: string
 ): (typeof CATEGORY_KEYS)[keyof typeof CATEGORY_KEYS] | undefined {
   return Object.hasOwn(CATEGORY_KEYS, category)

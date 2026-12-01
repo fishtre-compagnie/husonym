@@ -10,6 +10,53 @@
         "transformer": "Transformer",
         "beforeAfter": "Before & after",
         "placeholder": "Choose a transformer"
+      },
+      "suggestions": {
+        "title": "Suggestions",
+        "recommended": "Recommended",
+        "custom": "custom",
+        "use": "Use",
+        "chosen": "Chosen",
+        "error": "Suggestions are unavailable for this column.",
+        "none": {
+          "title": "No suitable transformer",
+          "body": "No transformer fits this column.",
+          "create": "Create a transformer"
+        },
+        "whyNot": "Why not the others?",
+        "noneExcluded": "All the others fit less well, none is ruled out.",
+        "wins": {
+          "categoryValue": "writes a realistic value ({category})",
+          "writesValue": "replaces the value instead of erasing it",
+          "languageMatch": "made for the language of the values",
+          "keepsCheckDigit": "valid check digit",
+          "keepsFormat": "keeps the format of each value",
+          "deterministic": "deterministic: the same value always gives the same output",
+          "systemTransformer": "system transformer",
+          "name": "first in alphabetical order"
+        },
+        "lost": {
+          "categoryValue": "generic: does not write a realistic value ({category})",
+          "writesValue": "erases the value instead of replacing it",
+          "languageMatch": "made for another language than the values'",
+          "keepsCheckDigit": "does not keep a valid check digit",
+          "keepsFormat": "does not keep the format of the values",
+          "deterministic": "is not deterministic",
+          "systemTransformer": "tied, the system transformer comes first",
+          "name": "tied, ranked after in alphabetical order"
+        },
+        "excluded": {
+          "needsConfiguration": "needs a config written for the column (code, list of values)",
+          "wrongDataKind": "{count, plural, one {# other does not write} other {# others do not write}} a value of the column's type",
+          "categoryMismatch": "{count, plural, one {# other writes} other {# others write}} other data than: {category}",
+          "passthroughOnPersonalData": "would leave the personal data in clear",
+          "foreignKey": "the column is a foreign key: its value must match a row of the referenced table",
+          "nullOnNotNull": "writes NULL, the column is NOT NULL",
+          "noColumnDefault": "keeps the column's default, and the column has none",
+          "valueOutOfRange": "writes numbers too large for the column's type",
+          "maxLengthExceeded": "writes values longer than the column accepts",
+          "notUnique": "does not guarantee unique values, the column is UNIQUE"
+        }
       }
     },
     "dualListBox": {
@@ -513,7 +560,10 @@
         "notFound": "No transformers found.",
         "search": "Search...",
         "custom": "Custom",
-        "system": "System"
+        "system": "System",
+        "suggested": "Suggested for this column",
+        "recommended": "Recommended",
+        "create": "+ Create a transformer…"
       },
       "columnHeader": {
         "sortBy": "Sort by {title}",

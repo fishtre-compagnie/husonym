@@ -1,7 +1,10 @@
 import TransformerForm from '@/app/(mgmt)/[account]/new/transformer/TransformerForms/TransformerForm';
 import ColumnPreview from '@/components/jobs/JobMappingTable/ColumnPreview';
 import { TransformerResult } from '@/components/jobs/SchemaTable/transformer-handler';
-import TransformerSelect from '@/components/jobs/SchemaTable/TransformerSelect';
+import TransformerSelect, {
+  offeredToForm,
+  transformerKey,
+} from '@/components/jobs/SchemaTable/TransformerSelect';
 import { useAccount } from '@/components/providers/account-provider';
 import { Transformer } from '@/shared/transformers';
 import { Form } from '@/components/ui/form';
@@ -30,6 +33,10 @@ import {
 import { useTranslations } from 'next-intl';
 import { ReactElement, ReactNode, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import TransformerSuggestions, {
+  SuggestionsTarget,
+  useColumnSuggestions,
+} from './TransformerSuggestions';
 
 interface PreviewTarget {
   connectionId: string;
@@ -50,6 +57,10 @@ interface Props {
   onValidChange?(valid: boolean): void;
   placeholder?: string;
   origin?: ReactNode;
+  // The column to suggest transformers for. Absent, no suggestion is asked for.
+  suggestionsFor?: SuggestionsTarget;
+  // Where creating a transformer opens, in a new tab.
+  createTransformerHref?: string;
 }
 
 export function toConfig(
@@ -80,6 +91,8 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
     onValidChange,
     placeholder,
     origin,
+    suggestionsFor,
+    createTransformerHref,
   } = props;
 
   const t = useTranslations('mapping.columnDecision.fields');
@@ -123,6 +136,8 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
     );
   }
 
+  const suggestions = useColumnSuggestions(suggestionsFor, getTransformers);
+
   const previewed = useDebouncedValue(value, 400);
   const previewConfig = toConfig(previewed);
 
@@ -150,6 +165,10 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
             update(nextConfig ?? create(TransformerConfigSchema));
           }}
           disabled={disabled}
+          suggested={suggestions?.suggested.map((s) =>
+            transformerKey(s.offered)
+          )}
+          createHref={createTransformerHref}
         />
         <Form {...form}>
           {/* Clé sur le seul transformer : suivre la config remonterait le
@@ -163,6 +182,18 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
           />
         </Form>
       </section>
+
+      {suggestions && !disabled && (
+        <TransformerSuggestions
+          suggestions={suggestions}
+          value={value}
+          onPick={(offered) => {
+            const nextConfig = toConfig(offeredToForm(offered));
+            update(nextConfig ?? create(TransformerConfigSchema));
+          }}
+          createHref={createTransformerHref}
+        />
+      )}
 
       {preview && (
         <section className="flex flex-col gap-3">
