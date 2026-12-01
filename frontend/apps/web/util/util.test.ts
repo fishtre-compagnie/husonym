@@ -1,7 +1,6 @@
 import {
   GenerateEmailType,
   InvalidEmailAction,
-  SupportedJobType,
   TransformerDataType,
   TransformerSource,
 } from '@husonym/sdk';
@@ -14,7 +13,6 @@ import {
   getGenerateEmailTypeString,
   getInvalidEmailActionString,
   getTransformerDataTypesString,
-  getTransformerJobTypesString,
   getTransformerSourceString,
   toTitleCase,
 } from './util';
@@ -208,43 +206,6 @@ describe('getTransformerDataTypesString', () => {
     ] as unknown as TransformerDataType[];
     const result = getTransformerDataTypesString(value);
     expect(result).toBe('unspecified | unspecified | unspecified');
-  });
-});
-
-describe('getTransformerJobTypesString', () => {
-  it('should return the correct titlecase string array for a single element array', () => {
-    const value = [SupportedJobType.GENERATE];
-    const result = getTransformerJobTypesString(value);
-    expect(result).toStrictEqual(['Generate']);
-  });
-  it('should return a titlecase string array for string data types', () => {
-    const value = [SupportedJobType.SYNC, SupportedJobType.GENERATE];
-    const result = getTransformerJobTypesString(value);
-    expect(result).toStrictEqual(['Sync', 'Generate']);
-  });
-  it('should return a titlecase string array for string data types', () => {
-    const value = [SupportedJobType.SYNC, SupportedJobType.UNSPECIFIED];
-    const result = getTransformerJobTypesString(value);
-    expect(result).toStrictEqual(['Sync', 'Unspecified']);
-  });
-  it('should read the job types in the words it is given', () => {
-    const value = [SupportedJobType.SYNC, SupportedJobType.GENERATE];
-    const result = getTransformerJobTypesString(value, {
-      sync: 'Synchro',
-      generate: 'Génération',
-    });
-    expect(result).toStrictEqual(['Synchro', 'Génération']);
-  });
-  it('should return empty string if empty array', () => {
-    const value: SupportedJobType[] = [];
-    const result = getTransformerJobTypesString(value);
-    expect(result).toStrictEqual([]);
-  });
-  it('should return "unspecified" for any invalid values', () => {
-    const invalid = 'invalid' as unknown as SupportedJobType;
-    const value = [invalid];
-    const result = getTransformerJobTypesString(value);
-    expect(result).toStrictEqual(['unspecified']);
   });
 });
 
