@@ -13,6 +13,7 @@
         "usage": "Utilisation",
         "hooks": "Hooks",
         "anonymization": "Anonymisation",
+        "ai": "IA",
         "license": "Licence"
       }
     },
@@ -698,6 +699,31 @@
         "connected": "Connexion à {name} réussie !",
         "notConnected": "Pas connecté actuellement."
       }
+    },
+    "ai": {
+      "title": "IA",
+      "description": "Le fournisseur d'IA que le compte appelle pour écrire des transformers à partir d'une description.",
+      "cardTitle": "Fournisseur d'IA",
+      "cardDescription": "Une API compatible OpenAI (OpenAI, Mistral, Azure OpenAI, Ollama…). Seule la description d'un transformer lui est envoyée, jamais une valeur de vos bases. La clé reste sur le serveur Husonym : elle ne revient jamais au navigateur.",
+      "baseUrl": "URL de base",
+      "baseUrlHelp": "Jusqu'à la version de l'API, par exemple https://api.openai.com/v1.",
+      "apiKey": "Clé API",
+      "apiKeyHelp": "Chiffrée en base ; seule son empreinte est affichée.",
+      "keySet": "Définie — empreinte",
+      "replaceKey": "Remplacer",
+      "keepKey": "Garder la clé actuelle",
+      "model": "Modèle",
+      "test": "Tester",
+      "testing": "Test en cours…",
+      "testError": "Impossible de tester le fournisseur",
+      "save": "Enregistrer",
+      "saved": "Fournisseur d'IA enregistré.",
+      "saveError": "Impossible d'enregistrer le fournisseur d'IA",
+      "readOnly": "Seul un administrateur du compte peut modifier le fournisseur d'IA.",
+      "readOnlyNone": "Aucun fournisseur d'IA n'est configuré. Demandez à un administrateur du compte d'en configurer un.",
+      "readError": "Impossible de lire les paramètres du compte",
+      "unavailableTitle": "Paramètres de compte indisponibles",
+      "unavailableDescription": "Ce déploiement ne peut pas garder de secret (HUSONYM_SYM_ENCRYPTION_PASSWORD n'est pas défini) : un compte ne peut pas y déclarer de fournisseur d'IA."
     }
   }
 }

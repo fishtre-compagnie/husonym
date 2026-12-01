@@ -453,13 +453,83 @@
       "create": {
         "button": "Create a transformer",
         "title": "Create a transformer",
-        "step": "How to create",
         "aiTitle": "Describe what I want",
         "aiDescription": "Say what you have and what you want to get. The AI builds the transformer; you check the preview before it is created.",
         "aiNotConfigured": "No API key defined in the settings",
         "manualTitle": "Start from an existing transformer",
         "manualDescription": "Pick a Husonym transformer and set its options, or write your own JavaScript code.",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "aiConfigure": "Set up the account's AI",
+        "aiAskAdmin": "Ask an administrator of the account to set up the AI.",
+        "steps": {
+          "choose": "How to create",
+          "describe": "Describe",
+          "preview": "Preview"
+        },
+        "describe": {
+          "title": "Describe the transformer",
+          "have": "I have",
+          "havePlaceholder": "a first name",
+          "want": "I want",
+          "wantPlaceholder": "another first name, in Italian",
+          "haveExamples": {
+            "firstName": "a first name",
+            "lastName": "a last name",
+            "city": "a city",
+            "email": "an email address",
+            "nir": "a social security number",
+            "customerCode": "a customer code"
+          },
+          "wantExamples": {
+            "italianFirstName": "another first name, in Italian",
+            "spanishCity": "a Spanish city",
+            "maskedEnd": "the same value with its last characters masked",
+            "validCheckDigit": "a fake number with a valid check digit",
+            "sameFormat": "a scrambled value that keeps the same format"
+          },
+          "sentTitle": "Sent to the AI:",
+          "sentSummary": "these two sentences only, no value of your databases.",
+          "haveRequired": "Say what you have, for example \"a first name\".",
+          "wantRequired": "Say what you want instead, for example \"another first name, in Italian\".",
+          "building": "Building the transformer…",
+          "buildingDetail": "Reading the request, writing the code, trying it on invented values.",
+          "back": "‹ Back",
+          "cancel": "Cancel",
+          "build": "Build the transformer"
+        },
+        "preview": {
+          "title": "Check before creating",
+          "asked": "You asked for:",
+          "name": "Name",
+          "nameInvalid": "The name is 3 to 100 characters: lowercase letters without accents, digits and hyphens.",
+          "nameTaken": "A transformer of the account already has this name.",
+          "description": "Description",
+          "samplesTitle": "Preview, on invented values",
+          "suggestedFor": "Suggested for",
+          "neverSuggested": "never suggested: to pick by hand",
+          "guarantees": "Guarantees",
+          "labels": "Labels",
+          "verified": "✓ Verified: the code does what it declares.",
+          "notVerified": "✕ The code does not do what it declares.",
+          "checks": {
+            "runs": "The code fails on some values.",
+            "changesValue": "A value comes out unchanged: it would be left in clear.",
+            "keepsNull": "A null value does not come out the way the column expects.",
+            "deterministic": "The same value does not always give the same result.",
+            "keepsFormat": "The format of the value is not kept.",
+            "keepsLength": "The length of the value is not kept.",
+            "unique": "Two different values give the same result.",
+            "maxLength": "A result is longer than the column holds.",
+            "other": "The code does not do what it declares."
+          },
+          "showCode": "Show the code",
+          "edit": "‹ Edit the request",
+          "cancel": "Cancel",
+          "confirm": "Confirm and create",
+          "created": "\"{name}\" created.",
+          "createdSuggested": "\"{name}\" created. It will be suggested for: {categories}.",
+          "createError": "Unable to create the transformer"
+        }
       },
       "labelsField": {
         "label": "Labels",

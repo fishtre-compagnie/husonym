@@ -29,6 +29,9 @@ const (
 	// completionTimeout bounds a completion: writing a transformer is one answer of a few
 	// hundred tokens, and a user is waiting in front of a spinner.
 	completionTimeout = 60 * time.Second
+	// maxAnswerTokens bounds an answer: a transformer's JSON takes a few hundred tokens, and a
+	// bound keeps a wandering model from spending the account's quota.
+	maxAnswerTokens = 4096
 	// probeTimeout bounds what a test of the setting does.
 	probeTimeout = 15 * time.Second
 	// maxResponseBytes bounds what is read of an answer: a model that does not stop, or an
@@ -124,7 +127,7 @@ func (c *Client) Complete(ctx context.Context, provider Provider, system, prompt
 		messages = append(messages, chatMessage{Role: "system", Content: system})
 	}
 	messages = append(messages, chatMessage{Role: "user", Content: prompt})
-	body, err := json.Marshal(chatRequest{Model: provider.Model, Messages: messages})
+	body, err := json.Marshal(chatRequest{Model: provider.Model, Messages: messages, MaxTokens: maxAnswerTokens})
 	if err != nil {
 		return "", fmt.Errorf("unable to build the request to the AI provider: %w", err)
 	}
