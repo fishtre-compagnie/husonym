@@ -804,6 +804,11 @@ export function SchemaTable(props: Props): ReactElement {
       isSensitive: row.isSensitive,
       dataCategory: row.dataCategory,
       constraints: constraints || undefined,
+      isUniqueAlone: constraintHandler.getIsUniqueAlone({
+        schema: row.schema,
+        table: row.table,
+        column: row.column,
+      }),
     };
   }
 

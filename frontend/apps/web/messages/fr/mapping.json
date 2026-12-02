@@ -281,14 +281,16 @@
         "empties": "{count} vide(s)",
         "failed": "{count} en échec",
         "noUsableValue": "aucune valeur exploitable",
-        "collapses": "Le transformer change {inputs} valeurs distinctes en {outputs} : sur une colonne soumise à une contrainte d'unicité, l'écriture échouerait.",
         "before": "Avant",
         "value": "Valeur",
         "after": "Après",
         "noRows": "La table ne contient aucune ligne.",
         "footer": "Échantillon en lecture seule des {limit} premières lignes.",
         "footerTransformer": "Échantillon en lecture seule des {limit} premières lignes : il montre ce que fait le transformer, il ne prouve rien sur l'ensemble de la table.",
-        "emptyString": "(chaîne vide)"
+        "emptyString": "(chaîne vide)",
+        "collapsesUnique": "Impossible d'appliquer ce transformer en l'état : il change {inputs} valeurs distinctes en {outputs}, et la colonne doit garder des valeurs uniques (clé primaire ou contrainte d'unicité). L'écriture échouerait sur une violation d'unicité.",
+        "mayBreakUniquenessTitle": "Potentielle violation de contrainte d'unicité.",
+        "mayBreakUniqueness": "Ce transformer ne garantit pas des valeurs uniques : aucun doublon sur ces {count} lignes, mais sur toute la table l'écriture pourrait échouer."
       },
       "explorer": {
         "groups": {

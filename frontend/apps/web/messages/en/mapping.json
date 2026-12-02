@@ -281,14 +281,16 @@
         "empties": "{count} empty",
         "failed": "{count} failed",
         "noUsableValue": "no usable value",
-        "collapses": "The transformer turns {inputs} distinct values into {outputs}: on a column under a unique constraint, the write would fail.",
         "before": "Before",
         "value": "Value",
         "after": "After",
         "noRows": "The table holds no rows.",
         "footer": "Read-only sample of the first {limit} rows.",
         "footerTransformer": "Read-only sample of the first {limit} rows: it shows what the transformer does, it proves nothing about the whole table.",
-        "emptyString": "(empty string)"
+        "emptyString": "(empty string)",
+        "collapsesUnique": "This transformer cannot be applied as it is: it turns {inputs} distinct values into {outputs}, and the column must keep its values unique (primary key or unique constraint). Writing would fail on a uniqueness violation.",
+        "mayBreakUniquenessTitle": "Possible uniqueness violation.",
+        "mayBreakUniqueness": "This transformer does not guarantee unique values: no duplicate in these {count} rows, but over the whole table writing could fail."
       },
       "explorer": {
         "groups": {
