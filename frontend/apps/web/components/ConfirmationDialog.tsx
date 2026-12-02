@@ -17,7 +17,9 @@ import { Button, ButtonProps, buttonVariants } from './ui/button';
 import { useTranslations } from 'next-intl';
 
 export interface Props {
-  trigger?: ReactNode;
+  // What opens the dialog; null for none, when the dialog is opened from elsewhere (a menu)
+  // through open and onOpenChange.
+  trigger?: ReactNode | null;
   headerText?: string;
   description?: string;
   body?: JSX.Element;
@@ -26,6 +28,9 @@ export interface Props {
   buttonIcon?: ReactNode;
   containerClassName?: string;
   onConfirm(): void | Promise<void>;
+  // Set both to open the dialog from outside; left unset, the trigger opens it.
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
 }
 
 export default function ConfirmationDialog(props: Props): ReactElement {
@@ -41,7 +46,12 @@ export default function ConfirmationDialog(props: Props): ReactElement {
     containerClassName,
     onConfirm,
   } = props;
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled =
+    props.open !== undefined && props.onOpenChange !== undefined;
+  const open = controlled ? !!props.open : ownOpen;
+  const setOpen = (next: boolean): void =>
+    controlled ? props.onOpenChange?.(next) : setOwnOpen(next);
   const [isTrying, setIsTrying] = useState(false);
 
   async function onClick(): Promise<void> {
@@ -58,7 +68,9 @@ export default function ConfirmationDialog(props: Props): ReactElement {
   }
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      {trigger !== null && (
+        <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      )}
       <AlertDialogContent className={cn(containerClassName)}>
         <AlertDialogHeader className="gap-2">
           <AlertDialogTitle className="text-xl">{headerText}</AlertDialogTitle>

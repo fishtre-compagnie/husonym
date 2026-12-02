@@ -24,6 +24,9 @@ export interface ImportMappingsConfig {
 
 interface Props {
   onImport(jobmappings: JobMapping[], config: ImportMappingsConfig): void;
+  // Set both to open the dialog from a menu, with no button of its own.
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
 }
 
 interface ExtractedJobMappings {
@@ -33,6 +36,7 @@ interface ExtractedJobMappings {
 
 export default function ImportJobMappingsButton(props: Props): ReactElement {
   const { onImport } = props;
+  const fromMenu = props.open !== undefined && props.onOpenChange !== undefined;
   const [jmExtracted, setJmExtracted] = useState<
     Record<string, ExtractedJobMappings>
   >({});
@@ -43,10 +47,14 @@ export default function ImportJobMappingsButton(props: Props): ReactElement {
     <div>
       <ConfirmationDialog
         trigger={
-          <Button type="button" variant="outline">
-            <ButtonText text={t('import')} />
-          </Button>
+          fromMenu ? null : (
+            <Button type="button" variant="outline">
+              <ButtonText text={t('import')} />
+            </Button>
+          )
         }
+        open={props.open}
+        onOpenChange={props.onOpenChange}
         headerText={t('header')}
         description={t('description')}
         body={

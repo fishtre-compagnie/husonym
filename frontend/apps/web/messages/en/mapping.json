@@ -338,7 +338,26 @@
           "nullable": "nullable",
           "generated": "generated",
           "identity": "identity"
-        }
+        },
+        "applySuggestions": {
+          "button": "{count, plural, =0 {Apply suggestions} other {Apply suggestions (#)}}",
+          "nothing": "No column of personal data gets a suggested transformer.",
+          "header": "Apply the suggested transformers?",
+          "description": "Each column of personal data gets the transformer recommended for it, the one its panel suggests. Keys (primary and foreign) are left alone.",
+          "scopeClear": "{count, plural, =0 {The columns still in clear (none)} one {The column still in clear (#)} other {The columns still in clear (#)}}",
+          "scopeClearDescription": "Only those with no transformer, or in Passthrough. Your choices are kept.",
+          "scopeAll": "{count, plural, =0 {Every column of personal data (none to change)} one {Every column of personal data (#)} other {Every column of personal data (#)}}",
+          "scopeAllDescription": "Also replaces the transformers already chosen with the suggested one.",
+          "columns": "{count, plural, one {# column} other {# columns}}",
+          "others": "{count, plural, one {and # column to other transformers} other {and # columns to other transformers}}",
+          "noChange": "No column changes with this choice.",
+          "note": "Applied to the mapping right away; the job is saved when you click Save.",
+          "confirm": "{count, plural, =0 {Apply} other {Apply to # columns}}",
+          "applied": "{count, plural, =0 {No column changed.} one {# column gets its suggested transformer.} other {# columns get their suggested transformer.}}"
+        },
+        "moreActions": "More actions",
+        "importMappings": "Import mappings…",
+        "exportMappings": "Export mappings…"
       }
     },
     "jobNotFound": {
@@ -488,12 +507,12 @@
         }
       },
       "applyDefault": {
-        "button": "Apply Default Transformers",
-        "header": "Apply Default Transformers?",
-        "description": "This setting will apply the 'Passthrough' Transformer to every column that is not Generated, while applying the 'Use Column Default' Transformer to all Generated (non-Identity)columns.",
-        "overrideTitle": "Override Mapped Transformers",
-        "overrideDescription": "Do you want to overwrite the Transformers you have already mapped?",
-        "confirm": "Confirm"
+        "button": "Apply no transformer",
+        "header": "Apply no transformer?",
+        "description": "The columns copy their value as it is, without anonymizing it (Passthrough): their data reaches the destination in clear. Generated columns (except identity) keep their default value (Use Column Default).",
+        "overrideTitle": "Also replace the transformers already chosen",
+        "overrideDescription": "Otherwise, only the columns without a transformer are changed.",
+        "confirm": "Apply no transformer"
       },
       "formErrors": {
         "title": "Validations",

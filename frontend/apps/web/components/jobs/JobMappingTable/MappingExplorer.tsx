@@ -19,6 +19,17 @@ import {
 import { Row } from '@tanstack/react-table';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ReactElement, ReactNode, useMemo, useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  DotsHorizontalIcon,
+  DownloadIcon,
+  UploadIcon,
+} from '@radix-ui/react-icons';
 import ApplyDefaultTransformersButton from '../SchemaTable/ApplyDefaultTransformersButton';
 import ExportJobMappingsButton from '../SchemaTable/ExportJobMappingsButton';
 import ImportJobMappingsButton, {
@@ -26,6 +37,7 @@ import ImportJobMappingsButton, {
 } from '../SchemaTable/ImportJobMappingsButton';
 import { TransformerResult } from '../SchemaTable/transformer-handler';
 import { isAnonymizingTransformer, JobMappingRow, tableKeyOf } from './Columns';
+import ApplySuggestionsButton from './ApplySuggestionsButton';
 import IndeterminateCheckbox from './IndeterminateCheckbox';
 import MappingCell from './MappingCell';
 import MappingDecisionPanel, {
@@ -51,6 +63,9 @@ interface Props {
   getColumnDecision(index: number): ColumnDecisionTarget | undefined;
 
   onApplyDefaultClick(override: boolean): void;
+  // What applying the suggestions would change, and applying them: absent, no button.
+  planSuggestions?(scope: SuggestionScope): SuggestionPlan;
+  onApplySuggestions?(scope: SuggestionScope): number;
   onExport(indices: number[], shouldFormat: boolean): void;
   onImport(jobmappings: JobMapping[], config: ImportMappingsConfig): void;
   hasMissingSourceColumnMappings: boolean;
@@ -65,6 +80,18 @@ interface Props {
   // Some of the kept scans could not be checked against the source, which did not answer.
   hasUnverifiedScans?: boolean;
   sourceConnectionId?: string;
+}
+
+// The two buttons that decide what the columns get, sized alike.
+const DECISION_BUTTON = 'justify-center sm:min-w-[16.5rem]';
+
+// Which columns applying the suggestions touches: the ones still in clear, or all of them.
+export type SuggestionScope = 'clear' | 'all';
+
+// What applying the suggestions would change: how many columns, to which transformers.
+export interface SuggestionPlan {
+  count: number;
+  byTransformer: { name: string; count: number }[];
 }
 
 // What a column asks of the person, as the tabs sort them.
@@ -114,6 +141,8 @@ export default function MappingExplorer(props: Props): ReactElement {
     onTransformerBulkUpdate,
     getColumnDecision,
     onApplyDefaultClick,
+    planSuggestions,
+    onApplySuggestions,
     onExport,
     onImport,
     hasMissingSourceColumnMappings,
@@ -127,6 +156,8 @@ export default function MappingExplorer(props: Props): ReactElement {
   } = props;
 
   const t = useTranslations('mapping.jobMappingTable.explorer');
+  // The dialog the menu of the toolbar opened, if any.
+  const [menuDialog, setMenuDialog] = useState<'import' | 'export'>();
   const tables = useMemo(() => summarize(rows), [rows]);
   const counts = useMemo(() => {
     const c: Record<GroupFilter, number> = {
@@ -248,16 +279,57 @@ export default function MappingExplorer(props: Props): ReactElement {
                 onScan={() => onScanContent?.()}
               />
             )}
+            {planSuggestions && onApplySuggestions && (
+              <ApplySuggestionsButton
+                plan={planSuggestions}
+                onApply={onApplySuggestions}
+                className={DECISION_BUTTON}
+              />
+            )}
             <ApplyDefaultTransformersButton
               isDisabled={rows.length === 0}
               onClick={onApplyDefaultClick}
+              className={DECISION_BUTTON}
             />
-            <ImportJobMappingsButton onImport={onImport} />
+            {/* Moving mappings in and out is occasional: kept in a menu. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={t('moreActions')}
+                >
+                  <DotsHorizontalIcon className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setMenuDialog('import')}>
+                  <UploadIcon className="mr-2 h-4 w-4" />
+                  {t('importMappings')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setMenuDialog('export')}>
+                  <DownloadIcon className="mr-2 h-4 w-4" />
+                  {t('exportMappings')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <ImportJobMappingsButton
+              onImport={onImport}
+              open={menuDialog === 'import'}
+              onOpenChange={(open) =>
+                setMenuDialog(open ? 'import' : undefined)
+              }
+            />
             <ExportJobMappingsButton
               onClick={(shouldFormat) =>
                 onExport(selectedIndices, shouldFormat)
               }
               count={selectedIndices.length}
+              open={menuDialog === 'export'}
+              onOpenChange={(open) =>
+                setMenuDialog(open ? 'export' : undefined)
+              }
             />
           </>
         }
