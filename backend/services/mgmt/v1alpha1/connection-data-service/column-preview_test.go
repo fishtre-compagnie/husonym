@@ -428,3 +428,22 @@ func Test_previewJavascript(t *testing.T) {
 		require.Len(t, resp.GetValues(), maxJavascriptTrialRows)
 	})
 }
+
+func Test_guaranteesUnique_followsTheOptions(t *testing.T) {
+	email := func(kind mgmtv1alpha1.GenerateEmailType) *mgmtv1alpha1.TransformerConfig {
+		return &mgmtv1alpha1.TransformerConfig{Config: &mgmtv1alpha1.TransformerConfig_GenerateEmailConfig{
+			GenerateEmailConfig: &mgmtv1alpha1.GenerateEmail{EmailType: &kind},
+		}}
+	}
+	require.True(t, guaranteesUnique(email(mgmtv1alpha1.GenerateEmailType_GENERATE_EMAIL_TYPE_UUID_V4)),
+		"an email made of a UUID never repeats")
+	require.False(t, guaranteesUnique(email(mgmtv1alpha1.GenerateEmailType_GENERATE_EMAIL_TYPE_FULLNAME)),
+		"an email made of a full name may repeat")
+	require.False(t, guaranteesUnique(&mgmtv1alpha1.TransformerConfig{
+		Config: &mgmtv1alpha1.TransformerConfig_GenerateFirstNameConfig{GenerateFirstNameConfig: &mgmtv1alpha1.GenerateFirstName{}},
+	}), "a first name drawn from a list repeats")
+	require.True(t, guaranteesUnique(&mgmtv1alpha1.TransformerConfig{
+		Config: &mgmtv1alpha1.TransformerConfig_GenerateUuidConfig{GenerateUuidConfig: &mgmtv1alpha1.GenerateUuid{}},
+	}))
+	require.False(t, guaranteesUnique(nil))
+}
