@@ -13,9 +13,11 @@ import (
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
 	logger_interceptor "github.com/fishtre-compagnie/husonym/backend/internal/connect/interceptors/logger"
 	"github.com/fishtre-compagnie/husonym/backend/internal/userdata"
+	"github.com/fishtre-compagnie/husonym/backend/pkg/transformercaps"
 	job_util "github.com/fishtre-compagnie/husonym/internal/job"
 	jsonanonymizer "github.com/fishtre-compagnie/husonym/internal/json-anonymizer"
 	"github.com/fishtre-compagnie/husonym/internal/license"
+	"github.com/fishtre-compagnie/husonym/internal/transformers/catalog"
 	"github.com/fishtre-compagnie/husonym/worker/pkg/benthos/transformer_executor"
 )
 
@@ -100,13 +102,16 @@ func (s *Service) PreviewColumnTransformer(
 	// a number arrives as a string-like object: `value + 1` would read "281" here and 29 in the
 	// run, and a preview that shows something else than the run is worse than none.
 	if isJavascriptRule(config) {
-		return connect.NewResponse(s.previewJavascript(ctx, sampled, req.Msg.GetColumn(), raws, config)), nil
+		resp := s.previewJavascript(ctx, sampled, req.Msg.GetColumn(), raws, config)
+		resp.GuaranteesUnique = guaranteesUnique(config)
+		return connect.NewResponse(resp), nil
 	}
 
 	resp, err := s.previewAnonymized(ctx, connection.GetAccountId(), raws, config, userDefinedTransformers, logger)
 	if err != nil {
 		return nil, err
 	}
+	resp.GuaranteesUnique = guaranteesUnique(config)
 	return connect.NewResponse(resp), nil
 }
 
@@ -217,6 +222,18 @@ func previewValues(
 	resp.DistinctInputs = uint32(len(inputs))   //nolint:gosec // at most maxPreviewLimit
 	resp.DistinctOutputs = uint32(len(outputs)) //nolint:gosec // at most maxPreviewLimit
 	return resp
+}
+
+// guaranteesUnique tells whether a transformer, with its options, gives distinct outputs for
+// distinct inputs: GenerateEmail in its uuid mode does, its default mode does not. The answer
+// comes from the capabilities the suggestions rank with, so that the two never disagree.
+func guaranteesUnique(config *mgmtv1alpha1.TransformerConfig) bool {
+	source, ok := catalog.SourceOf(config)
+	if !ok {
+		return false
+	}
+	capability, ok := transformercaps.ForConfig(source, config)
+	return ok && capability.Unique
 }
 
 // resolveTransformer replaces a reference to a user-defined transformer by its configuration, so

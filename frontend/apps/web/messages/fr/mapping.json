@@ -281,14 +281,16 @@
         "empties": "{count} vide(s)",
         "failed": "{count} en échec",
         "noUsableValue": "aucune valeur exploitable",
-        "collapses": "Le transformer change {inputs} valeurs distinctes en {outputs} : sur une colonne soumise à une contrainte d'unicité, l'écriture échouerait.",
         "before": "Avant",
         "value": "Valeur",
         "after": "Après",
         "noRows": "La table ne contient aucune ligne.",
         "footer": "Échantillon en lecture seule des {limit} premières lignes.",
         "footerTransformer": "Échantillon en lecture seule des {limit} premières lignes : il montre ce que fait le transformer, il ne prouve rien sur l'ensemble de la table.",
-        "emptyString": "(chaîne vide)"
+        "emptyString": "(chaîne vide)",
+        "collapsesUnique": "Impossible d'appliquer ce transformer en l'état : il change {inputs} valeurs distinctes en {outputs}, et la colonne doit garder des valeurs uniques (clé primaire ou contrainte d'unicité). L'écriture échouerait sur une violation d'unicité.",
+        "mayBreakUniquenessTitle": "Potentielle violation de contrainte d'unicité.",
+        "mayBreakUniqueness": "Ce transformer ne garantit pas des valeurs uniques : aucun doublon sur ces {count} lignes, mais sur toute la table l'écriture pourrait échouer."
       },
       "explorer": {
         "groups": {
@@ -338,7 +340,26 @@
           "nullable": "nullable",
           "generated": "générée",
           "identity": "identité"
-        }
+        },
+        "applySuggestions": {
+          "button": "{count, plural, =0 {Appliquer les suggestions} other {Appliquer les suggestions (#)}}",
+          "nothing": "Aucune colonne personnelle ne reçoit de transformer suggéré.",
+          "header": "Appliquer les transformers suggérés ?",
+          "description": "Chaque colonne de données personnelles reçoit le transformer recommandé pour elle, celui que suggère son panneau. Les clés (primaires et étrangères) ne sont pas touchées.",
+          "scopeClear": "{count, plural, =0 {Les colonnes encore en clair (aucune)} one {La colonne encore en clair (#)} other {Les colonnes encore en clair (#)}}",
+          "scopeClearDescription": "Seulement celles qui n'ont pas de transformer, ou qui sont en Passthrough. Vos choix sont gardés.",
+          "scopeAll": "{count, plural, =0 {Toutes les colonnes personnelles (aucune à changer)} one {Toutes les colonnes personnelles (#)} other {Toutes les colonnes personnelles (#)}}",
+          "scopeAllDescription": "Remplace aussi les transformers déjà choisis par le transformer suggéré.",
+          "columns": "{count, plural, one {# colonne} other {# colonnes}}",
+          "others": "{count, plural, one {et # colonne vers d'autres transformers} other {et # colonnes vers d'autres transformers}}",
+          "noChange": "Aucune colonne ne change avec ce choix.",
+          "note": "Appliqué au mapping tout de suite ; le job est enregistré quand vous cliquez sur Enregistrer.",
+          "confirm": "{count, plural, =0 {Appliquer} other {Appliquer à # colonnes}}",
+          "applied": "{count, plural, =0 {Aucune colonne modifiée.} one {# colonne reçoit son transformer suggéré.} other {# colonnes reçoivent leur transformer suggéré.}}"
+        },
+        "moreActions": "Plus d'actions",
+        "importMappings": "Importer des mappings…",
+        "exportMappings": "Exporter les mappings…"
       }
     },
     "jobNotFound": {
@@ -488,12 +509,12 @@
         }
       },
       "applyDefault": {
-        "button": "Appliquer les transformers par défaut",
-        "header": "Appliquer les transformers par défaut ?",
-        "description": "Applique le transformer « Passthrough » à chaque colonne non générée, et le transformer « Use Column Default » à toutes les colonnes générées (hors identité).",
-        "overrideTitle": "Remplacer les transformers déjà mappés",
-        "overrideDescription": "Voulez-vous écraser les transformers que vous avez déjà mappés ?",
-        "confirm": "Confirmer"
+        "button": "Ne pas appliquer de transformer",
+        "header": "Ne pas appliquer de transformer ?",
+        "description": "Les colonnes copient leur valeur telle quelle, sans l'anonymiser (Passthrough) : leurs données arrivent en clair dans la destination. Les colonnes générées (hors identité) gardent leur valeur par défaut (Use Column Default).",
+        "overrideTitle": "Remplacer aussi les transformers déjà choisis",
+        "overrideDescription": "Sinon, seules les colonnes sans transformer sont concernées.",
+        "confirm": "Ne pas appliquer de transformer"
       },
       "formErrors": {
         "title": "Validations",

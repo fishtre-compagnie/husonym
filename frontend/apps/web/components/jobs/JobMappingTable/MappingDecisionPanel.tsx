@@ -23,6 +23,9 @@ export interface ColumnDecisionTarget {
   isSensitive: boolean;
   dataCategory?: string;
   constraints?: string;
+  // The column must hold distinct values by itself (whole primary key, or a unique constraint
+  // of its own): a transformer that merges two of them cannot be written there.
+  isUniqueAlone?: boolean;
 }
 
 interface Props {
@@ -128,6 +131,7 @@ export default function MappingDecisionPanel(props: Props): ReactElement {
                 schema: target.schema,
                 table: target.table,
                 column: target.column,
+                isUniqueAlone: target.isUniqueAlone,
               }
             : undefined
         }

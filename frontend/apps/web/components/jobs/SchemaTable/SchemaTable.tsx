@@ -25,6 +25,7 @@ import {
   PiiConfidence,
   PiiScanStatus,
   PiiDetectionMethod,
+  SystemTransformer,
   TransformerSource,
   ValidateJobMappingsResponse,
 } from '@husonym/sdk';
@@ -51,7 +52,10 @@ import { JobType, SchemaConstraintHandler } from './schema-constraint-handler';
 import { TransformerResult } from './transformer-handler';
 import { useOnExportMappings } from './useOnExportMappings';
 import MappingScopeBar from './MappingScopeBar';
-import MappingExplorer from '../JobMappingTable/MappingExplorer';
+import MappingExplorer, {
+  SuggestionPlan,
+  SuggestionScope,
+} from '../JobMappingTable/MappingExplorer';
 import { handleDataTypeBadge } from './util';
 import { oldestScan } from './pii-scan-cache';
 
@@ -282,6 +286,79 @@ export function SchemaTable(props: Props): ReactElement {
     });
     return applied;
   };
+
+  // Ce que « Appliquer les suggestions » changerait : chaque colonne personnelle qui a
+  // un transformer suggéré, offert pour sa colonne, et qui n'a pas déjà ce transformer.
+  // 'clear' ne touche que les colonnes encore en clair (Passthrough, ou sans transformer) ;
+  // 'all' remplace aussi les choix déjà faits. Les clés (primaires, étrangères, virtuelles)
+  // restent comme elles sont : un transformer y casserait les liens entre les tables.
+  const suggestionChanges = (
+    scope: SuggestionScope
+  ): { index: number; transformer: SystemTransformer }[] => {
+    const { data: rows, getAvailableTransformers: available } = latest.current;
+    const changes: { index: number; transformer: SystemTransformer }[] = [];
+    rows.forEach((d, idx) => {
+      const colKey = { schema: d.schema, table: d.table, column: d.column };
+      const pii = resolvePii(colKey);
+      if (
+        !pii.isSensitive ||
+        pii.suggestedTransformerSource === TransformerSource.UNSPECIFIED
+      ) {
+        return;
+      }
+      if (
+        constraintHandler.getIsPrimaryKey(colKey) ||
+        constraintHandler.getIsForeignKey(colKey)[0] ||
+        constraintHandler.getIsVirtualForeignKey(colKey)[0]
+      ) {
+        return;
+      }
+      const currentCase = d.transformer?.config?.case;
+      if (
+        scope === 'clear' &&
+        currentCase &&
+        currentCase !== 'passthroughConfig'
+      ) {
+        return;
+      }
+      const transformer = available(idx).system.find(
+        (t) => t.source === pii.suggestedTransformerSource
+      );
+      if (!transformer || transformer.config?.config.case === currentCase) {
+        return;
+      }
+      changes.push({ index: idx, transformer });
+    });
+    return changes;
+  };
+
+  function planSuggestions(scope: SuggestionScope): SuggestionPlan {
+    const byName = new Map<string, number>();
+    const changes = suggestionChanges(scope);
+    changes.forEach(({ transformer }) =>
+      byName.set(transformer.name, (byName.get(transformer.name) ?? 0) + 1)
+    );
+    return {
+      count: changes.length,
+      byTransformer: [...byName.entries()]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    };
+  }
+
+  function applySuggestions(scope: SuggestionScope): number {
+    const { onTransformerUpdate: update } = latest.current;
+    const changes = suggestionChanges(scope);
+    changes.forEach(({ index, transformer }) =>
+      update(
+        index,
+        convertJobMappingTransformerToForm(
+          create(JobMappingTransformerSchema, { config: transformer.config })
+        )
+      )
+    );
+    return changes.length;
+  }
 
   // Détection DÉTERMINISTE par NOM : appliquée automatiquement.
   const applyNamePiiSuggestions = (): void => {
@@ -727,6 +804,11 @@ export function SchemaTable(props: Props): ReactElement {
       isSensitive: row.isSensitive,
       dataCategory: row.dataCategory,
       constraints: constraints || undefined,
+      isUniqueAlone: constraintHandler.getIsUniqueAlone({
+        schema: row.schema,
+        table: row.table,
+        column: row.column,
+      }),
     };
   }
 
@@ -772,6 +854,8 @@ export function SchemaTable(props: Props): ReactElement {
         onTransformerBulkUpdate={onTransformerBulkUpdate}
         getColumnDecision={getColumnDecision}
         onApplyDefaultClick={onApplyDefaultClick}
+        planSuggestions={planSuggestions}
+        onApplySuggestions={applySuggestions}
         onExport={(indices, shouldFormat) =>
           onExportMappingsClick(
             indices.map(

@@ -323,7 +323,11 @@ function DescribeStep(props: DescribeProps): ReactElement {
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+    <form
+      className="flex min-w-0 flex-col gap-4"
+      onSubmit={onSubmit}
+      noValidate
+    >
       <div className="flex flex-col gap-2">
         <Label htmlFor="ai-have" className="text-sm font-semibold">
           {t('have')}
@@ -363,11 +367,11 @@ function DescribeStep(props: DescribeProps): ReactElement {
           onPick={onWantChange}
         />
       </div>
-      <details className="rounded-xl border border-line-soft px-3 py-2 text-sm">
+      <details className="min-w-0 rounded-xl border border-line-soft px-3 py-2 text-sm">
         <summary className="cursor-pointer">
           <b>{t('sentTitle')}</b> {t('sentSummary')}
         </summary>
-        <pre className="mt-2 overflow-x-auto font-mono text-xs">
+        <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-xs">
           {JSON.stringify(sent, null, 2)}
         </pre>
       </details>
@@ -523,7 +527,9 @@ function PreviewStep(props: PreviewProps): ReactElement {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    // min-w-0: a grid item of the dialog, it would otherwise take the width of its widest
+    // line (a line of code), and every field of the step with it.
+    <div className="flex min-w-0 flex-col gap-4">
       <p className="m-0 text-sm">
         <span className="text-muted-foreground">{t('asked')}</span> {have}{' '}
         <span className="text-muted-foreground">→</span> {want}
@@ -625,9 +631,9 @@ function PreviewStep(props: PreviewProps): ReactElement {
         ))}
       </div>
 
-      <details className="rounded-xl border border-line-soft px-3 py-2 text-sm">
+      <details className="min-w-0 rounded-xl border border-line-soft px-3 py-2 text-sm">
         <summary className="cursor-pointer">{t('showCode')}</summary>
-        <pre className="mt-2 max-h-64 overflow-auto font-mono text-xs">
+        <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-xs">
           {result.code}
         </pre>
       </details>
