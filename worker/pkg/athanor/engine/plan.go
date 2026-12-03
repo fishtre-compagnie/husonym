@@ -21,8 +21,15 @@ type ValueBinding struct {
 
 // Spec est la description déclarative, avant compilation.
 type Spec struct {
-	Values []ValueBinding             // transformers colonne par colonne
-	Rows   []transform.RowTransformer // transformers multi-colonnes
+	Values  []ValueBinding             // transformers colonne par colonne
+	Rows    []transform.RowTransformer // transformers multi-colonnes
+	Batches []BatchTransformer         // passes sur le batch entier, après les autres
+}
+
+// BatchTransformer works on a whole batch, after the value and row transformers: what has to
+// see several rows at once, such as keeping the values of a column distinct.
+type BatchTransformer interface {
+	TransformBatch(ctx transform.Ctx, b *Batch) error
 }
 
 // Plan est la forme compilée et validée d'une Spec, prête à exécuter.
@@ -30,6 +37,7 @@ type Plan struct {
 	values   []ValueBinding
 	rows     []transform.RowTransformer // dans l'ordre topologique
 	rowOrder []int                      // indices d'origine, pour l'explicabilité
+	batches  []BatchTransformer
 }
 
 // Compile validates the Spec against a schema (the set of available columns) and
@@ -82,7 +90,7 @@ func Compile(schema []string, spec Spec) (*Plan, error) {
 	for pos, idx := range order {
 		ordered[pos] = spec.Rows[idx]
 	}
-	return &Plan{values: spec.Values, rows: ordered, rowOrder: order}, nil
+	return &Plan{values: spec.Values, rows: ordered, rowOrder: order, batches: spec.Batches}, nil
 }
 
 // topoSortRows ordonne les RowTransformers pour qu'un transformer qui ÉCRIT une

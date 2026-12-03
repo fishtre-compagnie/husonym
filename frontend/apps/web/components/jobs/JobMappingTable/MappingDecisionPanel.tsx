@@ -10,8 +10,12 @@ import { Pill } from '@/components/ds';
 import { Button } from '@/components/ui/button';
 import { Transformer } from '@/shared/transformers';
 import { JobMappingTransformerForm } from '@/yup-validations/jobs';
+import {
+  ComposeProvider,
+  RowColumn,
+} from '@/components/jobs/ColumnDecision/compose-context';
 import { useTranslations } from 'next-intl';
-import { ReactElement, useCallback, useState } from 'react';
+import { ReactElement, useCallback, useMemo, useState } from 'react';
 
 export interface ColumnDecisionTarget {
   schema: string;
@@ -23,6 +27,10 @@ export interface ColumnDecisionTarget {
   isSensitive: boolean;
   dataCategory?: string;
   constraints?: string;
+  // The column takes no value twice: a primary or a unique key.
+  isUnique?: boolean;
+  // The other columns of the table, as mapped now: what a composed value may read.
+  rowColumns?: RowColumn[];
   // The column must hold distinct values by itself (whole primary key, or a unique constraint
   // of its own): a transformer that merges two of them cannot be written there.
   isUniqueAlone?: boolean;
@@ -62,6 +70,17 @@ export default function MappingDecisionPanel(props: Props): ReactElement {
   );
 
   const changed = configKey(draft) !== configKey(target.transformer);
+  const composeContext = useMemo(
+    () =>
+      target.rowColumns
+        ? {
+            column: target.column,
+            columns: target.rowColumns,
+            unique: target.isUnique ?? false,
+          }
+        : null,
+    [target.column, target.rowColumns, target.isUnique]
+  );
 
   return (
     <ColumnDecisionPanel
@@ -103,39 +122,41 @@ export default function MappingDecisionPanel(props: Props): ReactElement {
         </>
       }
     >
-      <ColumnDecisionFields
-        value={draft}
-        onChange={setDraft}
-        getTransformers={getTransformers}
-        selected={getTransformerFromFieldValue(draft)}
-        onValidChange={onValidChange}
-        // Suggestions only for a column of personal data, read from the source's schema.
-        suggestionsFor={
-          sourceConnectionId && target.dataCategory
-            ? {
-                connectionId: sourceConnectionId,
-                schema: target.schema,
-                table: target.table,
-                column: target.column,
-                dataCategory: target.dataCategory,
-              }
-            : undefined
-        }
-        createTransformerHref={
-          account?.name ? `/${account.name}/new/transformer` : undefined
-        }
-        preview={
-          sourceConnectionId
-            ? {
-                connectionId: sourceConnectionId,
-                schema: target.schema,
-                table: target.table,
-                column: target.column,
-                isUniqueAlone: target.isUniqueAlone,
-              }
-            : undefined
-        }
-      />
+      <ComposeProvider value={composeContext}>
+        <ColumnDecisionFields
+          value={draft}
+          onChange={setDraft}
+          getTransformers={getTransformers}
+          selected={getTransformerFromFieldValue(draft)}
+          onValidChange={onValidChange}
+          // Suggestions only for a column of personal data, read from the source's schema.
+          suggestionsFor={
+            sourceConnectionId && target.dataCategory
+              ? {
+                  connectionId: sourceConnectionId,
+                  schema: target.schema,
+                  table: target.table,
+                  column: target.column,
+                  dataCategory: target.dataCategory,
+                }
+              : undefined
+          }
+          createTransformerHref={
+            account?.name ? `/${account.name}/new/transformer` : undefined
+          }
+          preview={
+            sourceConnectionId
+              ? {
+                  connectionId: sourceConnectionId,
+                  schema: target.schema,
+                  table: target.table,
+                  column: target.column,
+                  isUniqueAlone: target.isUniqueAlone,
+                }
+              : undefined
+          }
+        />
+      </ComposeProvider>
     </ColumnDecisionPanel>
   );
 }

@@ -3,6 +3,7 @@ import { cn } from '@/libs/utils';
 import { toJsonString } from '@bufbuild/protobuf';
 import { useMutation } from '@connectrpc/connect-query';
 import {
+  ColumnReadPreview,
   ColumnSampleValue,
   ConnectionDataService,
   TransformerConfig,
@@ -25,6 +26,9 @@ interface Props {
   transformer?: TransformerConfig;
   // Hauteur maximale du tableau, qui défile au-delà.
   maxHeightClassName?: string;
+  // Pour un transformer qui compose la colonne à partir d'autres : le transformer de chacune
+  // des autres colonnes, tel que le mapping le donne. L'aperçu montre alors ces colonnes.
+  rowTransformers?: Record<string, TransformerConfig>;
   // La colonne doit garder des valeurs distinctes à elle seule (clé primaire entière, ou
   // contrainte d'unicité qui ne porte que sur elle) : deux valeurs fondues en une y sont refusées.
   uniqueColumn?: boolean;
@@ -37,6 +41,8 @@ interface PreviewRow {
   input: ColumnSampleValue;
   output?: ColumnSampleValue;
   error?: string;
+  // Les colonnes lues par une valeur composée, avant et après leur transformer.
+  reads?: ColumnReadPreview[];
 }
 
 // Ce qu'une lecture a rendu, sous la clé de la requête qui l'a produit.
@@ -69,6 +75,7 @@ export default function ColumnPreview({
   limit = DEFAULT_LIMIT,
   transformer,
   maxHeightClassName = 'max-h-[55vh]',
+  rowTransformers,
   uniqueColumn = false,
   onCollapseChange,
 }: Props): ReactElement {
@@ -85,6 +92,16 @@ export default function ColumnPreview({
   const transformerKey = transformer
     ? toJsonString(TransformerConfigSchema, transformer)
     : '';
+  const rowTransformersKey = rowTransformers
+    ? JSON.stringify(
+        Object.keys(rowTransformers)
+          .sort()
+          .map((c) => [
+            c,
+            toJsonString(TransformerConfigSchema, rowTransformers[c]),
+          ])
+      )
+    : '';
   // What is being read. A result is kept with the key of the request that produced it, so that
   // one arriving for an older request is never shown for the current one — and "loading" is
   // simply the absence of a result for this key.
@@ -95,6 +112,7 @@ export default function ColumnPreview({
     column,
     limit,
     transformerKey,
+    rowTransformersKey,
   ]);
   const [result, setResult] = useState<LoadResult | null>(null);
 
@@ -112,11 +130,13 @@ export default function ColumnPreview({
           column,
           transformer,
           limit,
+          rowTransformers,
         }).then((resp) => ({
           rows: resp.values.map((v): PreviewRow => ({
             input: v.input!,
             output: v.output,
             error: v.error,
+            reads: v.reads,
           })),
           distinct: {
             inputs: resp.distinctInputs,
@@ -163,6 +183,8 @@ export default function ColumnPreview({
   const shown = current ?? result;
   const isReloading = current === null && result !== null;
   const rows = shown?.rows ?? null;
+  // Les colonnes lues, dans l'ordre du modèle : celles de la première ligne.
+  const readColumns = rows?.[0]?.reads?.map((r) => r.column) ?? [];
   const distinct = shown?.distinct ?? null;
   const error = shown?.error ?? null;
 
@@ -272,6 +294,14 @@ export default function ColumnPreview({
               <th className="text-muted-foreground w-12 px-3 py-2 text-right text-xs font-medium">
                 #
               </th>
+              {readColumns.map((c) => (
+                <th
+                  key={c}
+                  className="text-muted-foreground px-3 py-2 text-left text-xs font-medium font-mono"
+                >
+                  {c}
+                </th>
+              ))}
               <th className="text-muted-foreground px-3 py-2 text-left text-xs font-medium">
                 {transformer ? t('before') : t('value')}
               </th>
@@ -286,7 +316,7 @@ export default function ColumnPreview({
             {rows.length === 0 && (
               <tr>
                 <td
-                  colSpan={transformer ? 3 : 2}
+                  colSpan={(transformer ? 3 : 2) + readColumns.length}
                   className="text-muted-foreground px-3 py-6 text-center text-sm"
                 >
                   {t('noRows')}
@@ -305,6 +335,26 @@ export default function ColumnPreview({
                 <td className="text-muted-foreground px-3 py-1.5 text-right font-mono text-xs tabular-nums">
                   {i + 1}
                 </td>
+                {readColumns.map((c) => {
+                  const read = r.reads?.find((x) => x.column === c);
+                  return (
+                    <td
+                      key={c}
+                      className="px-3 py-1.5 font-mono text-xs break-all"
+                    >
+                      {read?.input && (
+                        <span className="text-muted-foreground block line-through decoration-muted-foreground/50">
+                          <SampleValue value={read.input} />
+                        </span>
+                      )}
+                      {read?.output && (
+                        <span className="block">
+                          <SampleValue value={read.output} />
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
                 <td className="px-3 py-1.5 font-mono text-xs break-all">
                   <SampleValue value={r.input} />
                 </td>

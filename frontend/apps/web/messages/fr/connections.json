@@ -809,6 +809,54 @@
         "trialRow": "Ligne",
         "trialBefore": "Avant",
         "trialAfter": "Après"
+      },
+      "compose": {
+        "mappingOnly": "Ce transformer compose la colonne à partir d'autres colonnes de sa table : il se configure dans le Mapping d'un job.",
+        "template": "Modèle",
+        "templateHint": "colonnes de la ligne et texte fixe",
+        "emptyTemplate": "Ajoutez au moins une colonne.",
+        "remove": "Retirer {part}",
+        "fixedText": "Texte fixe",
+        "addColumn": "Colonne",
+        "addText": "Texte",
+        "columnsOf": "Colonnes de la table",
+        "noTransformer": "aucun transformer",
+        "reads": "Colonnes lues",
+        "readsHint": "calculé après elles, sur leurs valeurs anonymisées",
+        "readOk": "La valeur reprend sa valeur anonymisée.",
+        "readPassthrough": "Sa valeur est copiée telle quelle : la colonne contiendra le vrai {column}.",
+        "readMissing": "La table n'a pas de colonne {column} dans le mapping : le run serait arrêté.",
+        "readSelf": "Une colonne ne peut pas se lire elle-même.",
+        "dropFromTemplate": "Retirer du modèle",
+        "formatting": "Mise en forme",
+        "lowercase": "Minuscules",
+        "stripAccents": "Sans accents",
+        "stripAccentsHint": "Hélène → Helene",
+        "stripSpecial": "Seulement lettres, chiffres, point et tiret dans les colonnes",
+        "stripSpecialHint": "Marie-Ève O'Neil → Marie-Eve.ONeil ; le texte fixe est gardé tel quel",
+        "uniqueness": "Unicité",
+        "unique": "Garantir des valeurs uniques",
+        "uniqueHint": "Deux lignes qui donnent la même valeur : la seconde reçoit un suffixe stable, tiré de la clé de la ligne, jamais de la donnée d'origine.",
+        "uniqueHintUniqueColumn": "Cochée d'office : la colonne est unique. Deux lignes qui donnent la même valeur : la seconde reçoit un suffixe stable, tiré de la clé de la ligne, jamais de la donnée d'origine.",
+        "onEmpty": "Quand une colonne lue est vide (NULL)",
+        "onEmptyOptions": {
+          "skip": {
+            "label": "Omettre sa partie et le séparateur qui la précède",
+            "hint": "hugo@zozo.fr plutôt que hugo.@zozo.fr"
+          },
+          "generateEmail": {
+            "label": "Écrire un email inventé",
+            "hint": "le même pour la même ligne, à chaque run"
+          },
+          "null": {
+            "label": "Écrire NULL",
+            "hint": "si la colonne l'accepte"
+          },
+          "fail": {
+            "label": "Arrêter le run",
+            "hint": "en nommant la colonne vide, jamais sa ligne"
+          }
+        }
       }
     }
   }

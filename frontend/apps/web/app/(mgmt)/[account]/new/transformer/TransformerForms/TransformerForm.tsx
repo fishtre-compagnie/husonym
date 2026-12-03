@@ -7,6 +7,7 @@ import {
 import { TransformerConfig, TransformerConfigSchema } from '@husonym/sdk';
 import { ReactElement } from 'react';
 import { FieldErrors } from 'react-hook-form';
+import ComposeColumnsForm from './ComposeColumnsForm';
 import GenerateJavascriptForm from './GenerateJavascriptForm';
 import OptionsForm from './options/OptionsForm';
 import { TRANSFORMER_OPTIONS } from './options/registry';
@@ -28,6 +29,20 @@ export default function TransformerForm(props: Props): ReactElement {
   const valConfig = value.config; // de-refs so that typescript is able to keep the conditional typing as it doesn't work well if you keep it on value itself
 
   switch (valConfig.case) {
+    case 'composeColumnsConfig':
+      return (
+        <ComposeColumnsForm
+          value={valConfig.value}
+          setValue={(newVal) =>
+            setValue(
+              create(TransformerConfigSchema, {
+                config: { case: valConfig.case, value: newVal },
+              })
+            )
+          }
+          isDisabled={disabled}
+        />
+      );
     case 'transformJavascriptConfig':
       return (
         <TransformJavascriptForm

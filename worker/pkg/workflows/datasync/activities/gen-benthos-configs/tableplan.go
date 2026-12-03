@@ -16,18 +16,19 @@ func toTablePlan(config *benthosbuilder.BenthosConfigResponse) *tableplan.TableP
 		return nil
 	}
 	plan := &tableplan.TablePlan{
-		Id:               config.Name,
-		Schema:           config.TableSchema,
-		Table:            config.TableName,
-		RunType:          config.RunType,
-		Query:            input.Query,
-		PageQuery:        input.PagedQuery,
-		OrderByColumns:   input.OrderByColumns,
-		Columns:          config.Columns,
-		PrimaryKey:       config.PrimaryKeys,
-		ForeignKeys:      config.ForeignKeys,
-		GeneratedColumns: config.GeneratedColumns,
-		PublishedKeys:    config.PublishedKeys,
+		Id:                config.Name,
+		Schema:            config.TableSchema,
+		Table:             config.TableName,
+		RunType:           config.RunType,
+		Query:             input.Query,
+		PageQuery:         input.PagedQuery,
+		OrderByColumns:    input.OrderByColumns,
+		Columns:           config.Columns,
+		PrimaryKey:        config.PrimaryKeys,
+		ForeignKeys:       config.ForeignKeys,
+		GeneratedColumns:  config.GeneratedColumns,
+		PublishedKeys:     config.PublishedKeys,
+		UniqueValueStores: config.UniqueValueStores,
 	}
 	if input.ExpectedTotalRows != nil {
 		plan.PageLimit = *input.ExpectedTotalRows

@@ -385,6 +385,33 @@ const transformCharacterScrambleConfig = Yup.object().shape({
   userProvidedRegex: Yup.string().optional(),
 });
 
+// A template has to read a column, and only columns of the table: the mapping panel hands those
+// in the form's context (composeColumns). Outside of it, nothing is checked but the template.
+const composeColumnsConfig = Yup.object({
+  parts: Yup.array()
+    .required()
+    .test('readsAColumn', 'The template has to read a column.', (parts) =>
+      (parts ?? []).some(
+        (p: { column?: string }) => typeof p?.column === 'string' && p.column
+      )
+    )
+    .test('columnsExist', function (parts) {
+      const columns: string[] | undefined =
+        this.options?.context?.composeColumns;
+      if (!columns) {
+        return true;
+      }
+      const missing = (parts ?? [])
+        .map((p: { column?: string }) => p?.column)
+        .filter((c): c is string => !!c && !columns.includes(c));
+      return missing.length === 0
+        ? true
+        : this.createError({
+            message: `The template reads columns the table does not have: ${missing.join(', ')}.`,
+          });
+    }),
+});
+
 // This is intended to be empty and is used for any transformer config that has no configuration options
 const EMPTY_TRANSFORMER_VALUE_CONFIG = Yup.object({});
 
@@ -439,6 +466,7 @@ const TRANSFORMER_SCHEMA_CONFIGS = {
   generateIpAddressConfig: generateIpAddressConfig,
   transformUuidConfig: EMPTY_TRANSFORMER_VALUE_CONFIG,
   transformScrambleIdentityConfig: EMPTY_TRANSFORMER_VALUE_CONFIG,
+  composeColumnsConfig: composeColumnsConfig,
 
   transformPiiTextConfig: transformPiiTextConfig,
 } as const;
@@ -579,6 +607,8 @@ export type EditJobMappingTransformerConfigFormValues = Yup.InferType<
 
 export interface EditJobMappingTransformerConfigFormContext {
   accountId: string;
+  // The columns of the table a composed column may read; absent outside the mapping panel.
+  composeColumns?: string[];
   isUserJavascriptCodeValid: UseMutateAsyncFunction<
     ValidateUserJavascriptCodeResponse,
     ConnectError,

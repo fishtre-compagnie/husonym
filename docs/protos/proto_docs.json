@@ -2160,6 +2160,39 @@
       "hasServices": true,
       "enums": [
         {
+          "name": "ComposeOnEmpty",
+          "longName": "ComposeOnEmpty",
+          "fullName": "mgmt.v1alpha1.ComposeOnEmpty",
+          "description": "What a composed value is when a column it reads is NULL or empty.",
+          "values": [
+            {
+              "name": "COMPOSE_ON_EMPTY_UNSPECIFIED",
+              "number": "0",
+              "description": "Unspecified: the part is left out, as COMPOSE_ON_EMPTY_SKIP_PART."
+            },
+            {
+              "name": "COMPOSE_ON_EMPTY_SKIP_PART",
+              "number": "1",
+              "description": "The part is left out, with the fixed text that comes right before it: {a}.{b}@x with an\nempty b gives a@x."
+            },
+            {
+              "name": "COMPOSE_ON_EMPTY_GENERATE_EMAIL",
+              "number": "2",
+              "description": "The row is given an invented email address, the same for the same row on every run of the\nconsistency scope."
+            },
+            {
+              "name": "COMPOSE_ON_EMPTY_NULL",
+              "number": "3",
+              "description": "The row is given NULL."
+            },
+            {
+              "name": "COMPOSE_ON_EMPTY_FAIL",
+              "number": "4",
+              "description": "The run stops."
+            }
+          ]
+        },
+        {
           "name": "GenerateEmailType",
           "longName": "GenerateEmailType",
           "fullName": "mgmt.v1alpha1.GenerateEmailType",
@@ -2733,6 +2766,11 @@
               "name": "TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY",
               "number": "51",
               "description": ""
+            },
+            {
+              "name": "TRANSFORMER_SOURCE_COMPOSE_COLUMNS",
+              "number": "52",
+              "description": ""
             }
           ]
         },
@@ -2896,6 +2934,126 @@
               "ismap": false,
               "isoneof": false,
               "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "ComposeColumns",
+          "longName": "ComposeColumns",
+          "fullName": "mgmt.v1alpha1.ComposeColumns",
+          "description": "Builds the value of a column from other columns of the same row and fixed text, such as\n{first_name}.{last_name}@example.com. The columns are read once their own transformers ran:\nthe value is made of what they are written as, never of what the source holds, unless a\ncolumn read is left as it is (passthrough).",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "parts",
+              "description": "The parts of the value, in order.",
+              "label": "repeated",
+              "type": "ComposePart",
+              "longType": "ComposePart",
+              "fullType": "mgmt.v1alpha1.ComposePart",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "lowercase",
+              "description": "Writes the parts read from columns in lowercase.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "strip_accents",
+              "description": "Removes the accents of the parts read from columns: Hélène becomes Helene.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "strip_special_characters",
+              "description": "Keeps only letters, digits, dots and hyphens in the parts read from columns. The fixed\ntext is kept as it is.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "unique",
+              "description": "Gives a row whose value another row already has a suffix of its own, drawn from the key of\nthe row and never from what it holds, so that no two rows of the table share a value.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "on_empty",
+              "description": "What the value of a row is when a column it reads is NULL or empty.",
+              "label": "",
+              "type": "ComposeOnEmpty",
+              "longType": "ComposeOnEmpty",
+              "fullType": "mgmt.v1alpha1.ComposeOnEmpty",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "ComposePart",
+          "longName": "ComposePart",
+          "fullName": "mgmt.v1alpha1.ComposePart",
+          "description": "One part of a composed value: a column of the row, or fixed text.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "column",
+              "description": "A column of the same table, read once transformed.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "part",
+              "defaultValue": ""
+            },
+            {
+              "name": "text",
+              "description": "Text written as it is.",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "part",
               "defaultValue": ""
             }
           ]
@@ -6090,6 +6248,18 @@
               "isoneof": true,
               "oneofdecl": "config",
               "defaultValue": ""
+            },
+            {
+              "name": "compose_columns_config",
+              "description": "Builds a value from other columns of the same row, once they are transformed.",
+              "label": "",
+              "type": "ComposeColumns",
+              "longType": "ComposeColumns",
+              "fullType": "mgmt.v1alpha1.ComposeColumns",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "config",
+              "defaultValue": ""
             }
           ]
         },
@@ -8964,6 +9134,54 @@
           ]
         },
         {
+          "name": "ColumnReadPreview",
+          "longName": "ColumnReadPreview",
+          "fullName": "mgmt.v1alpha1.ColumnReadPreview",
+          "description": "A column a composed value read, on one row.",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": true,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "column",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "input",
+              "description": "The value in the source.",
+              "label": "",
+              "type": "ColumnSampleValue",
+              "longType": "ColumnSampleValue",
+              "fullType": "mgmt.v1alpha1.ColumnSampleValue",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "output",
+              "description": "The value the composed transformer read: what the column's own transformer made of it.",
+              "label": "optional",
+              "type": "ColumnSampleValue",
+              "longType": "ColumnSampleValue",
+              "fullType": "mgmt.v1alpha1.ColumnSampleValue",
+              "ismap": false,
+              "isoneof": true,
+              "oneofdecl": "_output",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
           "name": "ColumnSampleValue",
           "longName": "ColumnSampleValue",
           "fullName": "mgmt.v1alpha1.ColumnSampleValue",
@@ -9043,6 +9261,18 @@
               "ismap": false,
               "isoneof": true,
               "oneofdecl": "_error",
+              "defaultValue": ""
+            },
+            {
+              "name": "reads",
+              "description": "For a transformer composing the column from others: the columns it read on this row, before\nand after their own transformer.",
+              "label": "repeated",
+              "type": "ColumnReadPreview",
+              "longType": "ColumnReadPreview",
+              "fullType": "mgmt.v1alpha1.ColumnReadPreview",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
               "defaultValue": ""
             }
           ]
@@ -11341,6 +11571,54 @@
               "isoneof": false,
               "oneofdecl": "",
               "defaultValue": ""
+            },
+            {
+              "name": "row_transformers",
+              "description": "The transformers the mapping gives the other columns of the table, by column. A transformer\ncomposing the column from others (ComposeColumns) reads them once transformed: the preview\nruns the ones it reads. A column read that is not here is read as it is in the source.",
+              "label": "repeated",
+              "type": "RowTransformersEntry",
+              "longType": "PreviewColumnTransformerRequest.RowTransformersEntry",
+              "fullType": "mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntry",
+              "ismap": true,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            }
+          ]
+        },
+        {
+          "name": "RowTransformersEntry",
+          "longName": "PreviewColumnTransformerRequest.RowTransformersEntry",
+          "fullName": "mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntry",
+          "description": "",
+          "hasExtensions": false,
+          "hasFields": true,
+          "hasOneofs": false,
+          "extensions": [],
+          "fields": [
+            {
+              "name": "key",
+              "description": "",
+              "label": "",
+              "type": "string",
+              "longType": "string",
+              "fullType": "string",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
+            },
+            {
+              "name": "value",
+              "description": "",
+              "label": "",
+              "type": "TransformerConfig",
+              "longType": "TransformerConfig",
+              "fullType": "mgmt.v1alpha1.TransformerConfig",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
             }
           ]
         },
@@ -11921,6 +12199,11 @@
               "name": "COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED",
               "number": "12",
               "description": "The transformer does not fit the column: a generated or identity column, a foreign key,\na column without a default, or a type the transformer does not take. The message names\nthe transformers that fit."
+            },
+            {
+              "name": "COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN",
+              "number": "13",
+              "description": "The column is composed from a column the mapping of the table does not have."
             }
           ]
         },
@@ -11944,6 +12227,11 @@
               "name": "COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING",
               "number": "2",
               "description": "Column not found in job mapping"
+            },
+            {
+              "name": "COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH",
+              "number": "3",
+              "description": "The column is composed from a column copied as it is (passthrough): its value carries\nthe source's."
             }
           ]
         },
@@ -12332,6 +12620,16 @@
               "name": "KIND_TRANSFORMER_DOES_NOT_FIT",
               "number": "28",
               "description": "A column is mapped to a transformer the job builder does not offer for it: one that may\nfail on it, or break what it holds, such as a key other rows reference."
+            },
+            {
+              "name": "KIND_COMPOSED_FROM_MISSING_COLUMN",
+              "number": "29",
+              "description": "A column is composed from a column the job does not write, or the table does not have."
+            },
+            {
+              "name": "KIND_COMPOSED_FROM_PASSTHROUGH",
+              "number": "30",
+              "description": "A column is composed from a column copied as it is: its value carries the source's."
             }
           ]
         },

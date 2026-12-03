@@ -36,6 +36,13 @@ func (p *Plan) Execute(ctx transform.Ctx, b *Batch) error {
 			}
 		}
 	}
+
+	// 3) Batch passes: what needs every row of the batch at once.
+	for _, bt := range p.batches {
+		if err := bt.TransformBatch(ctx, b); err != nil {
+			return fmt.Errorf("engine: passe de batch %T: %w", bt, err)
+		}
+	}
 	return nil
 }
 

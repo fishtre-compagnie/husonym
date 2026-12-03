@@ -838,6 +838,11 @@ func computeMutationFunction(
 			return "", fmt.Errorf("unable to build bloblang string for TransformPiiText: %w", err)
 		}
 		return bloblangString, nil
+	case *mgmtv1alpha1.TransformerConfig_ComposeColumnsConfig:
+		// Only Athanor composes a column from others: the config of every job is built for
+		// Benthos too, the table plan Athanor runs is drawn from it, so it must build. A run on
+		// Benthos is refused at its start (shared.BenthosRuns); this is never reached by a row.
+		return `throw("the transformer composing a column from others runs only with athanor")`, nil
 	default:
 		return "", fmt.Errorf("unsupported transformer: %T", cfg)
 	}

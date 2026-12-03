@@ -308,6 +308,7 @@ func (b *sqlSyncBuilder) BuildSourceConfigs(
 		slices.SortFunc(config.PublishedKeys, func(a, b *tableplan.PublishedKey) int {
 			return strings.Compare(a.Column, b.Column)
 		})
+		addUniqueValueStores(config, tableKey, colTransformerMap[tableKey], job.GetId(), params.JobRunId)
 		config.GeneratedColumns = generatedColumns(
 			groupedColumnInfo[sqlmanager_shared.BuildTable(config.TableSchema, config.TableName)],
 		)
@@ -832,4 +833,29 @@ func transformedParentKeys(
 		slices.Sort(byTable[table])
 	}
 	return byTable
+}
+
+// addUniqueValueStores names, for each column of a table composed from others under the promise
+// of distinct values, where the run records the values it gave. The store is a Redis hash, named
+// like the ones of transformed keys and registered with them, so that the clean-up at the end of
+// the run deletes it whichever engine wrote it.
+func addUniqueValueStores(
+	config *bb_internal.BenthosSourceConfig,
+	tableKey string,
+	transformers map[string]*mgmtv1alpha1.JobMappingTransformer,
+	jobId, runId string,
+) {
+	if config.RunType == rc.RunTypeUpdate {
+		return // an update pass does not write the composed columns again
+	}
+	for _, column := range slices.Sorted(maps.Keys(transformers)) {
+		if !transformers[column].GetConfig().GetComposeColumnsConfig().GetUnique() {
+			continue
+		}
+		store := husonym_benthos.HashBenthosCacheKey(jobId, runId, tableKey, "compose:"+column)
+		config.UniqueValueStores = append(config.UniqueValueStores, &tableplan.PublishedKey{Column: column, Store: store})
+		config.RedisConfig = append(config.RedisConfig, &bb_shared.BenthosRedisConfig{
+			Key: store, Table: tableKey, Column: column,
+		})
+	}
 }

@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLicenseFeature } from '@/libs/hooks/useLicense';
 import { Transformer } from '@/shared/transformers';
 import {
+  convertJobMappingTransformerFormToJobMappingTransformer,
   convertJobMappingTransformerToForm,
   JobMappingFormValues,
   JobMappingTransformerForm,
@@ -804,6 +805,26 @@ export function SchemaTable(props: Props): ReactElement {
       isSensitive: row.isSensitive,
       dataCategory: row.dataCategory,
       constraints: constraints || undefined,
+      isUnique: row.constraints.isPrimaryKey || row.constraints.isUnique,
+      rowColumns: tableData
+        .filter(
+          (other) =>
+            other.schema === row.schema &&
+            other.table === row.table &&
+            other.column !== row.column
+        )
+        .map((other) => ({
+          column: other.column,
+          dataType: other.dataType,
+          transformerName: other.transformer.config.case
+            ? (getTransformerFromFieldValue(other.transformer)?.name ?? '')
+            : '',
+          config: other.transformer.config.case
+            ? convertJobMappingTransformerFormToJobMappingTransformer(
+                other.transformer
+              ).config
+            : undefined,
+        })),
       isUniqueAlone: constraintHandler.getIsUniqueAlone({
         schema: row.schema,
         table: row.table,

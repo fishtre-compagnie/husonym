@@ -809,6 +809,54 @@
         "trialRow": "Row",
         "trialBefore": "Before",
         "trialAfter": "After"
+      },
+      "compose": {
+        "mappingOnly": "This transformer composes the column from other columns of its table: it is set up in the mapping of a job.",
+        "template": "Template",
+        "templateHint": "columns of the row and fixed text",
+        "emptyTemplate": "Add at least one column.",
+        "remove": "Remove {part}",
+        "fixedText": "Fixed text",
+        "addColumn": "Column",
+        "addText": "Text",
+        "columnsOf": "Columns of the table",
+        "noTransformer": "no transformer",
+        "reads": "Columns read",
+        "readsHint": "computed after them, from their anonymized values",
+        "readOk": "The value takes its anonymized value.",
+        "readPassthrough": "Its value is copied as it is: the column will hold the real {column}.",
+        "readMissing": "The mapping of the table has no column {column}: the run would be stopped.",
+        "readSelf": "A column cannot read itself.",
+        "dropFromTemplate": "Remove from the template",
+        "formatting": "Formatting",
+        "lowercase": "Lowercase",
+        "stripAccents": "No accents",
+        "stripAccentsHint": "Hélène → Helene",
+        "stripSpecial": "Only letters, digits, dots and hyphens in the columns",
+        "stripSpecialHint": "Marie-Ève O'Neil → Marie-Eve.ONeil; the fixed text is kept as it is",
+        "uniqueness": "Uniqueness",
+        "unique": "Guarantee unique values",
+        "uniqueHint": "Two rows giving the same value: the second gets a stable suffix, drawn from the key of the row, never from the source data.",
+        "uniqueHintUniqueColumn": "On by default: the column is unique. Two rows giving the same value: the second gets a stable suffix, drawn from the key of the row, never from the source data.",
+        "onEmpty": "When a column read is empty (NULL)",
+        "onEmptyOptions": {
+          "skip": {
+            "label": "Leave out its part and the separator before it",
+            "hint": "hugo@zozo.fr rather than hugo.@zozo.fr"
+          },
+          "generateEmail": {
+            "label": "Write an invented email",
+            "hint": "the same for the same row, on every run"
+          },
+          "null": {
+            "label": "Write NULL",
+            "hint": "if the column takes it"
+          },
+          "fail": {
+            "label": "Stop the run",
+            "hint": "naming the empty column, never its row"
+          }
+        }
       }
     }
   }

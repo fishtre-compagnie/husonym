@@ -40,6 +40,11 @@ func BenthosRuns(ctx context.Context, job *mgmtv1alpha1.Job, resolver UserDefine
 			}
 			cfg = resolved
 		}
+		if cfg.GetComposeColumnsConfig() != nil {
+			return &EngineUnsupportedError{fmt.Sprintf(
+				"benthos cannot compose %s.%s.%s from other columns: run the job with athanor",
+				mapping.GetSchema(), mapping.GetTable(), mapping.GetColumn())}
+		}
 		code := cfg.GetTransformJavascriptConfig().GetCode()
 		if code == "" {
 			code = cfg.GetGenerateJavascriptConfig().GetCode()

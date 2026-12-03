@@ -77,7 +77,11 @@ export default function NewTransformer(): ReactElement {
   const { data, isLoading } = useQuery(
     TransformersService.method.getSystemTransformers
   );
-  const transformers = data?.transformers ?? [];
+  // A composed column reads other columns of its table: it is made in the mapping of a job, and
+  // a user-defined transformer could not say which columns it reads.
+  const transformers = (data?.transformers ?? []).filter(
+    (t) => t.source !== TransformerSource.COMPOSE_COLUMNS
+  );
 
   const searchParams = useSearchParams();
   const sourceIdToCloneQueryParam = searchParams.get('transformer');

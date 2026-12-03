@@ -248,6 +248,7 @@
         "generate_ip_address",
         "transform_uuid",
         "transform_scramble_identity",
+        "compose_columns",
         "other"
       ]
     }

@@ -39,6 +39,7 @@ func SpecForTable(
 		env = &TransformEnv{}
 	}
 	var jsColumns []javascriptColumn
+	var composedColumns []composedColumn
 	for _, m := range mappings {
 		if m.GetSchema() != schema || m.GetTable() != table {
 			continue
@@ -64,6 +65,13 @@ func SpecForTable(
 			spec.Values = append(spec.Values, engine.ValueBinding{Column: col, T: native.Null{}})
 			continue
 		}
+		if composed, ok, cerr := composedColumnOf(col, cfg); ok {
+			if cerr != nil {
+				return nil, engine.Spec{}, fmt.Errorf("runner: colonne %q: %w", col, cerr)
+			}
+			composedColumns = append(composedColumns, composed)
+			continue
+		}
 		if js, ok := javascriptColumnOf(col, cfg); ok {
 			jsColumns = append(jsColumns, js)
 			continue
@@ -87,13 +95,44 @@ func SpecForTable(
 		return nil, engine.Spec{}, fmt.Errorf("runner: aucun mapping pour %s.%s", schema, table)
 	}
 	if len(jsColumns) > 0 {
-		rows, jerr := newJavascriptRows(cols, jsColumns, env, deriver)
+		rows, jerr := newJavascriptRows(javascriptReads(cols, jsColumns, composedColumns), jsColumns, env, deriver)
 		if jerr != nil {
 			return nil, engine.Spec{}, jerr
 		}
 		spec.Rows = append(spec.Rows, rows)
 	}
+	if err := composeSpec(&spec, composedColumns, cols, env, deriver); err != nil {
+		return nil, engine.Spec{}, err
+	}
 	return cols, spec, nil
+}
+
+// javascriptReads is what the JavaScript of a table reads: the whole row, but for the columns
+// composed from a column the JavaScript writes. Those are computed after it, and the
+// JavaScript reading them too would make a cycle.
+func javascriptReads(cols []string, js []javascriptColumn, composed []composedColumn) []string {
+	writes := map[string]bool{}
+	for _, j := range js {
+		writes[j.column] = true
+	}
+	after := map[string]bool{}
+	for _, c := range composed {
+		for _, read := range c.composer.Columns() {
+			if writes[read] {
+				after[c.column] = true
+			}
+		}
+	}
+	if len(after) == 0 {
+		return cols
+	}
+	reads := make([]string, 0, len(cols))
+	for _, c := range cols {
+		if !after[c] {
+			reads = append(reads, c)
+		}
+	}
+	return reads
 }
 
 // resolveTransformerConfig replaces a user-defined transformer by the configuration it

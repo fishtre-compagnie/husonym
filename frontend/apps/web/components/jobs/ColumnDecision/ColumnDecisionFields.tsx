@@ -33,6 +33,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { ReactElement, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { RowColumn, useComposeContext } from './compose-context';
 import TransformerSuggestions, {
   SuggestionsTarget,
   useColumnSuggestions,
@@ -105,6 +106,7 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
   );
 
   const config = toConfig(value);
+  const compose = useComposeContext();
   // Le parent porte la valeur ; ce formulaire ne sert qu'à valider les options.
   const form = useForm<
     EditJobMappingTransformerConfigFormValues,
@@ -120,6 +122,7 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
     context: {
       accountId: account?.id ?? '',
       isUserJavascriptCodeValid: isJavascriptCodeValid,
+      composeColumns: compose?.columns.map((c) => c.column),
     },
   });
 
@@ -214,6 +217,11 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
                 ? undefined
                 : previewConfig
             }
+            rowTransformers={
+              previewConfig?.config.case === 'composeColumnsConfig'
+                ? rowTransformersOf(compose?.columns)
+                : undefined
+            }
             maxHeightClassName="max-h-72"
             uniqueColumn={preview.isUniqueAlone}
             onCollapseChange={(collapses) =>
@@ -224,4 +232,18 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
       )}
     </>
   );
+}
+
+// The transformers the mapping gives the other columns, as the preview of a composed column
+// takes them.
+function rowTransformersOf(
+  columns: RowColumn[] | undefined
+): Record<string, TransformerConfig> {
+  const out: Record<string, TransformerConfig> = {};
+  for (const c of columns ?? []) {
+    if (c.config) {
+      out[c.column] = c.config;
+    }
+  }
+  return out;
 }

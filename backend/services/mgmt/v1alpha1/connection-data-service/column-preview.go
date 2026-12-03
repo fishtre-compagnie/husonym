@@ -14,6 +14,7 @@ import (
 	logger_interceptor "github.com/fishtre-compagnie/husonym/backend/internal/connect/interceptors/logger"
 	"github.com/fishtre-compagnie/husonym/backend/internal/userdata"
 	"github.com/fishtre-compagnie/husonym/backend/pkg/transformercaps"
+	"github.com/fishtre-compagnie/husonym/internal/compose"
 	job_util "github.com/fishtre-compagnie/husonym/internal/job"
 	jsonanonymizer "github.com/fishtre-compagnie/husonym/internal/json-anonymizer"
 	"github.com/fishtre-compagnie/husonym/internal/license"
@@ -54,7 +55,13 @@ func (s *Service) PreviewColumnTransformer(
 	// themselves or among the anonymizers of a PII text, are custom_transformers: without the
 	// feature the preview is refused before the transformer is even resolved, as the anonymization
 	// API refuses a request that carries one.
-	if job_util.RunsCustomTransformer(req.Msg.GetTransformer()) {
+	composed := req.Msg.GetTransformer().GetComposeColumnsConfig()
+	readTransformers := composedReadTransformers(composed, req.Msg.GetRowTransformers())
+	runsCustom := job_util.RunsCustomTransformer(req.Msg.GetTransformer())
+	for _, t := range readTransformers {
+		runsCustom = runsCustom || job_util.RunsCustomTransformer(t)
+	}
+	if runsCustom {
 		if err := userdata.FeatureRefusal(
 			s.transformers.License, connection.GetAccountId(), license.FeatureCustomTransformers,
 		); err != nil {
@@ -81,6 +88,17 @@ func (s *Service) PreviewColumnTransformer(
 	if isJavascriptRule(config) {
 		maxRows = maxJavascriptTrialRows
 	}
+	// A composed column runs the transformers of the columns it reads: a javascript rule among
+	// them is tried on one trial too.
+	for _, t := range readTransformers {
+		resolved, err := resolveTransformer(ctx, userDefinedTransformers, t)
+		if err != nil {
+			return nil, err
+		}
+		if isJavascriptRule(resolved) {
+			maxRows = maxJavascriptTrialRows
+		}
+	}
 
 	sampled, err := s.sampleRows(
 		ctx,
@@ -91,6 +109,14 @@ func (s *Service) PreviewColumnTransformer(
 	)
 	if err != nil {
 		return nil, err
+	}
+	if composed := config.GetComposeColumnsConfig(); composed != nil {
+		resp, err := s.previewComposed(ctx, sampled, req.Msg.GetColumn(), composed, readTransformers, userDefinedTransformers, logger)
+		if err != nil {
+			return nil, err
+		}
+		resp.GuaranteesUnique = guaranteesUnique(config)
+		return connect.NewResponse(resp), nil
 	}
 	raws, err := columnValues(sampled.rows, req.Msg.GetSchema(), req.Msg.GetTable(), req.Msg.GetColumn())
 	if err != nil {
@@ -352,4 +378,19 @@ func columnOf(rowJson, column string) (any, error) {
 		return nil, fmt.Errorf("unable to read the rule's output: %w", err)
 	}
 	return row[column], nil
+}
+
+// composedReadTransformers keeps, of the transformers sent for the other columns, those of the
+// columns a composed value reads: the preview runs nothing else.
+func composedReadTransformers(
+	composed *mgmtv1alpha1.ComposeColumns,
+	rowTransformers map[string]*mgmtv1alpha1.TransformerConfig,
+) map[string]*mgmtv1alpha1.TransformerConfig {
+	reads := map[string]*mgmtv1alpha1.TransformerConfig{}
+	for _, column := range compose.Columns(composed) {
+		if t, ok := rowTransformers[column]; ok && t != nil {
+			reads[column] = t
+		}
+	}
+	return reads
 }

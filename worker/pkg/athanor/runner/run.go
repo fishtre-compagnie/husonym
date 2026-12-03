@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
+	"github.com/fishtre-compagnie/husonym/internal/compose"
 	"github.com/fishtre-compagnie/husonym/internal/tableplan"
 	"github.com/fishtre-compagnie/husonym/worker/pkg/athanor/consistency"
 	"github.com/fishtre-compagnie/husonym/worker/pkg/athanor/engine"
@@ -85,7 +86,7 @@ func RunTablePage(
 	page *TablePage,
 ) (*PageResult, error) {
 	plan := page.Plan
-	mapped, spec, err := SpecForTable(ctx, page.Mappings, plan.Schema, plan.Table, page.Deriver, page.Env)
+	mapped, spec, err := SpecForTable(ctx, page.Mappings, plan.Schema, plan.Table, page.Deriver, tableEnv(page))
 	if err != nil {
 		return nil, err
 	}
@@ -395,4 +396,28 @@ ORDER BY kcu.ordinal_position`, d.Placeholder(1), d.Placeholder(2))
 		cols = append(cols, c)
 	}
 	return cols, rows.Err()
+}
+
+// tableEnv is the environment of the page's table: what identifies its rows, and where its
+// composed columns record the values they gave.
+func tableEnv(page *TablePage) *TransformEnv {
+	env := &TransformEnv{}
+	if page.Env != nil {
+		copied := *page.Env
+		env = &copied
+	}
+	env.KeyColumns = page.Plan.PrimaryKey
+	stores := map[string]string{}
+	for _, s := range page.Plan.UniqueValueStores {
+		stores[s.Column] = s.Store
+	}
+	keys := page.Keys
+	env.UniqueValues = func(column string) compose.Store {
+		name, ok := stores[column]
+		if !ok || keys == nil {
+			return nil
+		}
+		return keyStoreValues{store: keys, name: name}
+	}
+	return env
 }

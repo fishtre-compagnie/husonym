@@ -572,6 +572,10 @@ message PreviewColumnTransformerRequest {
   TransformerConfig transformer = 5 [(buf.validate.field).required = true];
   // Number of rows to read (default 20, max 50).
   uint32 limit = 6;
+  // The transformers the mapping gives the other columns of the table, by column. A transformer
+  // composing the column from others (ComposeColumns) reads them once transformed: the preview
+  // runs the ones it reads. A column read that is not here is read as it is in the source.
+  map<string, TransformerConfig> row_transformers = 7;
 }
 
 // One sampled value and what the transformer made of it.
@@ -582,6 +586,18 @@ message ColumnTransformerPreview {
   optional ColumnSampleValue output = 2;
   // Why the transformer failed on this value, when it did.
   optional string error = 3;
+  // For a transformer composing the column from others: the columns it read on this row, before
+  // and after their own transformer.
+  repeated ColumnReadPreview reads = 4;
+}
+
+// A column a composed value read, on one row.
+message ColumnReadPreview {
+  string column = 1;
+  // The value in the source.
+  ColumnSampleValue input = 2;
+  // The value the composed transformer read: what the column's own transformer made of it.
+  optional ColumnSampleValue output = 3;
 }
 
 message PreviewColumnTransformerResponse {

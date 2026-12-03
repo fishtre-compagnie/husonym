@@ -100,6 +100,7 @@ class TransformerSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS: _ClassVar[TransformerSource]
     TRANSFORMER_SOURCE_TRANSFORM_UUID: _ClassVar[TransformerSource]
     TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY: _ClassVar[TransformerSource]
+    TRANSFORMER_SOURCE_COMPOSE_COLUMNS: _ClassVar[TransformerSource]
 
 class TransformerDataType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -118,6 +119,14 @@ class SupportedJobType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SUPPORTED_JOB_TYPE_UNSPECIFIED: _ClassVar[SupportedJobType]
     SUPPORTED_JOB_TYPE_SYNC: _ClassVar[SupportedJobType]
     SUPPORTED_JOB_TYPE_GENERATE: _ClassVar[SupportedJobType]
+
+class ComposeOnEmpty(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    COMPOSE_ON_EMPTY_UNSPECIFIED: _ClassVar[ComposeOnEmpty]
+    COMPOSE_ON_EMPTY_SKIP_PART: _ClassVar[ComposeOnEmpty]
+    COMPOSE_ON_EMPTY_GENERATE_EMAIL: _ClassVar[ComposeOnEmpty]
+    COMPOSE_ON_EMPTY_NULL: _ClassVar[ComposeOnEmpty]
+    COMPOSE_ON_EMPTY_FAIL: _ClassVar[ComposeOnEmpty]
 
 class GenerateEmailType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -221,6 +230,7 @@ TRANSFORMER_SOURCE_GENERATE_BUSINESS_NAME: TransformerSource
 TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS: TransformerSource
 TRANSFORMER_SOURCE_TRANSFORM_UUID: TransformerSource
 TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY: TransformerSource
+TRANSFORMER_SOURCE_COMPOSE_COLUMNS: TransformerSource
 TRANSFORMER_DATA_TYPE_UNSPECIFIED: TransformerDataType
 TRANSFORMER_DATA_TYPE_STRING: TransformerDataType
 TRANSFORMER_DATA_TYPE_INT64: TransformerDataType
@@ -233,6 +243,11 @@ TRANSFORMER_DATA_TYPE_UUID: TransformerDataType
 SUPPORTED_JOB_TYPE_UNSPECIFIED: SupportedJobType
 SUPPORTED_JOB_TYPE_SYNC: SupportedJobType
 SUPPORTED_JOB_TYPE_GENERATE: SupportedJobType
+COMPOSE_ON_EMPTY_UNSPECIFIED: ComposeOnEmpty
+COMPOSE_ON_EMPTY_SKIP_PART: ComposeOnEmpty
+COMPOSE_ON_EMPTY_GENERATE_EMAIL: ComposeOnEmpty
+COMPOSE_ON_EMPTY_NULL: ComposeOnEmpty
+COMPOSE_ON_EMPTY_FAIL: ComposeOnEmpty
 GENERATE_EMAIL_TYPE_UNSPECIFIED: GenerateEmailType
 GENERATE_EMAIL_TYPE_UUID_V4: GenerateEmailType
 GENERATE_EMAIL_TYPE_FULLNAME: GenerateEmailType
@@ -546,7 +561,7 @@ class SystemTransformer(_message.Message):
     def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., source: _Optional[_Union[TransformerSource, str]] = ..., config: _Optional[_Union[TransformerConfig, _Mapping]] = ..., data_types: _Optional[_Iterable[_Union[TransformerDataType, str]]] = ..., supported_job_types: _Optional[_Iterable[_Union[SupportedJobType, str]]] = ..., capabilities: _Optional[_Union[TransformerCapabilities, _Mapping]] = ...) -> None: ...
 
 class TransformerConfig(_message.Message):
-    __slots__ = ("generate_email_config", "transform_email_config", "generate_bool_config", "generate_card_number_config", "generate_city_config", "generate_e164_phone_number_config", "generate_first_name_config", "generate_float64_config", "generate_full_address_config", "generate_full_name_config", "generate_gender_config", "generate_int64_phone_number_config", "generate_int64_config", "generate_last_name_config", "generate_sha256hash_config", "generate_ssn_config", "generate_state_config", "generate_street_address_config", "generate_string_phone_number_config", "generate_string_config", "generate_unixtimestamp_config", "generate_username_config", "generate_utctimestamp_config", "generate_uuid_config", "generate_zipcode_config", "transform_e164_phone_number_config", "transform_first_name_config", "transform_float64_config", "transform_full_name_config", "transform_int64_phone_number_config", "transform_int64_config", "transform_last_name_config", "transform_phone_number_config", "transform_string_config", "passthrough_config", "nullconfig", "user_defined_transformer_config", "generate_default_config", "transform_javascript_config", "generate_categorical_config", "transform_character_scramble_config", "generate_javascript_config", "generate_country_config", "transform_pii_text_config", "generate_business_name_config", "generate_ip_address_config", "transform_uuid_config", "transform_scramble_identity_config")
+    __slots__ = ("generate_email_config", "transform_email_config", "generate_bool_config", "generate_card_number_config", "generate_city_config", "generate_e164_phone_number_config", "generate_first_name_config", "generate_float64_config", "generate_full_address_config", "generate_full_name_config", "generate_gender_config", "generate_int64_phone_number_config", "generate_int64_config", "generate_last_name_config", "generate_sha256hash_config", "generate_ssn_config", "generate_state_config", "generate_street_address_config", "generate_string_phone_number_config", "generate_string_config", "generate_unixtimestamp_config", "generate_username_config", "generate_utctimestamp_config", "generate_uuid_config", "generate_zipcode_config", "transform_e164_phone_number_config", "transform_first_name_config", "transform_float64_config", "transform_full_name_config", "transform_int64_phone_number_config", "transform_int64_config", "transform_last_name_config", "transform_phone_number_config", "transform_string_config", "passthrough_config", "nullconfig", "user_defined_transformer_config", "generate_default_config", "transform_javascript_config", "generate_categorical_config", "transform_character_scramble_config", "generate_javascript_config", "generate_country_config", "transform_pii_text_config", "generate_business_name_config", "generate_ip_address_config", "transform_uuid_config", "transform_scramble_identity_config", "compose_columns_config")
     GENERATE_EMAIL_CONFIG_FIELD_NUMBER: _ClassVar[int]
     TRANSFORM_EMAIL_CONFIG_FIELD_NUMBER: _ClassVar[int]
     GENERATE_BOOL_CONFIG_FIELD_NUMBER: _ClassVar[int]
@@ -595,6 +610,7 @@ class TransformerConfig(_message.Message):
     GENERATE_IP_ADDRESS_CONFIG_FIELD_NUMBER: _ClassVar[int]
     TRANSFORM_UUID_CONFIG_FIELD_NUMBER: _ClassVar[int]
     TRANSFORM_SCRAMBLE_IDENTITY_CONFIG_FIELD_NUMBER: _ClassVar[int]
+    COMPOSE_COLUMNS_CONFIG_FIELD_NUMBER: _ClassVar[int]
     generate_email_config: GenerateEmail
     transform_email_config: TransformEmail
     generate_bool_config: GenerateBool
@@ -643,7 +659,32 @@ class TransformerConfig(_message.Message):
     generate_ip_address_config: GenerateIpAddress
     transform_uuid_config: TransformUuid
     transform_scramble_identity_config: TransformScrambleIdentity
-    def __init__(self, generate_email_config: _Optional[_Union[GenerateEmail, _Mapping]] = ..., transform_email_config: _Optional[_Union[TransformEmail, _Mapping]] = ..., generate_bool_config: _Optional[_Union[GenerateBool, _Mapping]] = ..., generate_card_number_config: _Optional[_Union[GenerateCardNumber, _Mapping]] = ..., generate_city_config: _Optional[_Union[GenerateCity, _Mapping]] = ..., generate_e164_phone_number_config: _Optional[_Union[GenerateE164PhoneNumber, _Mapping]] = ..., generate_first_name_config: _Optional[_Union[GenerateFirstName, _Mapping]] = ..., generate_float64_config: _Optional[_Union[GenerateFloat64, _Mapping]] = ..., generate_full_address_config: _Optional[_Union[GenerateFullAddress, _Mapping]] = ..., generate_full_name_config: _Optional[_Union[GenerateFullName, _Mapping]] = ..., generate_gender_config: _Optional[_Union[GenerateGender, _Mapping]] = ..., generate_int64_phone_number_config: _Optional[_Union[GenerateInt64PhoneNumber, _Mapping]] = ..., generate_int64_config: _Optional[_Union[GenerateInt64, _Mapping]] = ..., generate_last_name_config: _Optional[_Union[GenerateLastName, _Mapping]] = ..., generate_sha256hash_config: _Optional[_Union[GenerateSha256Hash, _Mapping]] = ..., generate_ssn_config: _Optional[_Union[GenerateSSN, _Mapping]] = ..., generate_state_config: _Optional[_Union[GenerateState, _Mapping]] = ..., generate_street_address_config: _Optional[_Union[GenerateStreetAddress, _Mapping]] = ..., generate_string_phone_number_config: _Optional[_Union[GenerateStringPhoneNumber, _Mapping]] = ..., generate_string_config: _Optional[_Union[GenerateString, _Mapping]] = ..., generate_unixtimestamp_config: _Optional[_Union[GenerateUnixTimestamp, _Mapping]] = ..., generate_username_config: _Optional[_Union[GenerateUsername, _Mapping]] = ..., generate_utctimestamp_config: _Optional[_Union[GenerateUtcTimestamp, _Mapping]] = ..., generate_uuid_config: _Optional[_Union[GenerateUuid, _Mapping]] = ..., generate_zipcode_config: _Optional[_Union[GenerateZipcode, _Mapping]] = ..., transform_e164_phone_number_config: _Optional[_Union[TransformE164PhoneNumber, _Mapping]] = ..., transform_first_name_config: _Optional[_Union[TransformFirstName, _Mapping]] = ..., transform_float64_config: _Optional[_Union[TransformFloat64, _Mapping]] = ..., transform_full_name_config: _Optional[_Union[TransformFullName, _Mapping]] = ..., transform_int64_phone_number_config: _Optional[_Union[TransformInt64PhoneNumber, _Mapping]] = ..., transform_int64_config: _Optional[_Union[TransformInt64, _Mapping]] = ..., transform_last_name_config: _Optional[_Union[TransformLastName, _Mapping]] = ..., transform_phone_number_config: _Optional[_Union[TransformPhoneNumber, _Mapping]] = ..., transform_string_config: _Optional[_Union[TransformString, _Mapping]] = ..., passthrough_config: _Optional[_Union[Passthrough, _Mapping]] = ..., nullconfig: _Optional[_Union[Null, _Mapping]] = ..., user_defined_transformer_config: _Optional[_Union[UserDefinedTransformerConfig, _Mapping]] = ..., generate_default_config: _Optional[_Union[GenerateDefault, _Mapping]] = ..., transform_javascript_config: _Optional[_Union[TransformJavascript, _Mapping]] = ..., generate_categorical_config: _Optional[_Union[GenerateCategorical, _Mapping]] = ..., transform_character_scramble_config: _Optional[_Union[TransformCharacterScramble, _Mapping]] = ..., generate_javascript_config: _Optional[_Union[GenerateJavascript, _Mapping]] = ..., generate_country_config: _Optional[_Union[GenerateCountry, _Mapping]] = ..., transform_pii_text_config: _Optional[_Union[TransformPiiText, _Mapping]] = ..., generate_business_name_config: _Optional[_Union[GenerateBusinessName, _Mapping]] = ..., generate_ip_address_config: _Optional[_Union[GenerateIpAddress, _Mapping]] = ..., transform_uuid_config: _Optional[_Union[TransformUuid, _Mapping]] = ..., transform_scramble_identity_config: _Optional[_Union[TransformScrambleIdentity, _Mapping]] = ...) -> None: ...
+    compose_columns_config: ComposeColumns
+    def __init__(self, generate_email_config: _Optional[_Union[GenerateEmail, _Mapping]] = ..., transform_email_config: _Optional[_Union[TransformEmail, _Mapping]] = ..., generate_bool_config: _Optional[_Union[GenerateBool, _Mapping]] = ..., generate_card_number_config: _Optional[_Union[GenerateCardNumber, _Mapping]] = ..., generate_city_config: _Optional[_Union[GenerateCity, _Mapping]] = ..., generate_e164_phone_number_config: _Optional[_Union[GenerateE164PhoneNumber, _Mapping]] = ..., generate_first_name_config: _Optional[_Union[GenerateFirstName, _Mapping]] = ..., generate_float64_config: _Optional[_Union[GenerateFloat64, _Mapping]] = ..., generate_full_address_config: _Optional[_Union[GenerateFullAddress, _Mapping]] = ..., generate_full_name_config: _Optional[_Union[GenerateFullName, _Mapping]] = ..., generate_gender_config: _Optional[_Union[GenerateGender, _Mapping]] = ..., generate_int64_phone_number_config: _Optional[_Union[GenerateInt64PhoneNumber, _Mapping]] = ..., generate_int64_config: _Optional[_Union[GenerateInt64, _Mapping]] = ..., generate_last_name_config: _Optional[_Union[GenerateLastName, _Mapping]] = ..., generate_sha256hash_config: _Optional[_Union[GenerateSha256Hash, _Mapping]] = ..., generate_ssn_config: _Optional[_Union[GenerateSSN, _Mapping]] = ..., generate_state_config: _Optional[_Union[GenerateState, _Mapping]] = ..., generate_street_address_config: _Optional[_Union[GenerateStreetAddress, _Mapping]] = ..., generate_string_phone_number_config: _Optional[_Union[GenerateStringPhoneNumber, _Mapping]] = ..., generate_string_config: _Optional[_Union[GenerateString, _Mapping]] = ..., generate_unixtimestamp_config: _Optional[_Union[GenerateUnixTimestamp, _Mapping]] = ..., generate_username_config: _Optional[_Union[GenerateUsername, _Mapping]] = ..., generate_utctimestamp_config: _Optional[_Union[GenerateUtcTimestamp, _Mapping]] = ..., generate_uuid_config: _Optional[_Union[GenerateUuid, _Mapping]] = ..., generate_zipcode_config: _Optional[_Union[GenerateZipcode, _Mapping]] = ..., transform_e164_phone_number_config: _Optional[_Union[TransformE164PhoneNumber, _Mapping]] = ..., transform_first_name_config: _Optional[_Union[TransformFirstName, _Mapping]] = ..., transform_float64_config: _Optional[_Union[TransformFloat64, _Mapping]] = ..., transform_full_name_config: _Optional[_Union[TransformFullName, _Mapping]] = ..., transform_int64_phone_number_config: _Optional[_Union[TransformInt64PhoneNumber, _Mapping]] = ..., transform_int64_config: _Optional[_Union[TransformInt64, _Mapping]] = ..., transform_last_name_config: _Optional[_Union[TransformLastName, _Mapping]] = ..., transform_phone_number_config: _Optional[_Union[TransformPhoneNumber, _Mapping]] = ..., transform_string_config: _Optional[_Union[TransformString, _Mapping]] = ..., passthrough_config: _Optional[_Union[Passthrough, _Mapping]] = ..., nullconfig: _Optional[_Union[Null, _Mapping]] = ..., user_defined_transformer_config: _Optional[_Union[UserDefinedTransformerConfig, _Mapping]] = ..., generate_default_config: _Optional[_Union[GenerateDefault, _Mapping]] = ..., transform_javascript_config: _Optional[_Union[TransformJavascript, _Mapping]] = ..., generate_categorical_config: _Optional[_Union[GenerateCategorical, _Mapping]] = ..., transform_character_scramble_config: _Optional[_Union[TransformCharacterScramble, _Mapping]] = ..., generate_javascript_config: _Optional[_Union[GenerateJavascript, _Mapping]] = ..., generate_country_config: _Optional[_Union[GenerateCountry, _Mapping]] = ..., transform_pii_text_config: _Optional[_Union[TransformPiiText, _Mapping]] = ..., generate_business_name_config: _Optional[_Union[GenerateBusinessName, _Mapping]] = ..., generate_ip_address_config: _Optional[_Union[GenerateIpAddress, _Mapping]] = ..., transform_uuid_config: _Optional[_Union[TransformUuid, _Mapping]] = ..., transform_scramble_identity_config: _Optional[_Union[TransformScrambleIdentity, _Mapping]] = ..., compose_columns_config: _Optional[_Union[ComposeColumns, _Mapping]] = ...) -> None: ...
+
+class ComposeColumns(_message.Message):
+    __slots__ = ("parts", "lowercase", "strip_accents", "strip_special_characters", "unique", "on_empty")
+    PARTS_FIELD_NUMBER: _ClassVar[int]
+    LOWERCASE_FIELD_NUMBER: _ClassVar[int]
+    STRIP_ACCENTS_FIELD_NUMBER: _ClassVar[int]
+    STRIP_SPECIAL_CHARACTERS_FIELD_NUMBER: _ClassVar[int]
+    UNIQUE_FIELD_NUMBER: _ClassVar[int]
+    ON_EMPTY_FIELD_NUMBER: _ClassVar[int]
+    parts: _containers.RepeatedCompositeFieldContainer[ComposePart]
+    lowercase: bool
+    strip_accents: bool
+    strip_special_characters: bool
+    unique: bool
+    on_empty: ComposeOnEmpty
+    def __init__(self, parts: _Optional[_Iterable[_Union[ComposePart, _Mapping]]] = ..., lowercase: _Optional[bool] = ..., strip_accents: _Optional[bool] = ..., strip_special_characters: _Optional[bool] = ..., unique: _Optional[bool] = ..., on_empty: _Optional[_Union[ComposeOnEmpty, str]] = ...) -> None: ...
+
+class ComposePart(_message.Message):
+    __slots__ = ("column", "text")
+    COLUMN_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    column: str
+    text: str
+    def __init__(self, column: _Optional[str] = ..., text: _Optional[str] = ...) -> None: ...
 
 class TransformScrambleIdentity(_message.Message):
     __slots__ = ()
