@@ -7,11 +7,15 @@ import { ReactElement, useState } from 'react';
 
 interface Props {
   onClick(shouldFormat: boolean): void | Promise<void>;
+  // Set both to open the dialog from a menu, with no button of its own.
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
   count?: number;
 }
 
 export default function ExportJobMappingsButton(props: Props): ReactElement {
   const { onClick, count } = props;
+  const fromMenu = props.open !== undefined && props.onOpenChange !== undefined;
   const [prettyPrint, setPrettyPrint] = useState<boolean>(false);
   const t = useTranslations('mapping.schemaTable.exportMappings');
   const headerText = useHeaderText(count);
@@ -19,10 +23,14 @@ export default function ExportJobMappingsButton(props: Props): ReactElement {
     <div>
       <ConfirmationDialog
         trigger={
-          <Button type="button" variant="outline">
-            <ButtonText text={t('export')} />
-          </Button>
+          fromMenu ? null : (
+            <Button type="button" variant="outline">
+              <ButtonText text={t('export')} />
+            </Button>
+          )
         }
+        open={props.open}
+        onOpenChange={props.onOpenChange}
         headerText={headerText}
         description={t('description')}
         body={

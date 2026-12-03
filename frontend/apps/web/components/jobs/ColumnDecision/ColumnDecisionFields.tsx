@@ -31,7 +31,7 @@ import {
   TransformersService,
 } from '@husonym/sdk';
 import { useTranslations } from 'next-intl';
-import { ReactElement, ReactNode, useEffect } from 'react';
+import { ReactElement, ReactNode, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { RowColumn, useComposeContext } from './compose-context';
 import TransformerSuggestions, {
@@ -44,6 +44,9 @@ interface PreviewTarget {
   schema: string;
   table: string;
   column: string;
+  // The column must hold distinct values by itself: a transformer the preview shows merging
+  // two of them is refused.
+  isUniqueAlone?: boolean;
 }
 
 interface Props {
@@ -124,9 +127,11 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
   });
 
   const { isValid } = form.formState;
+  // The preview showed two distinct values made one, on a column that must keep them apart.
+  const [breaksUniqueness, setBreaksUniqueness] = useState(false);
   useEffect(() => {
-    onValidChange?.(isValid);
-  }, [isValid, onValidChange]);
+    onValidChange?.(isValid && !breaksUniqueness);
+  }, [isValid, breaksUniqueness, onValidChange]);
 
   function update(next: TransformerConfig): void {
     form.setValue('config', convertTransformerConfigToForm(next), {
@@ -218,6 +223,10 @@ export default function ColumnDecisionFields(props: Props): ReactElement {
                 : undefined
             }
             maxHeightClassName="max-h-72"
+            uniqueColumn={preview.isUniqueAlone}
+            onCollapseChange={(collapses) =>
+              setBreaksUniqueness(!!preview.isUniqueAlone && collapses)
+            }
           />
         </section>
       )}

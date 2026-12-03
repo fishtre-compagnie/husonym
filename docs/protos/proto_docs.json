@@ -11667,6 +11667,18 @@
               "isoneof": false,
               "oneofdecl": "",
               "defaultValue": ""
+            },
+            {
+              "name": "guarantees_unique",
+              "description": "Whether the transformer, with the options it was given, guarantees distinct outputs for\ndistinct inputs (transformercaps). On a column that must hold unique values, the sample\nshowing no duplicate proves nothing; this does.",
+              "label": "",
+              "type": "bool",
+              "longType": "bool",
+              "fullType": "bool",
+              "ismap": false,
+              "isoneof": false,
+              "oneofdecl": "",
+              "defaultValue": ""
             }
           ]
         },

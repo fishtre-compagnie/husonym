@@ -4206,8 +4206,12 @@ type PreviewColumnTransformerResponse struct {
 	// certain about the whole table.
 	DistinctInputs  uint32 `protobuf:"varint,2,opt,name=distinct_inputs,json=distinctInputs,proto3" json:"distinct_inputs,omitempty"`
 	DistinctOutputs uint32 `protobuf:"varint,3,opt,name=distinct_outputs,json=distinctOutputs,proto3" json:"distinct_outputs,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Whether the transformer, with the options it was given, guarantees distinct outputs for
+	// distinct inputs (transformercaps). On a column that must hold unique values, the sample
+	// showing no duplicate proves nothing; this does.
+	GuaranteesUnique bool `protobuf:"varint,4,opt,name=guarantees_unique,json=guaranteesUnique,proto3" json:"guarantees_unique,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *PreviewColumnTransformerResponse) Reset() {
@@ -4259,6 +4263,13 @@ func (x *PreviewColumnTransformerResponse) GetDistinctOutputs() uint32 {
 		return x.DistinctOutputs
 	}
 	return 0
+}
+
+func (x *PreviewColumnTransformerResponse) GetGuaranteesUnique() bool {
+	if x != nil {
+		return x.GuaranteesUnique
+	}
+	return false
 }
 
 type GetJavascriptDraftPromptResponse struct {
@@ -4705,11 +4716,12 @@ const file_mgmt_v1alpha1_connection_data_proto_rawDesc = "" +
 	"\x06column\x18\x01 \x01(\tR\x06column\x126\n" +
 	"\x05input\x18\x02 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueR\x05input\x12=\n" +
 	"\x06output\x18\x03 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueH\x00R\x06output\x88\x01\x01B\t\n" +
-	"\a_output\"\xb7\x01\n" +
+	"\a_output\"\xe4\x01\n" +
 	" PreviewColumnTransformerResponse\x12?\n" +
 	"\x06values\x18\x01 \x03(\v2'.mgmt.v1alpha1.ColumnTransformerPreviewR\x06values\x12'\n" +
 	"\x0fdistinct_inputs\x18\x02 \x01(\rR\x0edistinctInputs\x12)\n" +
-	"\x10distinct_outputs\x18\x03 \x01(\rR\x0fdistinctOutputs\":\n" +
+	"\x10distinct_outputs\x18\x03 \x01(\rR\x0fdistinctOutputs\x12+\n" +
+	"\x11guarantees_unique\x18\x04 \x01(\bR\x10guaranteesUnique\":\n" +
 	" GetJavascriptDraftPromptResponse\x12\x16\n" +
 	"\x06prompt\x18\x01 \x01(\tR\x06prompt*n\n" +
 	"\rPiiConfidence\x12\x1e\n" +

@@ -29,6 +29,11 @@ interface Props {
   // Pour un transformer qui compose la colonne à partir d'autres : le transformer de chacune
   // des autres colonnes, tel que le mapping le donne. L'aperçu montre alors ces colonnes.
   rowTransformers?: Record<string, TransformerConfig>;
+  // La colonne doit garder des valeurs distinctes à elle seule (clé primaire entière, ou
+  // contrainte d'unicité qui ne porte que sur elle) : deux valeurs fondues en une y sont refusées.
+  uniqueColumn?: boolean;
+  // Dit si le transformer montré fond des valeurs distinctes en une, à chaque lecture.
+  onCollapseChange?(collapses: boolean): void;
 }
 
 // Une ligne de l'aperçu : la valeur lue, et ce qu'en fait le transformer quand il y en a un.
@@ -45,6 +50,8 @@ interface LoadResult {
   key: string;
   rows?: PreviewRow[];
   distinct?: { inputs: number; outputs?: number };
+  // Le transformer, avec ses options, garantit des valeurs distinctes (réponse de l'API).
+  guaranteesUnique?: boolean;
   error?: string;
 }
 
@@ -69,6 +76,8 @@ export default function ColumnPreview({
   transformer,
   maxHeightClassName = 'max-h-[55vh]',
   rowTransformers,
+  uniqueColumn = false,
+  onCollapseChange,
 }: Props): ReactElement {
   const t = useTranslations('mapping.jobMappingTable.preview');
   const { mutateAsync: getSample } = useMutation(
@@ -133,6 +142,7 @@ export default function ColumnPreview({
             inputs: resp.distinctInputs,
             outputs: resp.distinctOutputs,
           },
+          guaranteesUnique: resp.guaranteesUnique,
         }))
       : getSample({ connectionId, schema, table, column, limit }).then(
           (resp) => ({
@@ -189,6 +199,9 @@ export default function ColumnPreview({
     failures === 0 &&
     distinct?.outputs !== undefined &&
     distinct.outputs < distinct.inputs;
+  useEffect(() => {
+    onCollapseChange?.(collapses);
+  }, [collapses, onCollapseChange]);
 
   if (error) {
     return (
@@ -241,16 +254,33 @@ export default function ColumnPreview({
         )}
       </div>
 
-      {collapses && (
-        // Le seul signal qui vaille avant un run : des valeurs différentes
-        // deviennent la même. Sur une colonne unique, l'écriture échouerait.
-        <p className="rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-sm text-warn-fg">
-          {t('collapses', {
+      {collapses && uniqueColumn && (
+        // Des valeurs différentes deviennent la même, sur une colonne qui doit les garder
+        // distinctes : l'écriture échouerait à coup sûr, le panneau refuse le transformer.
+        <p
+          role="alert"
+          className="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-fg"
+        >
+          {t('collapsesUnique', {
             inputs: distinct?.inputs ?? 0,
             outputs: distinct?.outputs ?? 0,
           })}
         </p>
       )}
+      {uniqueColumn &&
+        transformer &&
+        !collapses &&
+        !shown?.guaranteesUnique &&
+        distinct?.outputs !== undefined && (
+          // L'échantillon ne montre pas de doublon, mais il ne couvre que quelques lignes :
+          // sur toute la table, un transformer qui ne garantit pas l'unicité peut en produire.
+          <p className="rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-sm text-warn-fg">
+            <strong className="font-semibold">
+              {t('mayBreakUniquenessTitle')}
+            </strong>{' '}
+            {t('mayBreakUniqueness', { count: rows?.length ?? 0 })}
+          </p>
+        )}
 
       <div
         className={cn(

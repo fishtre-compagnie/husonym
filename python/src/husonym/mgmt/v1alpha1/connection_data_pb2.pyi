@@ -697,14 +697,16 @@ class ColumnReadPreview(_message.Message):
     def __init__(self, column: _Optional[str] = ..., input: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., output: _Optional[_Union[ColumnSampleValue, _Mapping]] = ...) -> None: ...
 
 class PreviewColumnTransformerResponse(_message.Message):
-    __slots__ = ("values", "distinct_inputs", "distinct_outputs")
+    __slots__ = ("values", "distinct_inputs", "distinct_outputs", "guarantees_unique")
     VALUES_FIELD_NUMBER: _ClassVar[int]
     DISTINCT_INPUTS_FIELD_NUMBER: _ClassVar[int]
     DISTINCT_OUTPUTS_FIELD_NUMBER: _ClassVar[int]
+    GUARANTEES_UNIQUE_FIELD_NUMBER: _ClassVar[int]
     values: _containers.RepeatedCompositeFieldContainer[ColumnTransformerPreview]
     distinct_inputs: int
     distinct_outputs: int
-    def __init__(self, values: _Optional[_Iterable[_Union[ColumnTransformerPreview, _Mapping]]] = ..., distinct_inputs: _Optional[int] = ..., distinct_outputs: _Optional[int] = ...) -> None: ...
+    guarantees_unique: bool
+    def __init__(self, values: _Optional[_Iterable[_Union[ColumnTransformerPreview, _Mapping]]] = ..., distinct_inputs: _Optional[int] = ..., distinct_outputs: _Optional[int] = ..., guarantees_unique: _Optional[bool] = ...) -> None: ...
 
 class GetJavascriptDraftPromptResponse(_message.Message):
     __slots__ = ("prompt",)

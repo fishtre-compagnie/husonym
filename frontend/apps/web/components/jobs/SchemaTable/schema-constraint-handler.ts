@@ -30,6 +30,10 @@ export interface SchemaConstraintHandler {
   getConvertedDataType(key: ColumnKey): TransformerDataType; // Returns the databases data types transformed to the Husonym Transformer Data Types
   getIsInSchema(key: ColumnKey): boolean;
   getIsUniqueConstraint(key: ColumnKey): boolean;
+  // Whether the column must hold distinct values by itself: the whole primary key, or the
+  // only column of a unique constraint. One of several columns of a key is not: two rows may
+  // share its value as long as the others differ.
+  getIsUniqueAlone(key: ColumnKey): boolean;
   getHasDefault(key: ColumnKey): boolean;
   getIsGenerated(key: ColumnKey): boolean;
   getGeneratedType(key: ColumnKey): string | undefined;
@@ -56,6 +60,7 @@ interface ColDetails {
   isNullable: boolean;
   dataType: string;
   isUniqueConstraint: boolean;
+  isUniqueAlone: boolean;
   columnDefault?: string;
   generatedType?: string;
   identityGeneration?: string;
@@ -119,6 +124,9 @@ export function getSchemaConstraintHandler(
     },
     getIsUniqueConstraint(key) {
       return colmap[fromColKey(key)]?.isUniqueConstraint ?? false;
+    },
+    getIsUniqueAlone(key) {
+      return colmap[fromColKey(key)]?.isUniqueAlone ?? false;
     },
     getIsInSchema(key) {
       return !!colmap[fromColKey(key)];
@@ -416,6 +424,12 @@ function buildColDetailsMap(
         ],
         isPrimaryKey: primaryCols.has(dbcol.column),
         isUniqueConstraint: uniqueConstraintCols.has(dbcol.column),
+        isUniqueAlone:
+          (tablePkeys.columns.length === 1 &&
+            tablePkeys.columns[0] === dbcol.column) ||
+          tableUniqueConstraints.constraints.some(
+            (c) => c.columns.length === 1 && c.columns[0] === dbcol.column
+          ),
         columnDefault: dbcol.columnDefault,
         generatedType: dbcol.generatedType,
         identityGeneration: dbcol.identityGeneration,

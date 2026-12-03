@@ -2077,6 +2077,13 @@ components:
         distinctOutputs:
           type: integer
           title: distinct_outputs
+        guaranteesUnique:
+          type: boolean
+          title: guarantees_unique
+          description: |-
+            Whether the transformer, with the options it was given, guarantees distinct outputs for
+             distinct inputs (transformercaps). On a column that must hold unique values, the sample
+             showing no duplicate proves nothing; this does.
       title: PreviewColumnTransformerResponse
       additionalProperties: false
     mgmt.v1alpha1.PrimaryConstraint:

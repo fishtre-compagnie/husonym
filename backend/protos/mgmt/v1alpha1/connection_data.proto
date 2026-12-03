@@ -608,6 +608,10 @@ message PreviewColumnTransformerResponse {
   // certain about the whole table.
   uint32 distinct_inputs = 2;
   uint32 distinct_outputs = 3;
+  // Whether the transformer, with the options it was given, guarantees distinct outputs for
+  // distinct inputs (transformercaps). On a column that must hold unique values, the sample
+  // showing no duplicate proves nothing; this does.
+  bool guarantees_unique = 4;
 }
 
 message GetJavascriptDraftPromptResponse {
