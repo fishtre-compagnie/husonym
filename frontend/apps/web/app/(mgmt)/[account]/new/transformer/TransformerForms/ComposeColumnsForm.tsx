@@ -53,7 +53,7 @@ function textPart(text: string): ComposePart {
 }
 
 // The columns a template reads, each once, in its order.
-export function composedColumns(value: ComposeColumns): string[] {
+function composedColumns(value: ComposeColumns): string[] {
   const columns: string[] = [];
   for (const p of value.parts) {
     if (p.part.case === 'column' && !columns.includes(p.part.value)) {
@@ -64,7 +64,7 @@ export function composedColumns(value: ComposeColumns): string[] {
 }
 
 // The template written the way the run reads it: {first_name}.{last_name}@example.com.
-export function templateText(value: ComposeColumns): string {
+function templateText(value: ComposeColumns): string {
   return value.parts
     .map((p) =>
       p.part.case === 'column' ? `{${p.part.value}}` : (p.part.value ?? '')
