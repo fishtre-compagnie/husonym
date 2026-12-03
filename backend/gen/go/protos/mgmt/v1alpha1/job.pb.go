@@ -632,6 +632,8 @@ const (
 	// a column without a default, or a type the transformer does not take. The message names
 	// the transformers that fit.
 	ColumnError_COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED ColumnError_ColumnErrorCode = 12
+	// The column is composed from a column the mapping of the table does not have.
+	ColumnError_COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN ColumnError_ColumnErrorCode = 13
 )
 
 // Enum value maps for ColumnError_ColumnErrorCode.
@@ -650,6 +652,7 @@ var (
 		10: "COLUMN_ERROR_CODE_VFK_COLUMN_DATATYPE_MISMATCH",
 		11: "COLUMN_ERROR_CODE_VFK_SOURCE_COLUMN_NOT_UNIQUE",
 		12: "COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED",
+		13: "COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN",
 	}
 	ColumnError_ColumnErrorCode_value = map[string]int32{
 		"COLUMN_ERROR_CODE_UNSPECIFIED":                                           0,
@@ -665,6 +668,7 @@ var (
 		"COLUMN_ERROR_CODE_VFK_COLUMN_DATATYPE_MISMATCH":                          10,
 		"COLUMN_ERROR_CODE_VFK_SOURCE_COLUMN_NOT_UNIQUE":                          11,
 		"COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED":                               12,
+		"COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN":                          13,
 	}
 )
 
@@ -705,6 +709,9 @@ const (
 	ColumnWarning_COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE ColumnWarning_ColumnWarningCode = 1
 	// Column not found in job mapping
 	ColumnWarning_COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING ColumnWarning_ColumnWarningCode = 2
+	// The column is composed from a column copied as it is (passthrough): its value carries
+	// the source's.
+	ColumnWarning_COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH ColumnWarning_ColumnWarningCode = 3
 )
 
 // Enum value maps for ColumnWarning_ColumnWarningCode.
@@ -713,11 +720,13 @@ var (
 		0: "COLUMN_WARNING_CODE_UNSPECIFIED",
 		1: "COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE",
 		2: "COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING",
+		3: "COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH",
 	}
 	ColumnWarning_ColumnWarningCode_value = map[string]int32{
-		"COLUMN_WARNING_CODE_UNSPECIFIED":          0,
-		"COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE":  1,
-		"COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING": 2,
+		"COLUMN_WARNING_CODE_UNSPECIFIED":               0,
+		"COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE":       1,
+		"COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING":      2,
+		"COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH": 3,
 	}
 )
 
@@ -907,6 +916,10 @@ const (
 	// A column is mapped to a transformer the job builder does not offer for it: one that may
 	// fail on it, or break what it holds, such as a key other rows reference.
 	PreflightFinding_KIND_TRANSFORMER_DOES_NOT_FIT PreflightFinding_Kind = 28
+	// A column is composed from a column the job does not write, or the table does not have.
+	PreflightFinding_KIND_COMPOSED_FROM_MISSING_COLUMN PreflightFinding_Kind = 29
+	// A column is composed from a column copied as it is: its value carries the source's.
+	PreflightFinding_KIND_COMPOSED_FROM_PASSTHROUGH PreflightFinding_Kind = 30
 )
 
 // Enum value maps for PreflightFinding_Kind.
@@ -930,26 +943,30 @@ var (
 		26: "KIND_DESTINATION_TRIGGERS",
 		27: "KIND_REFERENCE_CLEARED_BY_SUBSET",
 		28: "KIND_TRANSFORMER_DOES_NOT_FIT",
+		29: "KIND_COMPOSED_FROM_MISSING_COLUMN",
+		30: "KIND_COMPOSED_FROM_PASSTHROUGH",
 	}
 	PreflightFinding_Kind_value = map[string]int32{
-		"KIND_UNSPECIFIED":                 0,
-		"KIND_TABLE_EXISTS":                1,
-		"KIND_READABLE":                    2,
-		"KIND_SERVER_WRITABLE":             3,
-		"KIND_WRITABLE":                    4,
-		"KIND_TRUNCATE":                    5,
-		"KIND_TRIGGERS":                    6,
-		"KIND_TRIGGER_DEFINER":             7,
-		"KIND_FOREIGN_KEY_SUSPENSION":      8,
-		"KIND_ENGINE_UNSUPPORTED":          20,
-		"KIND_GENERATED_COLUMN_WRITTEN":    21,
-		"KIND_OUTPUT_TOO_LONG":             22,
-		"KIND_CONSTANT_ON_UNIQUE":          23,
-		"KIND_READ_IN_ONE_STREAM":          24,
-		"KIND_RETRY_MAY_DUPLICATE":         25,
-		"KIND_DESTINATION_TRIGGERS":        26,
-		"KIND_REFERENCE_CLEARED_BY_SUBSET": 27,
-		"KIND_TRANSFORMER_DOES_NOT_FIT":    28,
+		"KIND_UNSPECIFIED":                  0,
+		"KIND_TABLE_EXISTS":                 1,
+		"KIND_READABLE":                     2,
+		"KIND_SERVER_WRITABLE":              3,
+		"KIND_WRITABLE":                     4,
+		"KIND_TRUNCATE":                     5,
+		"KIND_TRIGGERS":                     6,
+		"KIND_TRIGGER_DEFINER":              7,
+		"KIND_FOREIGN_KEY_SUSPENSION":       8,
+		"KIND_ENGINE_UNSUPPORTED":           20,
+		"KIND_GENERATED_COLUMN_WRITTEN":     21,
+		"KIND_OUTPUT_TOO_LONG":              22,
+		"KIND_CONSTANT_ON_UNIQUE":           23,
+		"KIND_READ_IN_ONE_STREAM":           24,
+		"KIND_RETRY_MAY_DUPLICATE":          25,
+		"KIND_DESTINATION_TRIGGERS":         26,
+		"KIND_REFERENCE_CLEARED_BY_SUBSET":  27,
+		"KIND_TRANSFORMER_DOES_NOT_FIT":     28,
+		"KIND_COMPOSED_FROM_MISSING_COLUMN": 29,
+		"KIND_COMPOSED_FROM_PASSTHROUGH":    30,
 	}
 )
 
@@ -14499,7 +14516,7 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\x14virtual_foreign_keys\x18\x04 \x03(\v2'.mgmt.v1alpha1.VirtualForeignConstraintR\x12virtualForeignKeys\x12<\n" +
 	"\n" +
 	"job_source\x18\x05 \x01(\v2\x18.mgmt.v1alpha1.JobSourceH\x00R\tjobSource\x88\x01\x01B\r\n" +
-	"\v_job_source\"\x88\b\n" +
+	"\v_job_source\"\xbc\b\n" +
 	"\vColumnError\x12\x16\n" +
 	"\x06schema\x18\x01 \x01(\tR\x06schema\x12\x14\n" +
 	"\x05table\x18\x02 \x01(\tR\x05table\x12\x16\n" +
@@ -14507,7 +14524,7 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\rerror_reports\x18\x05 \x03(\v2,.mgmt.v1alpha1.ColumnError.ColumnErrorReportR\ferrorReports\x1am\n" +
 	"\x11ColumnErrorReport\x12>\n" +
 	"\x04code\x18\x01 \x01(\x0e2*.mgmt.v1alpha1.ColumnError.ColumnErrorCodeR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\xe2\x05\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x96\x06\n" +
 	"\x0fColumnErrorCode\x12!\n" +
 	"\x1dCOLUMN_ERROR_CODE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%COLUMN_ERROR_CODE_NOT_FOUND_IN_SOURCE\x10\x01\x12*\n" +
@@ -14522,7 +14539,8 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	".COLUMN_ERROR_CODE_VFK_COLUMN_DATATYPE_MISMATCH\x10\n" +
 	"\x122\n" +
 	".COLUMN_ERROR_CODE_VFK_SOURCE_COLUMN_NOT_UNIQUE\x10\v\x12-\n" +
-	")COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED\x10\fJ\x04\b\x04\x10\x05R\x06errors\"\xcb\x03\n" +
+	")COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED\x10\f\x122\n" +
+	".COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN\x10\rJ\x04\b\x04\x10\x05R\x06errors\"\xfe\x03\n" +
 	"\rColumnWarning\x12\x16\n" +
 	"\x06schema\x18\x01 \x01(\tR\x06schema\x12\x14\n" +
 	"\x05table\x18\x02 \x01(\tR\x05table\x12\x16\n" +
@@ -14530,11 +14548,12 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\x0fwarning_reports\x18\x06 \x03(\v20.mgmt.v1alpha1.ColumnWarning.ColumnWarningReportR\x0ewarningReports\x1as\n" +
 	"\x13ColumnWarningReport\x12B\n" +
 	"\x04code\x18\x01 \x01(\x0e2..mgmt.v1alpha1.ColumnWarning.ColumnWarningCodeR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\x93\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xc6\x01\n" +
 	"\x11ColumnWarningCode\x12#\n" +
 	"\x1fCOLUMN_WARNING_CODE_UNSPECIFIED\x10\x00\x12+\n" +
 	"'COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE\x10\x01\x12,\n" +
-	"(COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING\x10\x02J\x04\b\x05\x10\x06R\bwarnings\"\xa0\x03\n" +
+	"(COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING\x10\x02\x121\n" +
+	"-COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH\x10\x03J\x04\b\x05\x10\x06R\bwarnings\"\xa0\x03\n" +
 	"\rDatabaseError\x12U\n" +
 	"\rerror_reports\x18\x02 \x03(\v20.mgmt.v1alpha1.DatabaseError.DatabaseErrorReportR\ferrorReports\x1as\n" +
 	"\x13DatabaseErrorReport\x12B\n" +
@@ -14612,7 +14631,7 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\x14PreflightJobResponse\x126\n" +
 	"\x06report\x18\x01 \x01(\v2\x1e.mgmt.v1alpha1.PreflightReportR\x06report\x129\n" +
 	"\n" +
-	"checked_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tcheckedAt\"\xa0\a\n" +
+	"checked_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tcheckedAt\"\xeb\a\n" +
 	"\x10PreflightFinding\x128\n" +
 	"\x04kind\x18\x01 \x01(\x0e2$.mgmt.v1alpha1.PreflightFinding.KindR\x04kind\x12;\n" +
 	"\x05level\x18\x02 \x01(\x0e2%.mgmt.v1alpha1.PreflightFinding.LevelR\x05level\x12(\n" +
@@ -14621,7 +14640,7 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\acolumns\x18\x05 \x03(\tR\acolumns\x12\x18\n" +
 	"\amissing\x18\x06 \x03(\tR\amissing\x12\x18\n" +
 	"\amessage\x18\a \x01(\tR\amessage\x12\x1b\n" +
-	"\x06remedy\x18\b \x01(\tH\x01R\x06remedy\x88\x01\x01\"\xee\x03\n" +
+	"\x06remedy\x18\b \x01(\tH\x01R\x06remedy\x88\x01\x01\"\xb9\x04\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11KIND_TABLE_EXISTS\x10\x01\x12\x11\n" +
@@ -14640,7 +14659,9 @@ const file_mgmt_v1alpha1_job_proto_rawDesc = "" +
 	"\x18KIND_RETRY_MAY_DUPLICATE\x10\x19\x12\x1d\n" +
 	"\x19KIND_DESTINATION_TRIGGERS\x10\x1a\x12$\n" +
 	" KIND_REFERENCE_CLEARED_BY_SUBSET\x10\x1b\x12!\n" +
-	"\x1dKIND_TRANSFORMER_DOES_NOT_FIT\x10\x1c\"\\\n" +
+	"\x1dKIND_TRANSFORMER_DOES_NOT_FIT\x10\x1c\x12%\n" +
+	"!KIND_COMPOSED_FROM_MISSING_COLUMN\x10\x1d\x12\"\n" +
+	"\x1eKIND_COMPOSED_FROM_PASSTHROUGH\x10\x1e\"\\\n" +
 	"\x05Level\x12\x15\n" +
 	"\x11LEVEL_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eLEVEL_BLOCKING\x10\x01\x12\x11\n" +

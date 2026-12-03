@@ -165,6 +165,7 @@ func (j *JobMappingsValidator) Validate(
 	j.ValidateRequiredForeignKeys(tableConstraints.ForeignKeyConstraints)
 	j.ValidateRequiredColumns(tableColumnMap)
 	j.ValidateTransformers(tableColumnMap, tableConstraints.ForeignKeyConstraints, virtualForeignKeys)
+	j.ValidateComposedColumns()
 	return &JobMappingsValidatorResponse{
 		DatabaseErrors: j.databaseErrors,
 		TableErrors:    j.tableErrors,

@@ -28,6 +28,7 @@ func toTablePlan(config *benthosbuilder.BenthosConfigResponse) *tableplan.TableP
 		ForeignKeys:      config.ForeignKeys,
 		GeneratedColumns: config.GeneratedColumns,
 		PublishedKeys:    config.PublishedKeys,
+		UniqueValueStores: config.UniqueValueStores,
 	}
 	if input.ExpectedTotalRows != nil {
 		plan.PageLimit = *input.ExpectedTotalRows

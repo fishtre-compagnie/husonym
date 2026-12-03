@@ -52,6 +52,11 @@ type TablePlan struct {
 	// source one, for those foreign keys to follow.
 	PublishedKeys []*PublishedKey `json:"publishedKeys,omitempty"`
 
+	// UniqueValueStores are the columns of the table composed from others (ComposeColumns)
+	// under the promise that no two rows share a value: each records there, as keyed hashes,
+	// the values it gave, so that a page does not give again what an earlier page gave.
+	UniqueValueStores []*PublishedKey `json:"uniqueValueStores,omitempty"`
+
 	// ForeignKeys are the foreign keys of the table to tables of the job, virtual ones
 	// included. The query already reads NULL for nullable keys to rows left out of the
 	// subset; the engine checks the mandatory ones when it writes.

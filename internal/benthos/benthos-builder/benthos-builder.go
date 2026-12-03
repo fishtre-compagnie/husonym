@@ -44,6 +44,8 @@ type BenthosConfigResponse struct {
 	GeneratedColumns []string
 	// PublishedKeys are the transformed columns other tables reference.
 	PublishedKeys []*tableplan.PublishedKey
+	// UniqueValueStores are the composed columns keeping their values distinct.
+	UniqueValueStores []*tableplan.PublishedKey
 	// PrimaryKeys identify a row of the table, which an update pass writes by.
 	PrimaryKeys []string
 }

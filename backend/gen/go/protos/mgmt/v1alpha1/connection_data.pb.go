@@ -3972,9 +3972,13 @@ type PreviewColumnTransformerRequest struct {
 	// The transformer to try on them.
 	Transformer *TransformerConfig `protobuf:"bytes,5,opt,name=transformer,proto3" json:"transformer,omitempty"`
 	// Number of rows to read (default 20, max 50).
-	Limit         uint32 `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Limit uint32 `protobuf:"varint,6,opt,name=limit,proto3" json:"limit,omitempty"`
+	// The transformers the mapping gives the other columns of the table, by column. A transformer
+	// composing the column from others (ComposeColumns) reads them once transformed: the preview
+	// runs the ones it reads. A column read that is not here is read as it is in the source.
+	RowTransformers map[string]*TransformerConfig `protobuf:"bytes,7,rep,name=row_transformers,json=rowTransformers,proto3" json:"row_transformers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PreviewColumnTransformerRequest) Reset() {
@@ -4049,6 +4053,13 @@ func (x *PreviewColumnTransformerRequest) GetLimit() uint32 {
 	return 0
 }
 
+func (x *PreviewColumnTransformerRequest) GetRowTransformers() map[string]*TransformerConfig {
+	if x != nil {
+		return x.RowTransformers
+	}
+	return nil
+}
+
 // One sampled value and what the transformer made of it.
 type ColumnTransformerPreview struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4057,7 +4068,10 @@ type ColumnTransformerPreview struct {
 	// What the transformer produced. Unset when it failed on this value.
 	Output *ColumnSampleValue `protobuf:"bytes,2,opt,name=output,proto3,oneof" json:"output,omitempty"`
 	// Why the transformer failed on this value, when it did.
-	Error         *string `protobuf:"bytes,3,opt,name=error,proto3,oneof" json:"error,omitempty"`
+	Error *string `protobuf:"bytes,3,opt,name=error,proto3,oneof" json:"error,omitempty"`
+	// For a transformer composing the column from others: the columns it read on this row, before
+	// and after their own transformer.
+	Reads         []*ColumnReadPreview `protobuf:"bytes,4,rep,name=reads,proto3" json:"reads,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4113,6 +4127,76 @@ func (x *ColumnTransformerPreview) GetError() string {
 	return ""
 }
 
+func (x *ColumnTransformerPreview) GetReads() []*ColumnReadPreview {
+	if x != nil {
+		return x.Reads
+	}
+	return nil
+}
+
+// A column a composed value read, on one row.
+type ColumnReadPreview struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Column string                 `protobuf:"bytes,1,opt,name=column,proto3" json:"column,omitempty"`
+	// The value in the source.
+	Input *ColumnSampleValue `protobuf:"bytes,2,opt,name=input,proto3" json:"input,omitempty"`
+	// The value the composed transformer read: what the column's own transformer made of it.
+	Output        *ColumnSampleValue `protobuf:"bytes,3,opt,name=output,proto3,oneof" json:"output,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ColumnReadPreview) Reset() {
+	*x = ColumnReadPreview{}
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ColumnReadPreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ColumnReadPreview) ProtoMessage() {}
+
+func (x *ColumnReadPreview) ProtoReflect() protoreflect.Message {
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ColumnReadPreview.ProtoReflect.Descriptor instead.
+func (*ColumnReadPreview) Descriptor() ([]byte, []int) {
+	return file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *ColumnReadPreview) GetColumn() string {
+	if x != nil {
+		return x.Column
+	}
+	return ""
+}
+
+func (x *ColumnReadPreview) GetInput() *ColumnSampleValue {
+	if x != nil {
+		return x.Input
+	}
+	return nil
+}
+
+func (x *ColumnReadPreview) GetOutput() *ColumnSampleValue {
+	if x != nil {
+		return x.Output
+	}
+	return nil
+}
+
 type PreviewColumnTransformerResponse struct {
 	state  protoimpl.MessageState      `protogen:"open.v1"`
 	Values []*ColumnTransformerPreview `protobuf:"bytes,1,rep,name=values,proto3" json:"values,omitempty"`
@@ -4128,7 +4212,7 @@ type PreviewColumnTransformerResponse struct {
 
 func (x *PreviewColumnTransformerResponse) Reset() {
 	*x = PreviewColumnTransformerResponse{}
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[59]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4140,7 +4224,7 @@ func (x *PreviewColumnTransformerResponse) String() string {
 func (*PreviewColumnTransformerResponse) ProtoMessage() {}
 
 func (x *PreviewColumnTransformerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[59]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4153,7 +4237,7 @@ func (x *PreviewColumnTransformerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewColumnTransformerResponse.ProtoReflect.Descriptor instead.
 func (*PreviewColumnTransformerResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP(), []int{59}
+	return file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *PreviewColumnTransformerResponse) GetValues() []*ColumnTransformerPreview {
@@ -4188,7 +4272,7 @@ type GetJavascriptDraftPromptResponse struct {
 
 func (x *GetJavascriptDraftPromptResponse) Reset() {
 	*x = GetJavascriptDraftPromptResponse{}
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[60]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4200,7 +4284,7 @@ func (x *GetJavascriptDraftPromptResponse) String() string {
 func (*GetJavascriptDraftPromptResponse) ProtoMessage() {}
 
 func (x *GetJavascriptDraftPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[60]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4213,7 +4297,7 @@ func (x *GetJavascriptDraftPromptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJavascriptDraftPromptResponse.ProtoReflect.Descriptor instead.
 func (*GetJavascriptDraftPromptResponse) Descriptor() ([]byte, []int) {
-	return file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP(), []int{60}
+	return file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetJavascriptDraftPromptResponse) GetPrompt() string {
@@ -4234,7 +4318,7 @@ type GetAllSchemasAndTablesResponse_Schema struct {
 
 func (x *GetAllSchemasAndTablesResponse_Schema) Reset() {
 	*x = GetAllSchemasAndTablesResponse_Schema{}
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[67]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4246,7 +4330,7 @@ func (x *GetAllSchemasAndTablesResponse_Schema) String() string {
 func (*GetAllSchemasAndTablesResponse_Schema) ProtoMessage() {}
 
 func (x *GetAllSchemasAndTablesResponse_Schema) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[67]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4282,7 +4366,7 @@ type GetAllSchemasAndTablesResponse_Table struct {
 
 func (x *GetAllSchemasAndTablesResponse_Table) Reset() {
 	*x = GetAllSchemasAndTablesResponse_Table{}
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[68]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4294,7 +4378,7 @@ func (x *GetAllSchemasAndTablesResponse_Table) String() string {
 func (*GetAllSchemasAndTablesResponse_Table) ProtoMessage() {}
 
 func (x *GetAllSchemasAndTablesResponse_Table) ProtoReflect() protoreflect.Message {
-	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[68]
+	mi := &file_mgmt_v1alpha1_connection_data_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4598,20 +4682,30 @@ const file_mgmt_v1alpha1_connection_data_proto_rawDesc = "" +
 	"\x05table\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05table\x12\x1f\n" +
 	"\x06column\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06column\x126\n" +
 	"\x04mode\x18\x05 \x01(\x0e2\".mgmt.v1alpha1.JavascriptDraftModeR\x04mode\x12<\n" +
-	"\x06engine\x18\x06 \x01(\x0e2$.mgmt.v1alpha1.JavascriptDraftEngineR\x06engine\"\x93\x02\n" +
+	"\x06engine\x18\x06 \x01(\x0e2$.mgmt.v1alpha1.JavascriptDraftEngineR\x06engine\"\xe9\x03\n" +
 	"\x1fPreviewColumnTransformerRequest\x12-\n" +
 	"\rconnection_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\fconnectionId\x12\x1f\n" +
 	"\x06schema\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06schema\x12\x1d\n" +
 	"\x05table\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05table\x12\x1f\n" +
 	"\x06column\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06column\x12J\n" +
 	"\vtransformer\x18\x05 \x01(\v2 .mgmt.v1alpha1.TransformerConfigB\x06\xbaH\x03\xc8\x01\x01R\vtransformer\x12\x14\n" +
-	"\x05limit\x18\x06 \x01(\rR\x05limit\"\xc1\x01\n" +
+	"\x05limit\x18\x06 \x01(\rR\x05limit\x12n\n" +
+	"\x10row_transformers\x18\a \x03(\v2C.mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntryR\x0frowTransformers\x1ad\n" +
+	"\x14RowTransformersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x126\n" +
+	"\x05value\x18\x02 \x01(\v2 .mgmt.v1alpha1.TransformerConfigR\x05value:\x028\x01\"\xf9\x01\n" +
 	"\x18ColumnTransformerPreview\x126\n" +
 	"\x05input\x18\x01 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueR\x05input\x12=\n" +
 	"\x06output\x18\x02 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueH\x00R\x06output\x88\x01\x01\x12\x19\n" +
-	"\x05error\x18\x03 \x01(\tH\x01R\x05error\x88\x01\x01B\t\n" +
+	"\x05error\x18\x03 \x01(\tH\x01R\x05error\x88\x01\x01\x126\n" +
+	"\x05reads\x18\x04 \x03(\v2 .mgmt.v1alpha1.ColumnReadPreviewR\x05readsB\t\n" +
 	"\a_outputB\b\n" +
-	"\x06_error\"\xb7\x01\n" +
+	"\x06_error\"\xad\x01\n" +
+	"\x11ColumnReadPreview\x12\x16\n" +
+	"\x06column\x18\x01 \x01(\tR\x06column\x126\n" +
+	"\x05input\x18\x02 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueR\x05input\x12=\n" +
+	"\x06output\x18\x03 \x01(\v2 .mgmt.v1alpha1.ColumnSampleValueH\x00R\x06output\x88\x01\x01B\t\n" +
+	"\a_output\"\xb7\x01\n" +
 	" PreviewColumnTransformerResponse\x12?\n" +
 	"\x06values\x18\x01 \x03(\v2'.mgmt.v1alpha1.ColumnTransformerPreviewR\x06values\x12'\n" +
 	"\x0fdistinct_inputs\x18\x02 \x01(\rR\x0edistinctInputs\x12)\n" +
@@ -4685,7 +4779,7 @@ func file_mgmt_v1alpha1_connection_data_proto_rawDescGZIP() []byte {
 }
 
 var file_mgmt_v1alpha1_connection_data_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_mgmt_v1alpha1_connection_data_proto_msgTypes = make([]protoimpl.MessageInfo, 69)
+var file_mgmt_v1alpha1_connection_data_proto_msgTypes = make([]protoimpl.MessageInfo, 71)
 var file_mgmt_v1alpha1_connection_data_proto_goTypes = []any{
 	(PiiConfidence)(0),                            // 0: mgmt.v1alpha1.PiiConfidence
 	(PiiDetectionMethod)(0),                       // 1: mgmt.v1alpha1.PiiDetectionMethod
@@ -4751,20 +4845,22 @@ var file_mgmt_v1alpha1_connection_data_proto_goTypes = []any{
 	(*GetJavascriptDraftPromptRequest)(nil),       // 61: mgmt.v1alpha1.GetJavascriptDraftPromptRequest
 	(*PreviewColumnTransformerRequest)(nil),       // 62: mgmt.v1alpha1.PreviewColumnTransformerRequest
 	(*ColumnTransformerPreview)(nil),              // 63: mgmt.v1alpha1.ColumnTransformerPreview
-	(*PreviewColumnTransformerResponse)(nil),      // 64: mgmt.v1alpha1.PreviewColumnTransformerResponse
-	(*GetJavascriptDraftPromptResponse)(nil),      // 65: mgmt.v1alpha1.GetJavascriptDraftPromptResponse
-	nil,                                           // 66: mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry
-	nil,                                           // 67: mgmt.v1alpha1.GetConnectionInitStatementsResponse.TableTruncateStatementsEntry
-	nil,                                           // 68: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry
-	nil,                                           // 69: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry
-	nil,                                           // 70: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry
-	nil,                                           // 71: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry
-	(*GetAllSchemasAndTablesResponse_Schema)(nil), // 72: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Schema
-	(*GetAllSchemasAndTablesResponse_Table)(nil),  // 73: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Table
-	(TransformerSource)(0),                        // 74: mgmt.v1alpha1.TransformerSource
-	(*structpb.Struct)(nil),                       // 75: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),                 // 76: google.protobuf.Timestamp
-	(*TransformerConfig)(nil),                     // 77: mgmt.v1alpha1.TransformerConfig
+	(*ColumnReadPreview)(nil),                     // 64: mgmt.v1alpha1.ColumnReadPreview
+	(*PreviewColumnTransformerResponse)(nil),      // 65: mgmt.v1alpha1.PreviewColumnTransformerResponse
+	(*GetJavascriptDraftPromptResponse)(nil),      // 66: mgmt.v1alpha1.GetJavascriptDraftPromptResponse
+	nil,                                           // 67: mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry
+	nil,                                           // 68: mgmt.v1alpha1.GetConnectionInitStatementsResponse.TableTruncateStatementsEntry
+	nil,                                           // 69: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry
+	nil,                                           // 70: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry
+	nil,                                           // 71: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry
+	nil,                                           // 72: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry
+	(*GetAllSchemasAndTablesResponse_Schema)(nil), // 73: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Schema
+	(*GetAllSchemasAndTablesResponse_Table)(nil),  // 74: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Table
+	nil,                           // 75: mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntry
+	(TransformerSource)(0),        // 76: mgmt.v1alpha1.TransformerSource
+	(*structpb.Struct)(nil),       // 77: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil), // 78: google.protobuf.Timestamp
+	(*TransformerConfig)(nil),     // 79: mgmt.v1alpha1.TransformerConfig
 }
 var file_mgmt_v1alpha1_connection_data_proto_depIdxs = []int32{
 	5,  // 0: mgmt.v1alpha1.ConnectionStreamConfig.pg_config:type_name -> mgmt.v1alpha1.PostgresStreamConfig
@@ -4780,34 +4876,34 @@ var file_mgmt_v1alpha1_connection_data_proto_depIdxs = []int32{
 	19, // 10: mgmt.v1alpha1.ConnectionSchemaConfig.gcp_cloudstorage_config:type_name -> mgmt.v1alpha1.GcpCloudStorageSchemaConfig
 	18, // 11: mgmt.v1alpha1.ConnectionSchemaConfig.dynamodb_config:type_name -> mgmt.v1alpha1.DynamoDBSchemaConfig
 	15, // 12: mgmt.v1alpha1.ConnectionSchemaConfig.mssql_config:type_name -> mgmt.v1alpha1.MssqlSchemaConfig
-	74, // 13: mgmt.v1alpha1.DatabaseColumn.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
+	76, // 13: mgmt.v1alpha1.DatabaseColumn.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
 	0,  // 14: mgmt.v1alpha1.DatabaseColumn.pii_confidence:type_name -> mgmt.v1alpha1.PiiConfidence
 	1,  // 15: mgmt.v1alpha1.DatabaseColumn.pii_detection_method:type_name -> mgmt.v1alpha1.PiiDetectionMethod
 	20, // 16: mgmt.v1alpha1.GetConnectionSchemaRequest.schema_config:type_name -> mgmt.v1alpha1.ConnectionSchemaConfig
 	21, // 17: mgmt.v1alpha1.GetConnectionSchemaResponse.schemas:type_name -> mgmt.v1alpha1.DatabaseColumn
 	20, // 18: mgmt.v1alpha1.GetConnectionSchemaMapRequest.schema_config:type_name -> mgmt.v1alpha1.ConnectionSchemaConfig
-	66, // 19: mgmt.v1alpha1.GetConnectionSchemaMapResponse.schema_map:type_name -> mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry
+	67, // 19: mgmt.v1alpha1.GetConnectionSchemaMapResponse.schema_map:type_name -> mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry
 	24, // 20: mgmt.v1alpha1.GetConnectionSchemaMapsRequest.requests:type_name -> mgmt.v1alpha1.GetConnectionSchemaMapRequest
 	25, // 21: mgmt.v1alpha1.GetConnectionSchemaMapsResponse.responses:type_name -> mgmt.v1alpha1.GetConnectionSchemaMapResponse
 	28, // 22: mgmt.v1alpha1.ForeignConstraint.foreign_key:type_name -> mgmt.v1alpha1.ForeignKey
 	29, // 23: mgmt.v1alpha1.ForeignConstraintTables.constraints:type_name -> mgmt.v1alpha1.ForeignConstraint
 	31, // 24: mgmt.v1alpha1.GetConnectionInitStatementsRequest.options:type_name -> mgmt.v1alpha1.InitStatementOptions
-	67, // 25: mgmt.v1alpha1.GetConnectionInitStatementsResponse.table_truncate_statements:type_name -> mgmt.v1alpha1.GetConnectionInitStatementsResponse.TableTruncateStatementsEntry
+	68, // 25: mgmt.v1alpha1.GetConnectionInitStatementsResponse.table_truncate_statements:type_name -> mgmt.v1alpha1.GetConnectionInitStatementsResponse.TableTruncateStatementsEntry
 	33, // 26: mgmt.v1alpha1.GetConnectionInitStatementsResponse.schema_init_statements:type_name -> mgmt.v1alpha1.SchemaInitStatements
 	38, // 27: mgmt.v1alpha1.GetAiGeneratedDataRequest.table:type_name -> mgmt.v1alpha1.DatabaseTable
-	75, // 28: mgmt.v1alpha1.GetAiGeneratedDataResponse.records:type_name -> google.protobuf.Struct
+	77, // 28: mgmt.v1alpha1.GetAiGeneratedDataResponse.records:type_name -> google.protobuf.Struct
 	36, // 29: mgmt.v1alpha1.UniqueConstraints.constraints:type_name -> mgmt.v1alpha1.UniqueConstraint
 	43, // 30: mgmt.v1alpha1.UniqueIndexes.indexes:type_name -> mgmt.v1alpha1.UniqueIndex
-	68, // 31: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.foreign_key_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry
-	69, // 32: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.primary_key_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry
-	70, // 33: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.unique_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry
-	71, // 34: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.unique_indexes:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry
-	72, // 35: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.schemas:type_name -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Schema
-	73, // 36: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.tables:type_name -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Table
-	74, // 37: mgmt.v1alpha1.ColumnPiiDetection.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
+	69, // 31: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.foreign_key_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry
+	70, // 32: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.primary_key_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry
+	71, // 33: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.unique_constraints:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry
+	72, // 34: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.unique_indexes:type_name -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry
+	73, // 35: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.schemas:type_name -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Schema
+	74, // 36: mgmt.v1alpha1.GetAllSchemasAndTablesResponse.tables:type_name -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse.Table
+	76, // 37: mgmt.v1alpha1.ColumnPiiDetection.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
 	0,  // 38: mgmt.v1alpha1.ColumnPiiDetection.pii_confidence:type_name -> mgmt.v1alpha1.PiiConfidence
 	1,  // 39: mgmt.v1alpha1.ColumnPiiDetection.pii_detection_method:type_name -> mgmt.v1alpha1.PiiDetectionMethod
-	74, // 40: mgmt.v1alpha1.ColumnPiiVerdict.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
+	76, // 40: mgmt.v1alpha1.ColumnPiiVerdict.suggested_transformer_source:type_name -> mgmt.v1alpha1.TransformerSource
 	0,  // 41: mgmt.v1alpha1.ColumnPiiVerdict.pii_confidence:type_name -> mgmt.v1alpha1.PiiConfidence
 	1,  // 42: mgmt.v1alpha1.ColumnPiiVerdict.pii_detection_method:type_name -> mgmt.v1alpha1.PiiDetectionMethod
 	50, // 43: mgmt.v1alpha1.DetectPiiInConnectionDataResponse.detections:type_name -> mgmt.v1alpha1.ColumnPiiDetection
@@ -4815,55 +4911,60 @@ var file_mgmt_v1alpha1_connection_data_proto_depIdxs = []int32{
 	54, // 45: mgmt.v1alpha1.PiiScanResult.columns:type_name -> mgmt.v1alpha1.PiiScannedColumn
 	50, // 46: mgmt.v1alpha1.PiiScanResult.detections:type_name -> mgmt.v1alpha1.ColumnPiiDetection
 	51, // 47: mgmt.v1alpha1.PiiScanResult.verdicts:type_name -> mgmt.v1alpha1.ColumnPiiVerdict
-	76, // 48: mgmt.v1alpha1.PiiScanResult.scanned_at:type_name -> google.protobuf.Timestamp
+	78, // 48: mgmt.v1alpha1.PiiScanResult.scanned_at:type_name -> google.protobuf.Timestamp
 	2,  // 49: mgmt.v1alpha1.PiiScanResult.status:type_name -> mgmt.v1alpha1.PiiScanStatus
 	53, // 50: mgmt.v1alpha1.GetPiiScanResultsRequest.tables:type_name -> mgmt.v1alpha1.PiiScanTable
 	55, // 51: mgmt.v1alpha1.GetPiiScanResultsResponse.results:type_name -> mgmt.v1alpha1.PiiScanResult
 	59, // 52: mgmt.v1alpha1.GetColumnSampleValuesResponse.values:type_name -> mgmt.v1alpha1.ColumnSampleValue
 	3,  // 53: mgmt.v1alpha1.GetJavascriptDraftPromptRequest.mode:type_name -> mgmt.v1alpha1.JavascriptDraftMode
 	4,  // 54: mgmt.v1alpha1.GetJavascriptDraftPromptRequest.engine:type_name -> mgmt.v1alpha1.JavascriptDraftEngine
-	77, // 55: mgmt.v1alpha1.PreviewColumnTransformerRequest.transformer:type_name -> mgmt.v1alpha1.TransformerConfig
-	59, // 56: mgmt.v1alpha1.ColumnTransformerPreview.input:type_name -> mgmt.v1alpha1.ColumnSampleValue
-	59, // 57: mgmt.v1alpha1.ColumnTransformerPreview.output:type_name -> mgmt.v1alpha1.ColumnSampleValue
-	63, // 58: mgmt.v1alpha1.PreviewColumnTransformerResponse.values:type_name -> mgmt.v1alpha1.ColumnTransformerPreview
-	23, // 59: mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry.value:type_name -> mgmt.v1alpha1.GetConnectionSchemaResponse
-	30, // 60: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry.value:type_name -> mgmt.v1alpha1.ForeignConstraintTables
-	35, // 61: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry.value:type_name -> mgmt.v1alpha1.PrimaryConstraint
-	41, // 62: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry.value:type_name -> mgmt.v1alpha1.UniqueConstraints
-	42, // 63: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry.value:type_name -> mgmt.v1alpha1.UniqueIndexes
-	11, // 64: mgmt.v1alpha1.ConnectionDataService.GetConnectionDataStream:input_type -> mgmt.v1alpha1.GetConnectionDataStreamRequest
-	22, // 65: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchema:input_type -> mgmt.v1alpha1.GetConnectionSchemaRequest
-	24, // 66: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMap:input_type -> mgmt.v1alpha1.GetConnectionSchemaMapRequest
-	26, // 67: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMaps:input_type -> mgmt.v1alpha1.GetConnectionSchemaMapsRequest
-	40, // 68: mgmt.v1alpha1.ConnectionDataService.GetConnectionTableConstraints:input_type -> mgmt.v1alpha1.GetConnectionTableConstraintsRequest
-	32, // 69: mgmt.v1alpha1.ConnectionDataService.GetConnectionInitStatements:input_type -> mgmt.v1alpha1.GetConnectionInitStatementsRequest
-	37, // 70: mgmt.v1alpha1.ConnectionDataService.GetAiGeneratedData:input_type -> mgmt.v1alpha1.GetAiGeneratedDataRequest
-	45, // 71: mgmt.v1alpha1.ConnectionDataService.GetTableRowCount:input_type -> mgmt.v1alpha1.GetTableRowCountRequest
-	47, // 72: mgmt.v1alpha1.ConnectionDataService.GetAllSchemasAndTables:input_type -> mgmt.v1alpha1.GetAllSchemasAndTablesRequest
-	49, // 73: mgmt.v1alpha1.ConnectionDataService.DetectPiiInConnectionData:input_type -> mgmt.v1alpha1.DetectPiiInConnectionDataRequest
-	56, // 74: mgmt.v1alpha1.ConnectionDataService.GetPiiScanResults:input_type -> mgmt.v1alpha1.GetPiiScanResultsRequest
-	58, // 75: mgmt.v1alpha1.ConnectionDataService.GetColumnSampleValues:input_type -> mgmt.v1alpha1.GetColumnSampleValuesRequest
-	61, // 76: mgmt.v1alpha1.ConnectionDataService.GetJavascriptDraftPrompt:input_type -> mgmt.v1alpha1.GetJavascriptDraftPromptRequest
-	62, // 77: mgmt.v1alpha1.ConnectionDataService.PreviewColumnTransformer:input_type -> mgmt.v1alpha1.PreviewColumnTransformerRequest
-	12, // 78: mgmt.v1alpha1.ConnectionDataService.GetConnectionDataStream:output_type -> mgmt.v1alpha1.GetConnectionDataStreamResponse
-	23, // 79: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchema:output_type -> mgmt.v1alpha1.GetConnectionSchemaResponse
-	25, // 80: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMap:output_type -> mgmt.v1alpha1.GetConnectionSchemaMapResponse
-	27, // 81: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMaps:output_type -> mgmt.v1alpha1.GetConnectionSchemaMapsResponse
-	44, // 82: mgmt.v1alpha1.ConnectionDataService.GetConnectionTableConstraints:output_type -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse
-	34, // 83: mgmt.v1alpha1.ConnectionDataService.GetConnectionInitStatements:output_type -> mgmt.v1alpha1.GetConnectionInitStatementsResponse
-	39, // 84: mgmt.v1alpha1.ConnectionDataService.GetAiGeneratedData:output_type -> mgmt.v1alpha1.GetAiGeneratedDataResponse
-	46, // 85: mgmt.v1alpha1.ConnectionDataService.GetTableRowCount:output_type -> mgmt.v1alpha1.GetTableRowCountResponse
-	48, // 86: mgmt.v1alpha1.ConnectionDataService.GetAllSchemasAndTables:output_type -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse
-	52, // 87: mgmt.v1alpha1.ConnectionDataService.DetectPiiInConnectionData:output_type -> mgmt.v1alpha1.DetectPiiInConnectionDataResponse
-	57, // 88: mgmt.v1alpha1.ConnectionDataService.GetPiiScanResults:output_type -> mgmt.v1alpha1.GetPiiScanResultsResponse
-	60, // 89: mgmt.v1alpha1.ConnectionDataService.GetColumnSampleValues:output_type -> mgmt.v1alpha1.GetColumnSampleValuesResponse
-	65, // 90: mgmt.v1alpha1.ConnectionDataService.GetJavascriptDraftPrompt:output_type -> mgmt.v1alpha1.GetJavascriptDraftPromptResponse
-	64, // 91: mgmt.v1alpha1.ConnectionDataService.PreviewColumnTransformer:output_type -> mgmt.v1alpha1.PreviewColumnTransformerResponse
-	78, // [78:92] is the sub-list for method output_type
-	64, // [64:78] is the sub-list for method input_type
-	64, // [64:64] is the sub-list for extension type_name
-	64, // [64:64] is the sub-list for extension extendee
-	0,  // [0:64] is the sub-list for field type_name
+	79, // 55: mgmt.v1alpha1.PreviewColumnTransformerRequest.transformer:type_name -> mgmt.v1alpha1.TransformerConfig
+	75, // 56: mgmt.v1alpha1.PreviewColumnTransformerRequest.row_transformers:type_name -> mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntry
+	59, // 57: mgmt.v1alpha1.ColumnTransformerPreview.input:type_name -> mgmt.v1alpha1.ColumnSampleValue
+	59, // 58: mgmt.v1alpha1.ColumnTransformerPreview.output:type_name -> mgmt.v1alpha1.ColumnSampleValue
+	64, // 59: mgmt.v1alpha1.ColumnTransformerPreview.reads:type_name -> mgmt.v1alpha1.ColumnReadPreview
+	59, // 60: mgmt.v1alpha1.ColumnReadPreview.input:type_name -> mgmt.v1alpha1.ColumnSampleValue
+	59, // 61: mgmt.v1alpha1.ColumnReadPreview.output:type_name -> mgmt.v1alpha1.ColumnSampleValue
+	63, // 62: mgmt.v1alpha1.PreviewColumnTransformerResponse.values:type_name -> mgmt.v1alpha1.ColumnTransformerPreview
+	23, // 63: mgmt.v1alpha1.GetConnectionSchemaMapResponse.SchemaMapEntry.value:type_name -> mgmt.v1alpha1.GetConnectionSchemaResponse
+	30, // 64: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.ForeignKeyConstraintsEntry.value:type_name -> mgmt.v1alpha1.ForeignConstraintTables
+	35, // 65: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.PrimaryKeyConstraintsEntry.value:type_name -> mgmt.v1alpha1.PrimaryConstraint
+	41, // 66: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueConstraintsEntry.value:type_name -> mgmt.v1alpha1.UniqueConstraints
+	42, // 67: mgmt.v1alpha1.GetConnectionTableConstraintsResponse.UniqueIndexesEntry.value:type_name -> mgmt.v1alpha1.UniqueIndexes
+	79, // 68: mgmt.v1alpha1.PreviewColumnTransformerRequest.RowTransformersEntry.value:type_name -> mgmt.v1alpha1.TransformerConfig
+	11, // 69: mgmt.v1alpha1.ConnectionDataService.GetConnectionDataStream:input_type -> mgmt.v1alpha1.GetConnectionDataStreamRequest
+	22, // 70: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchema:input_type -> mgmt.v1alpha1.GetConnectionSchemaRequest
+	24, // 71: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMap:input_type -> mgmt.v1alpha1.GetConnectionSchemaMapRequest
+	26, // 72: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMaps:input_type -> mgmt.v1alpha1.GetConnectionSchemaMapsRequest
+	40, // 73: mgmt.v1alpha1.ConnectionDataService.GetConnectionTableConstraints:input_type -> mgmt.v1alpha1.GetConnectionTableConstraintsRequest
+	32, // 74: mgmt.v1alpha1.ConnectionDataService.GetConnectionInitStatements:input_type -> mgmt.v1alpha1.GetConnectionInitStatementsRequest
+	37, // 75: mgmt.v1alpha1.ConnectionDataService.GetAiGeneratedData:input_type -> mgmt.v1alpha1.GetAiGeneratedDataRequest
+	45, // 76: mgmt.v1alpha1.ConnectionDataService.GetTableRowCount:input_type -> mgmt.v1alpha1.GetTableRowCountRequest
+	47, // 77: mgmt.v1alpha1.ConnectionDataService.GetAllSchemasAndTables:input_type -> mgmt.v1alpha1.GetAllSchemasAndTablesRequest
+	49, // 78: mgmt.v1alpha1.ConnectionDataService.DetectPiiInConnectionData:input_type -> mgmt.v1alpha1.DetectPiiInConnectionDataRequest
+	56, // 79: mgmt.v1alpha1.ConnectionDataService.GetPiiScanResults:input_type -> mgmt.v1alpha1.GetPiiScanResultsRequest
+	58, // 80: mgmt.v1alpha1.ConnectionDataService.GetColumnSampleValues:input_type -> mgmt.v1alpha1.GetColumnSampleValuesRequest
+	61, // 81: mgmt.v1alpha1.ConnectionDataService.GetJavascriptDraftPrompt:input_type -> mgmt.v1alpha1.GetJavascriptDraftPromptRequest
+	62, // 82: mgmt.v1alpha1.ConnectionDataService.PreviewColumnTransformer:input_type -> mgmt.v1alpha1.PreviewColumnTransformerRequest
+	12, // 83: mgmt.v1alpha1.ConnectionDataService.GetConnectionDataStream:output_type -> mgmt.v1alpha1.GetConnectionDataStreamResponse
+	23, // 84: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchema:output_type -> mgmt.v1alpha1.GetConnectionSchemaResponse
+	25, // 85: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMap:output_type -> mgmt.v1alpha1.GetConnectionSchemaMapResponse
+	27, // 86: mgmt.v1alpha1.ConnectionDataService.GetConnectionSchemaMaps:output_type -> mgmt.v1alpha1.GetConnectionSchemaMapsResponse
+	44, // 87: mgmt.v1alpha1.ConnectionDataService.GetConnectionTableConstraints:output_type -> mgmt.v1alpha1.GetConnectionTableConstraintsResponse
+	34, // 88: mgmt.v1alpha1.ConnectionDataService.GetConnectionInitStatements:output_type -> mgmt.v1alpha1.GetConnectionInitStatementsResponse
+	39, // 89: mgmt.v1alpha1.ConnectionDataService.GetAiGeneratedData:output_type -> mgmt.v1alpha1.GetAiGeneratedDataResponse
+	46, // 90: mgmt.v1alpha1.ConnectionDataService.GetTableRowCount:output_type -> mgmt.v1alpha1.GetTableRowCountResponse
+	48, // 91: mgmt.v1alpha1.ConnectionDataService.GetAllSchemasAndTables:output_type -> mgmt.v1alpha1.GetAllSchemasAndTablesResponse
+	52, // 92: mgmt.v1alpha1.ConnectionDataService.DetectPiiInConnectionData:output_type -> mgmt.v1alpha1.DetectPiiInConnectionDataResponse
+	57, // 93: mgmt.v1alpha1.ConnectionDataService.GetPiiScanResults:output_type -> mgmt.v1alpha1.GetPiiScanResultsResponse
+	60, // 94: mgmt.v1alpha1.ConnectionDataService.GetColumnSampleValues:output_type -> mgmt.v1alpha1.GetColumnSampleValuesResponse
+	66, // 95: mgmt.v1alpha1.ConnectionDataService.GetJavascriptDraftPrompt:output_type -> mgmt.v1alpha1.GetJavascriptDraftPromptResponse
+	65, // 96: mgmt.v1alpha1.ConnectionDataService.PreviewColumnTransformer:output_type -> mgmt.v1alpha1.PreviewColumnTransformerResponse
+	83, // [83:97] is the sub-list for method output_type
+	69, // [69:83] is the sub-list for method input_type
+	69, // [69:69] is the sub-list for extension type_name
+	69, // [69:69] is the sub-list for extension extendee
+	0,  // [0:69] is the sub-list for field type_name
 }
 
 func init() { file_mgmt_v1alpha1_connection_data_proto_init() }
@@ -4909,13 +5010,14 @@ func file_mgmt_v1alpha1_connection_data_proto_init() {
 	file_mgmt_v1alpha1_connection_data_proto_msgTypes[32].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_connection_data_proto_msgTypes[40].OneofWrappers = []any{}
 	file_mgmt_v1alpha1_connection_data_proto_msgTypes[58].OneofWrappers = []any{}
+	file_mgmt_v1alpha1_connection_data_proto_msgTypes[59].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mgmt_v1alpha1_connection_data_proto_rawDesc), len(file_mgmt_v1alpha1_connection_data_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   69,
+			NumMessages:   71,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

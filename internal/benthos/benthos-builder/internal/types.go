@@ -154,6 +154,8 @@ type BenthosSourceConfig struct {
 	GeneratedColumns []string
 	// PublishedKeys are the transformed columns other tables reference.
 	PublishedKeys []*tableplan.PublishedKey
+	// UniqueValueStores are the composed columns keeping their values distinct.
+	UniqueValueStores []*tableplan.PublishedKey
 }
 
 // BenthosDestinationConfig represents a Benthos destination configuration

@@ -74,6 +74,12 @@ func sourceFindings(
 		}
 		findings = append(findings, misfits...)
 
+		composed, err := composedFindings(ctx, transformers, table, colTransformerMap[table])
+		if err != nil {
+			return nil, err
+		}
+		findings = append(findings, composed...)
+
 		constant, err := constantColumns(ctx, transformers, colTransformerMap[table])
 		if err != nil {
 			return nil, err
@@ -465,4 +471,39 @@ func (c *transformerConfigs) of(
 	}
 	c.resolved[userDefined.GetId()] = resolved.GetConfig()
 	return resolved.GetConfig(), nil
+}
+
+// composedFindings reports the columns of a table composed from columns its mapping lacks, which
+// stops the run, and from columns copied as they are, whose source values end up in the
+// composed one: a warning, as the validation of the mapping gives it.
+func composedFindings(
+	ctx context.Context,
+	configs *transformerConfigs,
+	table string,
+	transformers map[string]*mgmtv1alpha1.JobMappingTransformer,
+) ([]*preflight.Finding, error) {
+	resolved := make(map[string]*mgmtv1alpha1.TransformerConfig, len(transformers))
+	for column, transformer := range transformers {
+		config, err := configs.of(ctx, transformer)
+		if err != nil {
+			return nil, err
+		}
+		resolved[column] = config
+	}
+	var findings []*preflight.Finding
+	for _, read := range job_util.ComposedReads(resolved) {
+		finding := &preflight.Finding{
+			Kind:    mgmtv1alpha1.PreflightFinding_KIND_COMPOSED_FROM_PASSTHROUGH,
+			Level:   preflight.Warning,
+			Table:   table,
+			Columns: []string{read.Column, read.Read},
+			Message: read.Message(table),
+		}
+		if read.Missing {
+			finding.Kind = mgmtv1alpha1.PreflightFinding_KIND_COMPOSED_FROM_MISSING_COLUMN
+			finding.Level = preflight.Blocking
+		}
+		findings = append(findings, finding)
+	}
+	return findings, nil
 }

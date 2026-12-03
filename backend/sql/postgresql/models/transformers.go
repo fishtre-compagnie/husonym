@@ -60,6 +60,8 @@ type TransformerConfig struct {
 	TransformUuid              *TransformUuidConfig             `json:"transformUuid,omitempty"`
 	TransformScrambleIdentity  *TransformScrambleIdentityConfig `json:"transformScrambleIdentity,omitempty"`
 	TransformPiiText           string                           `json:"transformPiiText,omitempty"`
+	// ComposeColumns is the config as protobuf JSON: its parts are a oneof.
+	ComposeColumns string `json:"composeColumns,omitempty"`
 }
 
 type TransformScrambleIdentityConfig struct{}
@@ -412,6 +414,12 @@ func (t *TransformerConfig) FromTransformerConfigDto(tr *mgmtv1alpha1.Transforme
 			return fmt.Errorf("unable to marshal transform pii text config: %w", err)
 		}
 		t.TransformPiiText = string(bits)
+	case *mgmtv1alpha1.TransformerConfig_ComposeColumnsConfig:
+		bits, err := json.Marshal(tr.GetComposeColumnsConfig())
+		if err != nil {
+			return fmt.Errorf("unable to marshal compose columns config: %w", err)
+		}
+		t.ComposeColumns = string(bits)
 	default:
 		t = &TransformerConfig{}
 	}
@@ -797,6 +805,14 @@ func (t *TransformerConfig) ToTransformerConfigDto() (*mgmtv1alpha1.TransformerC
 			Config: &mgmtv1alpha1.TransformerConfig_TransformPiiTextConfig{
 				TransformPiiTextConfig: v,
 			},
+		}, nil
+	case t.ComposeColumns != "":
+		v := &mgmtv1alpha1.ComposeColumns{}
+		if err := json.Unmarshal([]byte(t.ComposeColumns), v); err != nil {
+			return nil, fmt.Errorf("unable to unmarshal compose columns config: %w", err)
+		}
+		return &mgmtv1alpha1.TransformerConfig{
+			Config: &mgmtv1alpha1.TransformerConfig_ComposeColumnsConfig{ComposeColumnsConfig: v},
 		}, nil
 	default:
 		return &mgmtv1alpha1.TransformerConfig{}, nil

@@ -426,6 +426,7 @@ enum TransformerSource {
   TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS = 49;
   TRANSFORMER_SOURCE_TRANSFORM_UUID = 50;
   TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY = 51;
+  TRANSFORMER_SOURCE_COMPOSE_COLUMNS = 52;
 }
 
 enum TransformerDataType {
@@ -524,7 +525,57 @@ message TransformerConfig {
     TransformUuid transform_uuid_config = 47;
     // Scrambles an integer while keeping it unique.
     TransformScrambleIdentity transform_scramble_identity_config = 48;
+    // Builds a value from other columns of the same row, once they are transformed.
+    ComposeColumns compose_columns_config = 49;
   }
+}
+
+// Builds the value of a column from other columns of the same row and fixed text, such as
+// {first_name}.{last_name}@example.com. The columns are read once their own transformers ran:
+// the value is made of what they are written as, never of what the source holds, unless a
+// column read is left as it is (passthrough).
+message ComposeColumns {
+  // The parts of the value, in order.
+  repeated ComposePart parts = 1 [(buf.validate.field).repeated.min_items = 1];
+  // Writes the parts read from columns in lowercase.
+  bool lowercase = 2;
+  // Removes the accents of the parts read from columns: Hélène becomes Helene.
+  bool strip_accents = 3;
+  // Keeps only letters, digits, dots and hyphens in the parts read from columns. The fixed
+  // text is kept as it is.
+  bool strip_special_characters = 4;
+  // Gives a row whose value another row already has a suffix of its own, drawn from the key of
+  // the row and never from what it holds, so that no two rows of the table share a value.
+  bool unique = 5;
+  // What the value of a row is when a column it reads is NULL or empty.
+  ComposeOnEmpty on_empty = 6;
+}
+
+// One part of a composed value: a column of the row, or fixed text.
+message ComposePart {
+  oneof part {
+    option (buf.validate.oneof).required = true;
+    // A column of the same table, read once transformed.
+    string column = 1 [(buf.validate.field).string.min_len = 1];
+    // Text written as it is.
+    string text = 2;
+  }
+}
+
+// What a composed value is when a column it reads is NULL or empty.
+enum ComposeOnEmpty {
+  // Unspecified: the part is left out, as COMPOSE_ON_EMPTY_SKIP_PART.
+  COMPOSE_ON_EMPTY_UNSPECIFIED = 0;
+  // The part is left out, with the fixed text that comes right before it: {a}.{b}@x with an
+  // empty b gives a@x.
+  COMPOSE_ON_EMPTY_SKIP_PART = 1;
+  // The row is given an invented email address, the same for the same row on every run of the
+  // consistency scope.
+  COMPOSE_ON_EMPTY_GENERATE_EMAIL = 2;
+  // The row is given NULL.
+  COMPOSE_ON_EMPTY_NULL = 3;
+  // The run stops.
+  COMPOSE_ON_EMPTY_FAIL = 4;
 }
 
 // Takes an input integer and scrambles it, effectively outputing another integer that is not the same as the input.

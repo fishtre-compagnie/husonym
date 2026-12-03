@@ -1367,6 +1367,7 @@ class ColumnError(_message.Message):
         COLUMN_ERROR_CODE_VFK_COLUMN_DATATYPE_MISMATCH: _ClassVar[ColumnError.ColumnErrorCode]
         COLUMN_ERROR_CODE_VFK_SOURCE_COLUMN_NOT_UNIQUE: _ClassVar[ColumnError.ColumnErrorCode]
         COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED: _ClassVar[ColumnError.ColumnErrorCode]
+        COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN: _ClassVar[ColumnError.ColumnErrorCode]
     COLUMN_ERROR_CODE_UNSPECIFIED: ColumnError.ColumnErrorCode
     COLUMN_ERROR_CODE_NOT_FOUND_IN_SOURCE: ColumnError.ColumnErrorCode
     COLUMN_ERROR_CODE_NOT_FOUND_IN_MAPPING: ColumnError.ColumnErrorCode
@@ -1380,6 +1381,7 @@ class ColumnError(_message.Message):
     COLUMN_ERROR_CODE_VFK_COLUMN_DATATYPE_MISMATCH: ColumnError.ColumnErrorCode
     COLUMN_ERROR_CODE_VFK_SOURCE_COLUMN_NOT_UNIQUE: ColumnError.ColumnErrorCode
     COLUMN_ERROR_CODE_TRANSFORMER_NOT_ALLOWED: ColumnError.ColumnErrorCode
+    COLUMN_ERROR_CODE_COMPOSED_FROM_MISSING_COLUMN: ColumnError.ColumnErrorCode
     class ColumnErrorReport(_message.Message):
         __slots__ = ("code", "message")
         CODE_FIELD_NUMBER: _ClassVar[int]
@@ -1404,9 +1406,11 @@ class ColumnWarning(_message.Message):
         COLUMN_WARNING_CODE_UNSPECIFIED: _ClassVar[ColumnWarning.ColumnWarningCode]
         COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE: _ClassVar[ColumnWarning.ColumnWarningCode]
         COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING: _ClassVar[ColumnWarning.ColumnWarningCode]
+        COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH: _ClassVar[ColumnWarning.ColumnWarningCode]
     COLUMN_WARNING_CODE_UNSPECIFIED: ColumnWarning.ColumnWarningCode
     COLUMN_WARNING_CODE_NOT_FOUND_IN_SOURCE: ColumnWarning.ColumnWarningCode
     COLUMN_WARNING_CODE_NOT_FOUND_IN_MAPPING: ColumnWarning.ColumnWarningCode
+    COLUMN_WARNING_CODE_COMPOSED_FROM_PASSTHROUGH: ColumnWarning.ColumnWarningCode
     class ColumnWarningReport(_message.Message):
         __slots__ = ("code", "message")
         CODE_FIELD_NUMBER: _ClassVar[int]
@@ -1627,6 +1631,8 @@ class PreflightFinding(_message.Message):
         KIND_DESTINATION_TRIGGERS: _ClassVar[PreflightFinding.Kind]
         KIND_REFERENCE_CLEARED_BY_SUBSET: _ClassVar[PreflightFinding.Kind]
         KIND_TRANSFORMER_DOES_NOT_FIT: _ClassVar[PreflightFinding.Kind]
+        KIND_COMPOSED_FROM_MISSING_COLUMN: _ClassVar[PreflightFinding.Kind]
+        KIND_COMPOSED_FROM_PASSTHROUGH: _ClassVar[PreflightFinding.Kind]
     KIND_UNSPECIFIED: PreflightFinding.Kind
     KIND_TABLE_EXISTS: PreflightFinding.Kind
     KIND_READABLE: PreflightFinding.Kind
@@ -1645,6 +1651,8 @@ class PreflightFinding(_message.Message):
     KIND_DESTINATION_TRIGGERS: PreflightFinding.Kind
     KIND_REFERENCE_CLEARED_BY_SUBSET: PreflightFinding.Kind
     KIND_TRANSFORMER_DOES_NOT_FIT: PreflightFinding.Kind
+    KIND_COMPOSED_FROM_MISSING_COLUMN: PreflightFinding.Kind
+    KIND_COMPOSED_FROM_PASSTHROUGH: PreflightFinding.Kind
     class Level(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
         __slots__ = ()
         LEVEL_UNSPECIFIED: _ClassVar[PreflightFinding.Level]

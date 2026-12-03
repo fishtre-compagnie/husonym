@@ -650,30 +650,51 @@ class GetJavascriptDraftPromptRequest(_message.Message):
     def __init__(self, connection_id: _Optional[str] = ..., schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ..., mode: _Optional[_Union[JavascriptDraftMode, str]] = ..., engine: _Optional[_Union[JavascriptDraftEngine, str]] = ...) -> None: ...
 
 class PreviewColumnTransformerRequest(_message.Message):
-    __slots__ = ("connection_id", "schema", "table", "column", "transformer", "limit")
+    __slots__ = ("connection_id", "schema", "table", "column", "transformer", "limit", "row_transformers")
+    class RowTransformersEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _transformer_pb2.TransformerConfig
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_transformer_pb2.TransformerConfig, _Mapping]] = ...) -> None: ...
     CONNECTION_ID_FIELD_NUMBER: _ClassVar[int]
     SCHEMA_FIELD_NUMBER: _ClassVar[int]
     TABLE_FIELD_NUMBER: _ClassVar[int]
     COLUMN_FIELD_NUMBER: _ClassVar[int]
     TRANSFORMER_FIELD_NUMBER: _ClassVar[int]
     LIMIT_FIELD_NUMBER: _ClassVar[int]
+    ROW_TRANSFORMERS_FIELD_NUMBER: _ClassVar[int]
     connection_id: str
     schema: str
     table: str
     column: str
     transformer: _transformer_pb2.TransformerConfig
     limit: int
-    def __init__(self, connection_id: _Optional[str] = ..., schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ..., transformer: _Optional[_Union[_transformer_pb2.TransformerConfig, _Mapping]] = ..., limit: _Optional[int] = ...) -> None: ...
+    row_transformers: _containers.MessageMap[str, _transformer_pb2.TransformerConfig]
+    def __init__(self, connection_id: _Optional[str] = ..., schema: _Optional[str] = ..., table: _Optional[str] = ..., column: _Optional[str] = ..., transformer: _Optional[_Union[_transformer_pb2.TransformerConfig, _Mapping]] = ..., limit: _Optional[int] = ..., row_transformers: _Optional[_Mapping[str, _transformer_pb2.TransformerConfig]] = ...) -> None: ...
 
 class ColumnTransformerPreview(_message.Message):
-    __slots__ = ("input", "output", "error")
+    __slots__ = ("input", "output", "error", "reads")
     INPUT_FIELD_NUMBER: _ClassVar[int]
     OUTPUT_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
+    READS_FIELD_NUMBER: _ClassVar[int]
     input: ColumnSampleValue
     output: ColumnSampleValue
     error: str
-    def __init__(self, input: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., output: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., error: _Optional[str] = ...) -> None: ...
+    reads: _containers.RepeatedCompositeFieldContainer[ColumnReadPreview]
+    def __init__(self, input: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., output: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., error: _Optional[str] = ..., reads: _Optional[_Iterable[_Union[ColumnReadPreview, _Mapping]]] = ...) -> None: ...
+
+class ColumnReadPreview(_message.Message):
+    __slots__ = ("column", "input", "output")
+    COLUMN_FIELD_NUMBER: _ClassVar[int]
+    INPUT_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_FIELD_NUMBER: _ClassVar[int]
+    column: str
+    input: ColumnSampleValue
+    output: ColumnSampleValue
+    def __init__(self, column: _Optional[str] = ..., input: _Optional[_Union[ColumnSampleValue, _Mapping]] = ..., output: _Optional[_Union[ColumnSampleValue, _Mapping]] = ...) -> None: ...
 
 class PreviewColumnTransformerResponse(_message.Message):
     __slots__ = ("values", "distinct_inputs", "distinct_outputs")

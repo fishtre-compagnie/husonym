@@ -887,6 +887,29 @@ var (
 			},
 		},
 		{
+			Name: "Compose From Columns",
+			Description: "Builds the value from other columns of the same row, once they are transformed, " +
+				"and fixed text: {first_name}.{last_name}@example.com.",
+			DataTypes: []mgmtv1alpha1.TransformerDataType{
+				mgmtv1alpha1.TransformerDataType_TRANSFORMER_DATA_TYPE_STRING,
+				mgmtv1alpha1.TransformerDataType_TRANSFORMER_DATA_TYPE_NULL,
+			},
+			SupportedJobTypes: []mgmtv1alpha1.SupportedJobType{
+				mgmtv1alpha1.SupportedJobType_SUPPORTED_JOB_TYPE_SYNC,
+			},
+			Source: mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_COMPOSE_COLUMNS,
+			Config: &mgmtv1alpha1.TransformerConfig{
+				Config: &mgmtv1alpha1.TransformerConfig_ComposeColumnsConfig{
+					ComposeColumnsConfig: &mgmtv1alpha1.ComposeColumns{
+						Lowercase:              true,
+						StripAccents:           true,
+						StripSpecialCharacters: true,
+						OnEmpty:                mgmtv1alpha1.ComposeOnEmpty_COMPOSE_ON_EMPTY_SKIP_PART,
+					},
+				},
+			},
+		},
+		{
 			Name:        "Scramble Identity",
 			Description: "Scrambles an integer while keeping it unique.",
 			DataTypes: []mgmtv1alpha1.TransformerDataType{

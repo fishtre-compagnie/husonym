@@ -139,6 +139,98 @@ components:
       title: ColumnTransformerSuggestions
       additionalProperties: false
       description: The transformers a column takes, best first, and the ones it does not take.
+    mgmt.v1alpha1.ComposeColumns:
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/mgmt.v1alpha1.ComposePart'
+          title: parts
+          minItems: 1
+          description: The parts of the value, in order.
+        lowercase:
+          type: boolean
+          title: lowercase
+          description: Writes the parts read from columns in lowercase.
+        stripAccents:
+          type: boolean
+          title: strip_accents
+          description: 'Removes the accents of the parts read from columns: Hélène becomes Helene.'
+        stripSpecialCharacters:
+          type: boolean
+          title: strip_special_characters
+          description: |-
+            Keeps only letters, digits, dots and hyphens in the parts read from columns. The fixed
+             text is kept as it is.
+        unique:
+          type: boolean
+          title: unique
+          description: |-
+            Gives a row whose value another row already has a suffix of its own, drawn from the key of
+             the row and never from what it holds, so that no two rows of the table share a value.
+        onEmpty:
+          allOf:
+            - $ref: '#/components/schemas/mgmt.v1alpha1.ComposeOnEmpty'
+          title: on_empty
+          description: What the value of a row is when a column it reads is NULL or empty.
+      title: ComposeColumns
+      additionalProperties: false
+      description: |-
+        Builds the value of a column from other columns of the same row and fixed text, such as
+         {first_name}.{last_name}@example.com. The columns are read once their own transformers ran:
+         the value is made of what they are written as, never of what the source holds, unless a
+         column read is left as it is (passthrough).
+    mgmt.v1alpha1.ComposeOnEmpty:
+      type: string
+      title: ComposeOnEmpty
+      enum:
+        - COMPOSE_ON_EMPTY_UNSPECIFIED
+        - COMPOSE_ON_EMPTY_SKIP_PART
+        - COMPOSE_ON_EMPTY_GENERATE_EMAIL
+        - COMPOSE_ON_EMPTY_NULL
+        - COMPOSE_ON_EMPTY_FAIL
+      description: What a composed value is when a column it reads is NULL or empty.
+    mgmt.v1alpha1.ComposePart:
+      type: object
+      allOf:
+        - oneOf:
+            - required:
+                - column
+            - required:
+                - text
+      anyOf:
+        - type: object
+          properties:
+            column:
+              type: string
+              title: column
+              minLength: 1
+              description: A column of the same table, read once transformed.
+          title: column
+        - type: object
+          properties:
+            text:
+              type: string
+              title: text
+              description: Text written as it is.
+          title: text
+      unevaluatedProperties: false
+      not:
+        allOf:
+          - anyOf:
+              - required:
+                  - column
+              - required:
+                  - text
+          - not:
+              oneOf:
+                - required:
+                    - column
+                - required:
+                    - text
+      title: ComposePart
+      description: 'One part of a composed value: a column of the row, or fixed text.'
     mgmt.v1alpha1.CreateUserDefinedTransformerRequest:
       type: object
       properties:
@@ -1498,7 +1590,17 @@ components:
                 - transformUuidConfig
             - required:
                 - transformScrambleIdentityConfig
+            - required:
+                - composeColumnsConfig
       anyOf:
+        - type: object
+          properties:
+            composeColumnsConfig:
+              allOf:
+                - $ref: '#/components/schemas/mgmt.v1alpha1.ComposeColumns'
+              title: compose_columns_config
+              description: Builds a value from other columns of the same row, once they are transformed.
+          title: compose_columns_config
         - type: object
           properties:
             generateBoolConfig:
@@ -1842,6 +1944,8 @@ components:
         allOf:
           - anyOf:
               - required:
+                  - composeColumnsConfig
+              - required:
                   - generateBoolConfig
               - required:
                   - generateBusinessNameConfig
@@ -1939,6 +2043,8 @@ components:
                   - userDefinedTransformerConfig
           - not:
               oneOf:
+                - required:
+                    - composeColumnsConfig
                 - required:
                     - generateBoolConfig
                 - required:
@@ -2217,6 +2323,7 @@ components:
         - TRANSFORMER_SOURCE_GENERATE_IP_ADDRESS
         - TRANSFORMER_SOURCE_TRANSFORM_UUID
         - TRANSFORMER_SOURCE_TRANSFORM_SCRAMBLE_IDENTITY
+        - TRANSFORMER_SOURCE_COMPOSE_COLUMNS
     mgmt.v1alpha1.TransformerSuggestFor:
       type: object
       properties:

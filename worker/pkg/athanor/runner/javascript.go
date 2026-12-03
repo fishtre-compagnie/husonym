@@ -18,6 +18,7 @@ import (
 
 	"github.com/dop251/goja"
 	mgmtv1alpha1 "github.com/fishtre-compagnie/husonym/backend/gen/go/protos/mgmt/v1alpha1"
+	"github.com/fishtre-compagnie/husonym/internal/compose"
 	pseudo_functions "github.com/fishtre-compagnie/husonym/internal/javascript/functions/pseudo"
 	javascript_userland "github.com/fishtre-compagnie/husonym/internal/javascript/userland"
 	javascript_vm "github.com/fishtre-compagnie/husonym/internal/javascript/vm"
@@ -39,6 +40,14 @@ type TransformEnv struct {
 	Logger     *slog.Logger
 	// ExecOptions configure the transformers run through the Benthos executor.
 	ExecOptions []te.TransformerExecutorOption
+
+	// KeyColumns identify a row of the table: a composed column draws its suffixes and invented
+	// addresses from them. Empty, the row is identified by every other column it reads.
+	KeyColumns []string
+	// UniqueValues gives where a composed column records the values it gave, so they stay
+	// distinct from one page to the next; nil, or a nil store, keeps them in memory for the
+	// time of the page.
+	UniqueValues func(column string) compose.Store
 }
 
 // javascriptColumn is one column computed by a JavaScript transformer.

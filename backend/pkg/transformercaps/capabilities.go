@@ -93,6 +93,9 @@ var capabilities = map[mgmtv1alpha1.TransformerSource]Capability{
 	// Code and lists written for the column.
 	mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_TRANSFORM_JAVASCRIPT: {Manual: true},
 	mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_JAVASCRIPT:  {Manual: true},
+	// A template of other columns, which someone writes for the column. Its values are distinct
+	// when its config says so (ForConfig).
+	mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_COMPOSE_COLUMNS: {Manual: true},
 	// The catalogue starts it with placeholder values (value1,value2).
 	mgmtv1alpha1.TransformerSource_TRANSFORMER_SOURCE_GENERATE_CATEGORICAL: {Manual: true, Seedable: true},
 	// Free text sent to the anonymization service, with the entities and anonymizers chosen
@@ -254,6 +257,8 @@ func ForConfig(source mgmtv1alpha1.TransformerSource, config *mgmtv1alpha1.Trans
 		return c, ok
 	}
 	switch {
+	case config.GetComposeColumnsConfig() != nil:
+		c.Unique = config.GetComposeColumnsConfig().GetUnique()
 	case config.GetTransformPhoneNumberConfig() != nil:
 		phone := config.GetTransformPhoneNumberConfig()
 		kept := phone.GetPreserveFormat()
